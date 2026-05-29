@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Quick Start
+
+**Setup development environment:**
+```bash
+bin/setup
+```
+
+**Start development server:**
+```bash
+bin/dev
+```
+This runs Foreman with Procfile.dev, starting the Rails server on port 3000 (configurable via PORT env var) and Tailwind CSS watcher.
+
+**Run tests:**
+```bash
+bin/rails test                           # All tests
+bin/rails test test/models/foo_test.rb   # Single test file
+bin/rails test test/models/foo_test.rb:42  # Single test by line number
+```
+
+**Code quality checks:**
+```bash
+bin/ci                  # Full CI pipeline (setup, linting, security, tests)
+bin/rubocop             # Ruby style check (Omakase)
+bin/bundler-audit       # Check dependencies for known vulnerabilities
+bin/brakeman            # Security analysis for Rails vulnerabilities
+bin/importmap audit     # Check JavaScript dependencies
+```
+
+**Database:**
+```bash
+bin/rails db:prepare    # Create and migrate dev database
+bin/rails db:reset      # Reset database (destructive)
+bin/rails db:seed:replant  # Reset and re-run seeds (test env: env RAILS_ENV=test)
+```
+
+## Project Structure
+
+**Rails 8.1 + Hotwire stack:**
+- **Frontend:** Tailwind CSS (propshaft asset pipeline), Stimulus (JavaScript framework), Turbo (SPA acceleration)
+- **Database:** PostgreSQL with Active Record
+- **Cache/Queue/Async:** Solid Cache, Solid Queue, Solid Cable (SQLite-backed adapters)
+- **Deployment:** Kamal (Docker-based)
+
+**Key directories:**
+- `app/models/` — ActiveRecord models
+- `app/controllers/` — Request handlers
+- `app/views/` — View templates (ERB)
+- `app/javascript/` — Stimulus controllers and JavaScript
+- `app/assets/stylesheets/` — CSS (Tailwind configured)
+- `config/routes.rb` — Route definitions (currently minimal)
+- `db/` — Migrations, seeds, and schema files for Solid Cache/Queue/Cable
+- `test/` — Unit, integration, and mailer tests (Minitest with system tests via Capybara + Selenium)
+
+## Code Style
+
+Uses **Omakase Ruby styling** (rubocop-rails-omakase). Run `bin/rubocop` to check, use `-A` flag to auto-fix.
+
+## Key Configuration
+
+- **Ruby:** 3.4.7 (see `.ruby-version`)
+- **Rails 8.1 defaults:** Modern Rails with 8.1 default configuration
+- **Lib autoload:** `config/application.rb` auto-loads `lib/` (except `lib/assets` and `lib/tasks`)
+- **Credentials:** Uses `config/master.key` for encrypted credentials (config/credentials.yml.enc)
+- **Debug mode:** Remote debugging available when needed (RUBY_DEBUG_OPEN=true in bin/dev)
+
+## Testing Notes
+
+- Tests use Minitest (Rails default)
+- System tests (Capybara + Selenium) are configured but currently commented out in CI
+- Database seeding includes a test seed step for data consistency verification
+
+## Deployment
+
+- Docker image defined in `Dockerfile`
+- Kamal configuration in `.kamal/` for container orchestration
+- See `config/deploy.yml` for Kamal deployment settings
