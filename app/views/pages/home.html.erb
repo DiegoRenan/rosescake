@@ -1,0 +1,95 @@
+<%# Hero Section %>
+<section class="relative bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50 overflow-hidden">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+    <div class="max-w-2xl">
+      <p class="text-rose-500 font-medium tracking-wide uppercase text-sm mb-3">
+        Doces & Salgados Artesanais
+      </p>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-stone-800 leading-tight mb-6 font-display">
+        Adoce seus<br>
+        <span class="text-rose-600">momentos especiais</span>
+      </h1>
+      <p class="text-lg text-stone-600 mb-8 max-w-lg">
+        Doces finos, salgados e buffet completo para casamentos,
+        aniversários e eventos. Encomendas personalizadas com amor.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <%= link_to "Fazer Encomenda", new_inquiry_path,
+              class: "inline-flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+        <%= link_to "Ver Cardápio", products_path,
+              class: "inline-flex items-center justify-center border-2 border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+      </div>
+    </div>
+  </div>
+  <%# Decorative circles %>
+  <div class="absolute -top-20 -right-20 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-10 right-40 w-64 h-64 bg-amber-200/40 rounded-full blur-3xl pointer-events-none"></div>
+</section>
+
+<%# Categories Quick Nav %>
+<section class="bg-white border-b border-rose-100 sticky top-20 z-40 shadow-sm">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex gap-2 py-4 overflow-x-auto scrollbar-hide">
+      <%= link_to "Todos", products_path,
+            class: "flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium bg-rose-600 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
+            data: { turbo_frame: "products_grid" } %>
+      <% @categories.each do |category| %>
+        <%= link_to category.name, products_path(category_id: category.id),
+              class: "flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium border border-rose-200 text-stone-600 hover:bg-rose-50 hover:border-rose-400 hover:text-rose-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
+              data: { turbo_frame: "products_grid" } %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# Featured Products via Turbo Frame %>
+<section class="py-12">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <%= turbo_frame_tag "products_grid",
+          src: products_path,
+          loading: "lazy",
+          class: "block" do %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <% @featured_products.each do |product| %>
+          <%= render "products/product_card", product: product %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<%# How It Works %>
+<section class="bg-gradient-to-b from-rose-50 to-white py-16">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-3xl font-bold text-stone-800 mb-4 font-display">Como funciona</h2>
+    <p class="text-stone-500 mb-12 max-w-lg mx-auto">
+      Fazer sua encomenda é simples e rápido
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <% [
+        { icon: "🛒", step: "1", title: "Escolha seus produtos", desc: "Navegue pelo cardápio e adicione os itens ao carrinho" },
+        { icon: "📋", step: "2", title: "Preencha a encomenda", desc: "Informe seus dados e a data do evento" },
+        { icon: "💬", step: "3", title: "Confirmamos por contato", desc: "Entraremos em contato para confirmar os detalhes" }
+      ].each do |item| %>
+        <div class="flex flex-col items-center text-center p-6">
+          <div class="text-4xl mb-4"><%= item[:icon] %></div>
+          <div class="w-8 h-8 bg-rose-600 text-white rounded-full flex items-center justify-center font-bold text-sm mb-3">
+            <%= item[:step] %>
+          </div>
+          <h3 class="font-semibold text-stone-800 mb-2"><%= item[:title] %></h3>
+          <p class="text-stone-500 text-sm"><%= item[:desc] %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# Contact/CTA strip %>
+<section class="bg-rose-600 text-white py-12">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-2xl sm:text-3xl font-bold mb-4 font-display">Pronta para adoçar seu evento?</h2>
+    <p class="text-rose-100 mb-8">Entre em contato e faça seu pedido especial</p>
+    <%= link_to "Fazer Encomenda Agora", new_inquiry_path,
+          class: "inline-flex items-center bg-white text-rose-600 hover:bg-rose-50 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-rose-600" %>
+  </div>
+</section>

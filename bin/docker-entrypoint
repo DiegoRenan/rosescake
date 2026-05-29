@@ -1,8 +1,28 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
+# Docker entrypoint script for Rosescake
+# Prepares the database before starting the app
+
+echo "🐳 Docker entrypoint: Starting Rosescake..."
+
+# Wait for PostgreSQL to be ready (extra safety check)
+if [ -n "$DATABASE_URL" ]; then
+  echo "⏳ Waiting for database to be ready..."
+  until bundle exec rails db:version > /dev/null 2>&1; do
+    echo "  Database is unavailable - retrying in 1s..."
+    sleep 1
+  done
+  echo "✓ Database is ready!"
+
+  # Run migrations and prepare database
+  echo "🔄 Running database migrations..."
+  bundle exec rails db:prepare
+  echo "✓ Migrations complete!"
 fi
 
-exec "${@}"
+echo ""
+echo "🚀 Starting Rails application..."
+echo ""
+
+# Execute the provided command (usually /rails/bin/dev)
+exec "$@"

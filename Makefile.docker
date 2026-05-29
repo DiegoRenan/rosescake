@@ -1,0 +1,70 @@
+.PHONY: help docker-build docker-up docker-down docker-logs docker-shell docker-db-prepare docker-db-seed docker-db-reset docker-console docker-test docker-lint
+
+help:
+	@echo "Rosescake Docker Development Commands"
+	@echo "======================================"
+	@echo ""
+	@echo "docker-build      Build the development Docker image"
+	@echo "docker-up         Start all containers (postgres, redis, app)"
+	@echo "docker-down       Stop all containers"
+	@echo "docker-logs       View app logs (follow mode)"
+	@echo "docker-shell      Open interactive shell in app container"
+	@echo "docker-db-prepare Create and migrate database"
+	@echo "docker-db-seed    Seed database with example data"
+	@echo "docker-db-reset   Reset database (destructive)"
+	@echo "docker-console    Open Rails console"
+	@echo "docker-test       Run test suite"
+	@echo "docker-lint       Run RuboCop linter"
+	@echo ""
+	@echo "Example workflow:"
+	@echo "  make docker-build"
+	@echo "  make docker-up"
+	@echo "  make docker-db-prepare"
+	@echo "  # App is running at http://localhost:3000"
+	@echo "  make docker-down"
+
+docker-build:
+	docker-compose build --no-cache app
+
+docker-up:
+	docker-compose up -d
+	@echo "Containers starting... waiting for PostgreSQL..."
+	@sleep 5
+	@echo "✓ Containers are running"
+	@echo "  App: http://localhost:3000"
+	@echo "  PostgreSQL: localhost:5432"
+	@echo "  Redis: localhost:6379"
+
+docker-down:
+	docker-compose down
+
+docker-logs:
+	docker-compose logs -f app
+
+docker-shell:
+	docker-compose exec app /bin/bash
+
+docker-db-prepare:
+	docker-compose exec app bin/rails db:prepare
+
+docker-db-seed:
+	docker-compose exec app bin/rails db:seed
+
+docker-db-reset:
+	docker-compose exec app bin/rails db:reset
+
+docker-console:
+	docker-compose exec app bin/rails console
+
+docker-test:
+	docker-compose exec app bin/rails test
+
+docker-lint:
+	docker-compose exec app bin/rubocop -A
+
+docker-clean:
+	docker-compose down -v
+	docker rmi rosescake:dev
+
+.PHONY: docker-help
+docker-help: help

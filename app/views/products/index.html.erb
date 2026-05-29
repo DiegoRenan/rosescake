@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "products_grid" do %>
+  <% if @products.any? %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <% @products.each do |product| %>
+        <%= render "product_card", product: product %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-20 text-stone-400">
+      <p class="text-lg">Nenhum produto encontrado nesta categoria.</p>
+    </div>
+  <% end %>
+<% end %>

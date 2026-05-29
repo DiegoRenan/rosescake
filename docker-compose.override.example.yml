@@ -1,0 +1,25 @@
+# docker-compose.override.yml
+# Copy this to docker-compose.override.yml for local customizations
+# This file is NOT committed to git and allows you to override settings without changing the main docker-compose.yml
+
+version: '3.8'
+
+services:
+  app:
+    # Uncomment to run bin/dev directly instead of default CMD
+    # command: /rails/bin/dev
+
+    # Add more volumes if needed (e.g., node_modules caching)
+    volumes:
+      - .:/rails
+      - bundler_cache:/usr/local/bundle
+      - node_modules:/rails/node_modules
+
+    # Debug mode (uncomment to enable)
+    # environment:
+    #   RUBY_DEBUG_OPEN: "true"
+    #   RUBY_DEBUG_HOST: "0.0.0.0"
+    #   RUBY_DEBUG_PORT: "38898"
+
+volumes:
+  node_modules:

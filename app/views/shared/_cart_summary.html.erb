@@ -1,0 +1,30 @@
+<% if cart.empty? %>
+  <div class="flex flex-col items-center justify-center h-full py-12 text-stone-400">
+    <span class="text-5xl mb-4">🛒</span>
+    <p class="text-center">Seu carrinho está vazio.<br>Adicione produtos do cardápio!</p>
+  </div>
+<% else %>
+  <ul class="space-y-4">
+    <% cart.items.each do |item| %>
+      <li id="cart_item_<%= item.product_id %>"
+          class="flex items-start gap-3 py-3 border-b border-rose-50 last:border-0">
+        <div class="flex-1 min-w-0">
+          <p class="font-medium text-stone-800 text-sm truncate"><%= item.name %></p>
+          <p class="text-xs text-stone-400"><%= item.quantity %>x <%= item.unit %></p>
+          <p class="text-rose-600 font-semibold text-sm mt-1">
+            <%= number_to_currency(item.subtotal, unit: "R$", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <%= button_to cart_item_path(item.product_id),
+              method: :delete,
+              class: "text-stone-300 hover:text-rose-500 transition-colors flex-shrink-0 mt-1",
+              form: { data: { turbo_stream: true } },
+              aria: { label: "Remover #{item.name}" } do %>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
