@@ -1,6 +1,7 @@
 <%# Full-width marketing banner for a single category (full-bleed background + overlay). %>
 <% emoji = { "doces" => "🍬", "salgados" => "🥐", "buffet-para-eventos" => "🎉" }.fetch(category.slug, "🍰") %>
 <% align_right = local_assigns.fetch(:align_right, false) %>
+<% light = local_assigns.fetch(:light, false) %>
 <section class="relative w-full min-h-[60vh] lg:min-h-[70vh] flex items-center overflow-hidden">
   <%# Background %>
   <% if category.image.attached? %>
@@ -8,30 +9,32 @@
           class: "absolute inset-0 w-full h-full object-cover",
           alt: category.name,
           loading: "lazy" %>
-    <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> from-black/70 via-black/40 to-black/10"></div>
+    <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> <%= light ? "from-white/80 via-white/40 to-white/10" : "from-black/70 via-black/40 to-black/10" %>"></div>
   <% else %>
-    <div class="absolute inset-0 bg-gradient-to-br from-rose-200 via-pink-200 to-amber-100 flex items-center justify-center">
+    <div class="absolute inset-0 <%= light ? "bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50" : "bg-gradient-to-br from-rose-200 via-pink-200 to-amber-100" %> flex items-center justify-center">
       <span class="text-[12rem] sm:text-[16rem] opacity-40 select-none"><%= emoji %></span>
     </div>
-    <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> from-stone-900/50 via-stone-900/20 to-transparent"></div>
+    <% unless light %>
+      <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> from-stone-900/50 via-stone-900/20 to-transparent"></div>
+    <% end %>
   <% end %>
 
   <%# Content %>
   <div class="relative container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="max-w-xl <%= "ml-auto text-right items-end" if align_right %> flex flex-col">
-      <p class="text-rose-200 font-medium tracking-wide uppercase text-sm mb-3 drop-shadow">
+      <p class="<%= light ? "text-rose-600" : "text-rose-200" %> font-medium tracking-wide uppercase text-sm mb-3 drop-shadow">
         Categoria
       </p>
-      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white font-display leading-tight mb-4 drop-shadow-lg">
+      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold <%= light ? "text-stone-800" : "text-white drop-shadow-lg" %> font-display leading-tight mb-4">
         <%= category.name %>
       </h2>
       <% if category.description.present? %>
-        <p class="text-lg text-white/90 mb-8 max-w-lg drop-shadow">
+        <p class="text-lg <%= light ? "text-stone-600" : "text-white/90 drop-shadow" %> mb-8 max-w-lg">
           <%= category.description %>
         </p>
       <% end %>
       <%= link_to products_path(category_id: category.id),
-            class: "inline-flex items-center gap-2 self-start #{"self-end" if align_right} bg-white text-rose-700 hover:bg-rose-50 font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent" do %>
+            class: "inline-flex items-center gap-2 self-start #{"self-end" if align_right} #{light ? "bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 focus-visible:ring-offset-rose-50" : "bg-white text-rose-700 hover:bg-rose-50 focus-visible:ring-white focus-visible:ring-offset-transparent"} font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2" do %>
         Ver produtos
         <span aria-hidden="true">→</span>
       <% end %>
