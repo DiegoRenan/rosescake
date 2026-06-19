@@ -1,0 +1,46 @@
+<% content_for :title, "Banner do site — Rosescake" %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="max-w-2xl mx-auto">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-bold text-stone-800 mb-3 font-display">Banner do site</h1>
+      <p class="text-stone-500">Envie a imagem que aparece no topo da página inicial</p>
+    </div>
+
+    <%# Current banner preview %>
+    <% if @site_setting.hero_banner.attached? && @site_setting.hero_banner.persisted? %>
+      <div class="mb-8">
+        <p class="text-sm font-medium text-stone-700 mb-2">Banner atual</p>
+        <div class="aspect-[3/1] overflow-hidden rounded-2xl border border-rose-100 bg-rose-50">
+          <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1200, 400]),
+                class: "w-full h-full object-cover",
+                alt: "Banner atual do site" %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= form_with model: @site_setting, url: site_settings_path, method: :patch,
+          class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-6" do |f| %>
+
+      <% if @site_setting.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+          <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
+          <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+            <% @site_setting.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :hero_banner, "Imagem do banner", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+        <%= f.file_field :hero_banner, accept: "image/png,image/jpeg,image/webp",
+              class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2.5 file:px-5 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer cursor-pointer" %>
+        <p class="mt-2 text-xs text-stone-400">PNG, JPG ou WEBP, até 10 MB. Recomendado 1600×600.</p>
+      </div>
+
+      <%= f.submit "Salvar banner",
+            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+    <% end %>
+  </div>
+</div>

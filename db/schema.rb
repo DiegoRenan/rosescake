@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_29_191302) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_19_020240) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_29_191302) do
     t.index ["category_id", "active"], name: "index_products_on_category_id_and_active"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.index ["position"], name: "index_products_on_position"
+  end
+
+  create_table "site_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

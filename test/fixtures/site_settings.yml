@@ -1,0 +1,4 @@
+# A single site settings record (singleton).
+default:
+  created_at: <%= Time.current %>
+  updated_at: <%= Time.current %>
