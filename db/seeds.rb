@@ -18,6 +18,17 @@ buffet = Category.find_or_create_by!(slug: "buffet-para-eventos") do |c|
   c.position = 3
 end
 
+puts "Attaching category images..."
+
+# Drop image files in db/seeds/categories/<slug>.jpg to populate category sections.
+# Missing files degrade gracefully: the home page falls back to a gradient + emoji.
+[ doces, salgados, buffet ].each do |category|
+  path = Rails.root.join("db/seeds/categories/#{category.slug}.jpg")
+  if File.exist?(path) && !category.image.attached?
+    category.image.attach(io: File.open(path), filename: "#{category.slug}.jpg")
+  end
+end
+
 puts "Seeding products..."
 
 [

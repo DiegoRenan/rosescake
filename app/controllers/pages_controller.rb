@@ -1,6 +1,6 @@
 class PagesController < ApplicationController
   def home
-    @categories = Category.ordered
+    @categories = Category.ordered.includes(image_attachment: :blob)
     @featured_products = Product.active.ordered.includes(:category, image_attachment: :blob).limit(8)
     @cart = current_cart
   end
