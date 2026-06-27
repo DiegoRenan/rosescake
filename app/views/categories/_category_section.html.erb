@@ -1,43 +1,44 @@
-<%# Full-width marketing banner for a single category (full-bleed background + overlay). %>
+<%# Overlay category card. Pass `featured: true` for the large mosaic tile. %>
 <% emoji = { "doces" => "🍬", "salgados" => "🥐", "buffet-para-eventos" => "🎉" }.fetch(category.slug, "🍰") %>
-<% align_right = local_assigns.fetch(:align_right, false) %>
-<% light = local_assigns.fetch(:light, false) %>
-<section class="relative w-full min-h-[60vh] lg:min-h-[70vh] flex items-center overflow-hidden">
+<% featured = local_assigns.fetch(:featured, false) %>
+<%= link_to products_path(category_id: category.id),
+      class: "group relative flex h-full #{featured ? "min-h-[20rem] lg:min-h-[26rem]" : "min-h-[12rem] lg:min-h-[12.5rem]"} flex-col justify-end overflow-hidden rounded-3xl shadow-sm hover:shadow-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" do %>
   <%# Background %>
   <% if category.image.attached? %>
-    <%= image_tag category.image.variant(resize_to_fill: [1600, 900]),
-          class: "absolute inset-0 w-full h-full object-cover",
+    <%= image_tag category.image.variant(resize_to_fill: featured ? [900, 900] : [600, 400]),
+          class: "absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300",
           alt: category.name,
           loading: "lazy" %>
-    <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> <%= light ? "from-white/80 via-white/40 to-white/10" : "from-black/70 via-black/40 to-black/10" %>"></div>
   <% else %>
-    <div class="absolute inset-0 <%= light ? "bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50" : "bg-gradient-to-br from-rose-200 via-pink-200 to-amber-100" %> flex items-center justify-center">
-      <span class="text-[12rem] sm:text-[16rem] opacity-40 select-none"><%= emoji %></span>
+    <div class="absolute inset-0 bg-gradient-to-br from-rose-200 via-pink-200 to-amber-100 flex items-center justify-center">
+      <span class="<%= featured ? "text-[10rem] lg:text-[14rem]" : "text-7xl" %> opacity-40 select-none"><%= emoji %></span>
     </div>
-    <% unless light %>
-      <div class="absolute inset-0 <%= align_right ? "bg-gradient-to-l" : "bg-gradient-to-r" %> from-stone-900/50 via-stone-900/20 to-transparent"></div>
-    <% end %>
   <% end %>
+  <%# Overlay %>
+  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
 
   <%# Content %>
-  <div class="relative container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-xl <%= "ml-auto text-right items-end" if align_right %> flex flex-col">
-      <p class="<%= light ? "text-rose-600" : "text-rose-200" %> font-medium tracking-wide uppercase text-sm mb-3 drop-shadow">
-        Categoria
-      </p>
-      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold <%= light ? "text-stone-800" : "text-white drop-shadow-lg" %> font-display leading-tight mb-4">
+  <div class="relative p-6">
+    <p class="text-rose-200 font-medium tracking-wide uppercase text-xs mb-1 drop-shadow">
+      Categoria
+    </p>
+    <% if featured %>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white drop-shadow-lg font-display leading-tight">
         <%= category.name %>
       </h2>
-      <% if category.description.present? %>
-        <p class="text-lg <%= light ? "text-stone-600" : "text-white/90 drop-shadow" %> mb-8 max-w-lg">
-          <%= category.description %>
-        </p>
-      <% end %>
-      <%= link_to products_path(category_id: category.id),
-            class: "inline-flex items-center gap-2 self-start #{"self-end" if align_right} #{light ? "bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 focus-visible:ring-offset-rose-50" : "bg-white text-rose-700 hover:bg-rose-50 focus-visible:ring-white focus-visible:ring-offset-transparent"} font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2" do %>
-        Ver produtos
-        <span aria-hidden="true">→</span>
-      <% end %>
-    </div>
+    <% else %>
+      <h3 class="text-xl lg:text-2xl font-bold text-white drop-shadow-lg font-display leading-tight">
+        <%= category.name %>
+      </h3>
+    <% end %>
+    <% if featured && category.description.present? %>
+      <p class="text-white/90 drop-shadow mt-2 max-w-lg line-clamp-2">
+        <%= category.description %>
+      </p>
+    <% end %>
+    <span class="inline-flex items-center gap-1 mt-3 text-white font-semibold text-sm group-hover:gap-2 transition-all">
+      Ver produtos
+      <span aria-hidden="true">→</span>
+    </span>
   </div>
-</section>
+<% end %>
