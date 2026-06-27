@@ -22,7 +22,7 @@ class Cart
   end
 
   def add(product, quantity = nil)
-    quantity = [quantity.to_i, product.min_quantity].max
+    quantity = [ quantity.to_i, product.min_quantity ].max
     existing = @items.find { |i| i.product_id == product.id }
     if existing
       @items = @items.map do |i|

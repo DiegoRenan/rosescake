@@ -41,7 +41,7 @@ puts "Seeding products..."
   { name: "Esfiha Aberta", description: "Esfihas abertas de carne moída temperada. Massa artesanal assada no forno de pedra.", price: 75.00, min_quantity: 50, unit: "unidades", category: salgados, active: true, position: 2 },
   { name: "Bolinha de Queijo", description: "Bolinhas de queijo parmesão com consistência crocante por fora e derretida por dentro.", price: 90.00, min_quantity: 60, unit: "unidades", category: salgados, active: true, position: 3 },
   { name: "Buffet Básico — até 50 pessoas", description: "Mesa de doces e salgados para até 50 convidados. Inclui 200 salgados variados, 150 doces finos e serviço de montagem.", price: 1200.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 1 },
-  { name: "Buffet Premium — até 100 pessoas", description: "Buffet completo para até 100 convidados. Inclui 400 salgados, 300 doces gourmet, bolo decorado e serviço de garçons.", price: 2800.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 2 },
+  { name: "Buffet Premium — até 100 pessoas", description: "Buffet completo para até 100 convidados. Inclui 400 salgados, 300 doces gourmet, bolo decorado e serviço de garçons.", price: 2800.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 2 }
 ].each do |attrs|
   Product.find_or_create_by!(name: attrs[:name], category: attrs[:category]) do |p|
     p.assign_attributes(attrs.except(:name, :category))

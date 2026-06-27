@@ -13,7 +13,7 @@ class CreateProducts < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :products, [:category_id, :active]
+    add_index :products, [ :category_id, :active ]
     add_index :products, :active
     add_index :products, :position
   end
