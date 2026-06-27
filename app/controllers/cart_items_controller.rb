@@ -28,7 +28,7 @@ class CartItemsController < ApplicationController
           turbo_stream.update("cart_badge", html: current_cart.count.to_s)
         ]
       end
-      format.html { redirect_to new_inquiry_path }
+      format.html { redirect_to new_order_path }
     end
   end
 end

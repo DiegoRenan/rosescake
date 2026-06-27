@@ -55,13 +55,13 @@ RSpec.describe "CartItems" do
       expect(response.body).to include("cart_item_#{product.id}")
     end
 
-    it "redirects to the inquiry form for an HTML request" do
+    it "redirects to the order form for an HTML request" do
       product = create(:product)
       post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
 
       delete cart_item_path(product.id)
 
-      expect(response).to redirect_to(new_inquiry_path)
+      expect(response).to redirect_to(new_order_path)
     end
   end
 end

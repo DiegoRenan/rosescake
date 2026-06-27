@@ -1,0 +1,42 @@
+pt-BR:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+
+  orders:
+    status:
+      pending: Pendente
+      contacted: Contatado
+      confirmed: Confirmado
+      cancelled: Cancelado
+
+  activerecord:
+    models:
+      user: Cliente
+      admin_user: Colaborador
+      order: Encomenda
+      inquiry: Inquérito
+      product: Produto
+      category: Categoria
+    attributes:
+      order:
+        status: Status
+        event_date: Data do evento
+        message: Mensagem
+        total: Total
+      product:
+        name: Nome
+        price: Preço
+        description: Descrição
+        min_quantity: Quantidade mínima
+        unit: Unidade
+        active: Ativo
+        category: Categoria
+      category:
+        name: Nome
+        slug: Slug
+        description: Descrição
+        position: Posição

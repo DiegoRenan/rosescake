@@ -18,7 +18,7 @@
       </div>
     <% end %>
 
-    <%= form_with model: @site_setting, url: site_settings_path, method: :patch,
+    <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch,
           class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-6" do |f| %>
 
       <% if @site_setting.errors.any? %>

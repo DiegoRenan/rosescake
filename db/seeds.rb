@@ -48,4 +48,13 @@ puts "Seeding products..."
   end
 end
 
-puts "Done! #{Category.count} categories, #{Product.count} products."
+puts "Seeding admin user..."
+
+admin_email = ENV.fetch("ADMIN_EMAIL", "admin@rosescake.com.br")
+admin_password = ENV.fetch("ADMIN_PASSWORD", "rosescake123")
+AdminUser.find_or_create_by!(email: admin_email) do |admin|
+  admin.password = admin_password
+  admin.password_confirmation = admin_password
+end
+
+puts "Done! #{Category.count} categories, #{Product.count} products, #{AdminUser.count} admin(s)."
