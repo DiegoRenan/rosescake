@@ -1,0 +1,67 @@
+require "rails_helper"
+
+RSpec.describe "CartItems" do
+  let(:turbo_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+  describe "POST /cart_items" do
+    it "adds an active product to the cart and redirects (HTML)" do
+      product = create(:product)
+
+      post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
+
+      expect(response).to have_http_status(:redirect)
+    end
+
+    it "responds with turbo streams updating the cart summary and badge" do
+      product = create(:product)
+
+      post cart_items_path,
+           params: { product_id: product.id, quantity: product.min_quantity },
+           headers: turbo_headers
+
+      expect(response).to have_http_status(:success)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("cart_summary")
+      expect(response.body).to include("cart_badge")
+    end
+
+    it "persists the added item in the session" do
+      product = create(:product)
+
+      post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
+      follow_redirect!
+
+      get products_path
+      expect(response.body).to include(product.name)
+    end
+
+    it "returns 404 for an inactive product" do
+      product = create(:product, active: false)
+
+      post cart_items_path, params: { product_id: product.id, quantity: 1 }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "DELETE /cart_items/:id" do
+    it "removes the item and responds with turbo streams" do
+      product = create(:product)
+      post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
+
+      delete cart_item_path(product.id), headers: turbo_headers
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("cart_item_#{product.id}")
+    end
+
+    it "redirects to the inquiry form for an HTML request" do
+      product = create(:product)
+      post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
+
+      delete cart_item_path(product.id)
+
+      expect(response).to redirect_to(new_inquiry_path)
+    end
+  end
+end

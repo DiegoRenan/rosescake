@@ -15,11 +15,11 @@ bin/dev
 ```
 This runs Foreman with Procfile.dev, starting the Rails server on port 3000 (configurable via PORT env var) and Tailwind CSS watcher.
 
-**Run tests:**
+**Run tests (RSpec):**
 ```bash
-bin/rails test                           # All tests
-bin/rails test test/models/foo_test.rb   # Single test file
-bin/rails test test/models/foo_test.rb:42  # Single test by line number
+bundle exec rspec                           # All specs
+bundle exec rspec spec/models/foo_spec.rb   # Single spec file
+bundle exec rspec spec/models/foo_spec.rb:42  # Single spec by line number
 ```
 
 **Code quality checks:**
@@ -54,7 +54,7 @@ bin/rails db:seed:replant  # Reset and re-run seeds (test env: env RAILS_ENV=tes
 - `app/assets/stylesheets/` — CSS (Tailwind configured)
 - `config/routes.rb` — Route definitions (currently minimal)
 - `db/` — Migrations, seeds, and schema files for Solid Cache/Queue/Cable
-- `test/` — Unit, integration, and mailer tests (Minitest with system tests via Capybara + Selenium)
+- `spec/` — Specs (RSpec): `models/`, `requests/`, factories in `spec/factories/`, shared setup in `spec/support/`, system specs via Capybara + Selenium
 
 ## Code Style
 
@@ -70,7 +70,9 @@ Uses **Omakase Ruby styling** (rubocop-rails-omakase). Run `bin/rubocop` to chec
 
 ## Testing Notes
 
-- Tests use Minitest (Rails default)
+- Tests use **RSpec** (`rspec-rails`), with **FactoryBot** (factories in `spec/factories/`), **Faker**, and **shoulda-matchers** for one-liner model matchers
+- `spec/rails_helper.rb` auto-loads `spec/support/**/*.rb`, includes FactoryBot syntax, and infers spec type from file location
+- Rails generators are configured to emit RSpec specs and FactoryBot factories (see `config/application.rb`)
 - System tests (Capybara + Selenium) are configured but currently commented out in CI
 - Database seeding includes a test seed step for data consistency verification
 
