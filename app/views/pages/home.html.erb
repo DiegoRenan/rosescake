@@ -83,38 +83,6 @@
   </section>
 <% end %>
 
-<%# Categories Quick Nav %>
-<section class="bg-white border-b border-rose-100 sticky top-20 z-40 shadow-sm">
-  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex gap-2 py-4 overflow-x-auto scrollbar-hide">
-      <%= link_to "Todos", products_path,
-            class: "flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium bg-rose-600 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
-            data: { turbo_frame: "products_grid" } %>
-      <% @categories.each do |category| %>
-        <%= link_to category.name, products_path(category_id: category.id),
-              class: "flex-shrink-0 px-5 py-2 rounded-full text-sm font-medium border border-rose-200 text-stone-600 hover:bg-rose-50 hover:border-rose-400 hover:text-rose-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
-              data: { turbo_frame: "products_grid" } %>
-      <% end %>
-    </div>
-  </div>
-</section>
-
-<%# Featured Products via Turbo Frame %>
-<section class="py-12">
-  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-    <%= turbo_frame_tag "products_grid",
-          src: products_path,
-          loading: "lazy",
-          class: "block" do %>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <% @featured_products.each do |product| %>
-          <%= render "products/product_card", product: product %>
-        <% end %>
-      </div>
-    <% end %>
-  </div>
-</section>
-
 <%# How It Works %>
 <section class="bg-gradient-to-b from-rose-50 to-white py-16">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
