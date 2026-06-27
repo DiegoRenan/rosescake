@@ -36,7 +36,7 @@
           <%= number_to_currency(current_cart.total, unit: "R$", separator: ",", delimiter: ".") %>
         </span>
       </div>
-      <%= link_to "Fazer Encomenda", new_inquiry_path,
+      <%= link_to "Fazer Encomenda", new_order_path,
             class: "block w-full text-center bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
     </div>
   </div>

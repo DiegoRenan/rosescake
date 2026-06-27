@@ -30,8 +30,13 @@
       <% if notice.present? %>
         <%= render "shared/flash_notice", message: notice %>
       <% end %>
+      <% if alert.present? %>
+        <%= render "shared/flash_alert", message: alert %>
+      <% end %>
       <%= yield %>
     </main>
+
+    <%= render "layouts/footer" %>
 
     <%= render "shared/cart_drawer" %>
   </body>

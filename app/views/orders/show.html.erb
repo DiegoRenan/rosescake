@@ -1,0 +1,31 @@
+<% content_for :title, "Encomenda ##{@order.id} — Rosescake" %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="max-w-2xl mx-auto">
+    <%= link_to "← Minhas encomendas", orders_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+    <div class="flex items-center justify-between mt-3 mb-6">
+      <h1 class="text-3xl font-bold text-stone-800 font-display">Encomenda #<%= @order.id %></h1>
+      <%= render "admin/orders/status_badge", status: @order.status %>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-rose-100 p-6 space-y-4">
+      <div>
+        <p class="text-sm text-stone-500">Data do evento</p>
+        <p class="font-medium text-stone-800"><%= @order.event_date ? l(@order.event_date) : "—" %></p>
+      </div>
+      <div>
+        <p class="text-sm text-stone-500">Itens</p>
+        <pre class="font-sans text-sm text-stone-700 whitespace-pre-wrap bg-rose-50 rounded-lg p-3 mt-1"><%= @order.cart_summary %></pre>
+      </div>
+      <div class="border-t border-rose-100 pt-3 flex justify-between font-semibold">
+        <span>Total estimado</span>
+        <span class="text-rose-600"><%= number_to_currency(@order.total, unit: "R$", separator: ",", delimiter: ".") %></span>
+      </div>
+      <% if @order.message.present? %>
+        <div>
+          <p class="text-sm text-stone-500">Sua mensagem</p>
+          <p class="text-stone-700"><%= @order.message %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

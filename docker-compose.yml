@@ -40,6 +40,7 @@ services:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/rosescake_development
       REDIS_URL: redis://redis:6379/0
       RAILS_ENV: development
+      BINDING: 0.0.0.0
     volumes:
       - .:/rails
       - bundler_cache:/usr/local/bundle

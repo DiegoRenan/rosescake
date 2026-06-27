@@ -20,12 +20,33 @@ end
 
 puts "Attaching category images..."
 
-# Drop image files in db/seeds/categories/<slug>.jpg to populate category sections.
-# Missing files degrade gracefully: the home page falls back to a gradient + emoji.
+require "open-uri"
+
+# Drop image files in db/seeds/categories/<slug>.jpg to use your own images;
+# they take priority. Otherwise an example image (Unsplash, free to use) is
+# downloaded. Missing/unreachable images degrade gracefully: the home page
+# falls back to a gradient + emoji.
+category_image_urls = {
+  "doces" => "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=1200",
+  "salgados" => "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=1200",
+  "buffet-para-eventos" => "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1200"
+}
+
 [ doces, salgados, buffet ].each do |category|
+  next if category.image.attached?
+
   path = Rails.root.join("db/seeds/categories/#{category.slug}.jpg")
-  if File.exist?(path) && !category.image.attached?
+  if File.exist?(path)
     category.image.attach(io: File.open(path), filename: "#{category.slug}.jpg")
+    puts "  ✓ #{category.slug} (local)"
+  elsif (url = category_image_urls[category.slug])
+    begin
+      file = URI.open(url)
+      category.image.attach(io: file, filename: "#{category.slug}.jpg", content_type: "image/jpeg")
+      puts "  ✓ #{category.slug}"
+    rescue => e
+      puts "  ✗ #{category.slug}: #{e.message}"
+    end
   end
 end
 
@@ -48,4 +69,64 @@ puts "Seeding products..."
   end
 end
 
-puts "Done! #{Category.count} categories, #{Product.count} products."
+puts "Attaching product images..."
+
+# Example product images (Unsplash, free to use). Downloaded and attached via
+# Active Storage. Missing/unreachable URLs degrade gracefully: the product card
+# falls back to its placeholder. Override locally by attaching your own files.
+require "open-uri"
+
+product_images = {
+  "Brigadeiro Tradicional" => "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800",
+  "Brigadeiro Gourmet" => "https://images.unsplash.com/photo-1511381939415-e44015466834?w=800",
+  "Trufa de Chocolate" => "https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=800",
+  "Bem-Casado" => "https://images.unsplash.com/photo-1558326567-98ae2405596b?w=800",
+  "Macaron Francês" => "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=800",
+  "Coxinha de Frango" => "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800",
+  "Esfiha Aberta" => "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800",
+  "Bolinha de Queijo" => "https://images.unsplash.com/photo-1639024471283-03518883512d?w=800",
+  "Buffet Básico — até 50 pessoas" => "https://images.unsplash.com/photo-1555244162-803834f70033?w=800",
+  "Buffet Premium — até 100 pessoas" => "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800"
+}
+
+Product.find_each do |product|
+  url = product_images[product.name]
+  next if url.blank? || product.image.attached?
+
+  begin
+    file = URI.open(url)
+    product.image.attach(io: file, filename: "#{product.id}.jpg", content_type: "image/jpeg")
+    puts "  ✓ #{product.name}"
+  rescue => e
+    puts "  ✗ #{product.name}: #{e.message}"
+  end
+end
+
+puts "Attaching hero banner..."
+
+# Example hero banner (Unsplash, free to use), attached to the singleton
+# SiteSetting. Skipped if a banner is already present; degrades gracefully if
+# the URL is unreachable (home page falls back to its gradient hero).
+hero_banner_url = "https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=1600"
+
+site_setting = SiteSetting.instance
+unless site_setting.hero_banner.attached?
+  begin
+    file = URI.open(hero_banner_url)
+    site_setting.hero_banner.attach(io: file, filename: "hero-banner.jpg", content_type: "image/jpeg")
+    puts "  ✓ hero banner"
+  rescue => e
+    puts "  ✗ hero banner: #{e.message}"
+  end
+end
+
+puts "Seeding admin user..."
+
+admin_email = ENV.fetch("ADMIN_EMAIL", "admin@rosescake.com.br")
+admin_password = ENV.fetch("ADMIN_PASSWORD", "rosescake123")
+AdminUser.find_or_create_by!(email: admin_email) do |admin|
+  admin.password = admin_password
+  admin.password_confirmation = admin_password
+end
+
+puts "Done! #{Category.count} categories, #{Product.count} products, #{AdminUser.count} admin(s)."

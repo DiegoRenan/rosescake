@@ -44,6 +44,12 @@ gem "image_processing", "~> 1.2"
 
 gem "dotenv-rails"
 
+# Authentication [https://github.com/heartcombo/devise]
+gem "devise"
+gem "devise-i18n"
+# Authorization [https://github.com/varvet/pundit]
+gem "pundit"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
