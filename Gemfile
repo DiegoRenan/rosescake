@@ -84,5 +84,5 @@ group :test do
   gem "selenium-webdriver"
 
   # One-liner matchers for testing Rails models [https://github.com/thoughtbot/shoulda-matchers]
-  gem "shoulda-matchers", "~> 6.0"
+  gem "shoulda-matchers", "~> 8.0"
 end
