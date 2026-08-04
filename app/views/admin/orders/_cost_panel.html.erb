@@ -1,0 +1,47 @@
+<div class="bg-white rounded-2xl border border-stone-200 p-6">
+  <h2 class="text-sm font-semibold text-stone-800 mb-4">Cálculo de custos</h2>
+
+  <% if order.legacy? %>
+    <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-600">
+      Esta encomenda foi criada antes dos itens estruturados. Adicione os itens ao lado
+      para poder calcular os custos.
+    </div>
+  <% else %>
+    <%= form_with model: [:admin, order], url: admin_order_cost_calculation_path(order),
+          method: :post, class: "space-y-3" do |f| %>
+      <div>
+        <%= f.label :people_count, "Quantidade de pessoas", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= f.number_field :people_count, min: 1, placeholder: "50",
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      </div>
+
+      <div>
+        <%= f.label :pricing_mode, "Precificação", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= f.select :pricing_mode,
+              Order::PRICING_MODES.map { |mode| [ t("costs.pricing_mode.#{mode}"), mode ] }, {},
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      </div>
+
+      <div>
+        <%= f.label :pricing_value, "Valor", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= f.number_field :pricing_value, step: "0.0001", min: 0.0001,
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+        <p class="text-xs text-stone-500 mt-1">
+          Margem: 40 significa 40% do preço de venda. Markup: 2,8 multiplica o custo.
+        </p>
+      </div>
+
+      <%= f.submit order.cost_calculated? ? "Recalcular custos" : "Calcular custos",
+            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <% end %>
+
+    <% if order.cost_calculated? %>
+      <p class="text-xs text-stone-400 mt-3">
+        Calculado em <%= l(order.cost_calculated_at, format: :default) %>.
+        Os valores ficam congelados até você recalcular.
+      </p>
+      <%= link_to "Ver lista de compras", admin_order_shopping_list_path(order),
+            class: "block mt-3 text-sm text-rose-600 hover:text-rose-700 font-medium" %>
+    <% end %>
+  <% end %>
+</div>

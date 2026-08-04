@@ -7,7 +7,7 @@ module Admin
 
     def update
       if @site_setting.update(site_setting_params)
-        redirect_to edit_admin_site_settings_path, notice: "Banner atualizado com sucesso."
+        redirect_to edit_admin_site_settings_path, notice: "Configurações atualizadas com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
@@ -21,7 +21,8 @@ module Admin
     end
 
     def site_setting_params
-      params.require(:site_setting).permit(:hero_banner)
+      params.require(:site_setting).permit(:hero_banner, :costing_method, :costing_average_count,
+                                           :default_pricing_mode, :default_pricing_value)
     end
   end
 end

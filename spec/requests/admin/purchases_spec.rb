@@ -1,0 +1,81 @@
+require "rails_helper"
+
+RSpec.describe "Admin::Purchases" do
+  before { sign_in create(:admin_user) }
+
+  describe "GET /admin/purchases" do
+    it "shows the derived unit price" do
+      ingredient = create(:ingredient, base_unit: "kg")
+      create(:purchase, ingredient: ingredient, quantity: 12, unit: "kg", amount_paid: "720.00")
+
+      get admin_purchases_path
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("R$ 60,00")
+    end
+
+    it "filters by ingredient" do
+      wanted = create(:ingredient, name: "Picanha")
+      other = create(:ingredient, name: "Arroz")
+      create(:purchase, ingredient: wanted)
+      create(:purchase, ingredient: other)
+
+      get admin_purchases_path(ingredient_id: wanted.id)
+
+      expect(response.body).to include("Picanha")
+      expect(response.body).not_to include("Arroz")
+    end
+  end
+
+  describe "POST /admin/purchases" do
+    it "records a purchase" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      expect {
+        post admin_purchases_path, params: {
+          purchase: {
+            ingredient_id: ingredient.id, quantity: "12", unit: "kg",
+            amount_paid: "720.00", supplier: "Açougue", purchased_on: Date.current.to_s
+          }
+        }
+      }.to change(Purchase, :count).by(1)
+
+      expect(response).to redirect_to(admin_purchases_path)
+    end
+
+    it "rejects a unit from another dimension" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      expect {
+        post admin_purchases_path, params: {
+          purchase: {
+            ingredient_id: ingredient.id, quantity: "12", unit: "l",
+            amount_paid: "720.00", purchased_on: Date.current.to_s
+          }
+        }
+      }.not_to change(Purchase, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("não é compatível")
+    end
+  end
+
+  describe "PATCH /admin/purchases/:id" do
+    it "updates a purchase" do
+      purchase = create(:purchase)
+
+      patch admin_purchase_path(purchase), params: { purchase: { amount_paid: "199.90" } }
+
+      expect(response).to redirect_to(admin_purchases_path)
+      expect(purchase.reload.amount_paid).to eq(BigDecimal("199.90"))
+    end
+  end
+
+  describe "DELETE /admin/purchases/:id" do
+    it "removes a purchase" do
+      purchase = create(:purchase)
+
+      expect { delete admin_purchase_path(purchase) }.to change(Purchase, :count).by(-1)
+    end
+  end
+end

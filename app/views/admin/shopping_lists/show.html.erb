@@ -1,0 +1,44 @@
+<% content_for :title, "Lista de compras — Admin" %>
+<%= link_to "← Voltar à encomenda", admin_order_path(@order), class: "text-sm text-stone-500 hover:text-stone-700" %>
+<h1 class="text-2xl font-bold text-stone-800 mt-2 mb-2">Lista de compras — Encomenda #<%= @order.id %></h1>
+<p class="text-sm text-stone-500 mb-6">
+  Quantidades já com a perda de cada ingrediente embutida, na unidade base do cadastro.
+  <% if @order.cost_calculated? %>
+    Baseada no cálculo de <%= l(@order.cost_calculated_at, format: :default) %>.
+  <% end %>
+</p>
+
+<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+  <% if @rows.any? %>
+    <table class="w-full text-sm">
+      <thead class="text-left text-stone-500 bg-stone-50">
+        <tr>
+          <th class="px-5 py-2 font-medium">Ingrediente</th>
+          <th class="px-5 py-2 font-medium">Quantidade a comprar</th>
+          <th class="px-5 py-2 font-medium">Custo estimado</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% @rows.each do |row| %>
+          <tr>
+            <td class="px-5 py-3 font-medium text-stone-800"><%= row.name %></td>
+            <td class="px-5 py-3 text-stone-700"><%= quantity_with_unit(row.quantity, row.base_unit) %></td>
+            <td class="px-5 py-3 text-stone-500"><%= brl(row.cost) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot class="bg-stone-50">
+        <tr>
+          <td class="px-5 py-3 font-semibold text-stone-800" colspan="2">Total</td>
+          <td class="px-5 py-3 font-semibold text-stone-800">
+            <%= brl(@rows.sum(BigDecimal(0), &:cost)) %>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  <% else %>
+    <p class="px-5 py-6 text-stone-500 text-sm">
+      Nada a comprar. Cadastre a composição dos produtos desta encomenda para gerar a lista.
+    </p>
+  <% end %>
+</div>

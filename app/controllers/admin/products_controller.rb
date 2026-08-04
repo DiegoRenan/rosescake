@@ -1,9 +1,18 @@
 module Admin
   class ProductsController < BaseController
-    before_action :set_product, only: %i[edit update destroy]
+    before_action :set_product, only: %i[show edit update destroy]
 
     def index
       @products = policy_scope(Product).includes(:category).order(:position, :name)
+    end
+
+    # The composition screen: which recipes and ingredients make up this product,
+    # and what that costs against the price being charged.
+    def show
+      @price_book = Costing::PriceBook.new
+      @components = @product.components.includes(:component)
+      @new_component = @product.components.build(unit: "kg", basis: "fixed")
+      @people_count = params[:people_count].presence&.to_i
     end
 
     def new

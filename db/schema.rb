@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_27_125220) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_04_190931) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_27_125220) do
     t.index ["slug"], name: "index_categories_on_slug", unique: true
   end
 
+  create_table "indirect_costs", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "kind", default: "per_order", null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.integer "position", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.decimal "value", precision: 10, scale: 2, default: "0.0", null: false
+    t.index ["active", "position"], name: "index_indirect_costs_on_active_and_position"
+    t.index ["name"], name: "index_indirect_costs_on_name", unique: true
+    t.check_constraint "value >= 0::numeric", name: "indirect_costs_value_non_negative"
+  end
+
+  create_table "ingredients", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "base_unit", default: "kg", null: false
+    t.string "category"
+    t.decimal "cooking_factor", precision: 6, scale: 3, default: "1.0", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.datetime "updated_at", null: false
+    t.decimal "waste_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.index ["active"], name: "index_ingredients_on_active"
+    t.index ["name"], name: "index_ingredients_on_name", unique: true
+    t.check_constraint "cooking_factor > 0::numeric", name: "ingredients_cooking_factor_positive"
+    t.check_constraint "waste_percentage >= 0::numeric AND waste_percentage < 100::numeric", name: "ingredients_waste_percentage_range"
+  end
+
   create_table "inquiries", force: :cascade do |t|
     t.text "cart_summary"
     t.datetime "created_at", null: false
@@ -79,18 +109,60 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_27_125220) do
     t.index ["status"], name: "index_inquiries_on_status"
   end
 
+  create_table "order_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "order_id", null: false
+    t.integer "position", default: 0, null: false
+    t.bigint "product_id"
+    t.string "product_name", null: false
+    t.integer "quantity", default: 1, null: false
+    t.string "unit", default: "unidade", null: false
+    t.decimal "unit_price", precision: 10, scale: 2, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id", "position"], name: "index_order_items_on_order_id_and_position"
+    t.index ["product_id"], name: "index_order_items_on_product_id"
+    t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
+  end
+
   create_table "orders", force: :cascade do |t|
     t.text "cart_summary"
+    t.jsonb "cost_breakdown", default: {}, null: false
+    t.datetime "cost_calculated_at"
     t.datetime "created_at", null: false
     t.date "event_date"
+    t.decimal "indirect_cost_total", precision: 10, scale: 2
+    t.decimal "ingredient_cost", precision: 10, scale: 2
     t.text "message"
+    t.integer "people_count"
+    t.string "pricing_mode", default: "margin", null: false
+    t.decimal "pricing_value", precision: 8, scale: 4, default: "40.0", null: false
     t.string "status", default: "pending", null: false
+    t.decimal "suggested_price", precision: 10, scale: 2
     t.decimal "total", precision: 10, scale: 2
+    t.decimal "total_cost", precision: 10, scale: 2
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["created_at"], name: "index_orders_on_created_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "people_count IS NULL OR people_count > 0", name: "orders_people_count_positive"
+  end
+
+  create_table "product_components", force: :cascade do |t|
+    t.string "basis", default: "fixed", null: false
+    t.bigint "component_id", null: false
+    t.string "component_type", null: false
+    t.datetime "created_at", null: false
+    t.boolean "measured_cooked", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.bigint "product_id", null: false
+    t.decimal "quantity", precision: 12, scale: 4, null: false
+    t.string "unit", null: false
+    t.datetime "updated_at", null: false
+    t.index ["component_type", "component_id"], name: "index_product_components_on_component_type_and_component_id"
+    t.index ["product_id", "component_type", "component_id"], name: "index_product_components_on_product_and_component", unique: true
+    t.index ["product_id", "position"], name: "index_product_components_on_product_id_and_position"
+    t.check_constraint "quantity > 0::numeric", name: "product_components_quantity_positive"
   end
 
   create_table "products", force: :cascade do |t|
@@ -110,8 +182,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_27_125220) do
     t.index ["position"], name: "index_products_on_position"
   end
 
-  create_table "site_settings", force: :cascade do |t|
+  create_table "purchases", force: :cascade do |t|
+    t.decimal "amount_paid", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
+    t.bigint "ingredient_id", null: false
+    t.date "purchased_on", null: false
+    t.decimal "quantity", precision: 12, scale: 4, null: false
+    t.string "supplier"
+    t.string "unit", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id", "purchased_on", "id"], name: "index_purchases_on_ingredient_id_and_purchased_on_and_id"
+    t.check_constraint "amount_paid >= 0::numeric", name: "purchases_amount_paid_non_negative"
+    t.check_constraint "quantity > 0::numeric", name: "purchases_quantity_positive"
+  end
+
+  create_table "recipe_items", force: :cascade do |t|
+    t.bigint "component_id", null: false
+    t.string "component_type", null: false
+    t.datetime "created_at", null: false
+    t.boolean "measured_cooked", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.decimal "quantity", precision: 12, scale: 4, null: false
+    t.bigint "recipe_id", null: false
+    t.string "unit", null: false
+    t.datetime "updated_at", null: false
+    t.index ["component_type", "component_id"], name: "index_recipe_items_on_component_type_and_component_id"
+    t.index ["recipe_id", "component_type", "component_id"], name: "index_recipe_items_on_recipe_and_component", unique: true
+    t.index ["recipe_id", "position"], name: "index_recipe_items_on_recipe_id_and_position"
+    t.check_constraint "quantity > 0::numeric", name: "recipe_items_quantity_positive"
+  end
+
+  create_table "recipes", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.text "instructions"
+    t.string "name", null: false
+    t.text "notes"
+    t.integer "prep_time_minutes"
+    t.datetime "updated_at", null: false
+    t.decimal "yield_quantity", precision: 12, scale: 4, default: "1.0", null: false
+    t.string "yield_unit", default: "porcao", null: false
+    t.index ["active"], name: "index_recipes_on_active"
+    t.index ["name"], name: "index_recipes_on_name", unique: true
+    t.check_constraint "yield_quantity > 0::numeric", name: "recipes_yield_quantity_positive"
+  end
+
+  create_table "site_settings", force: :cascade do |t|
+    t.integer "costing_average_count", default: 3, null: false
+    t.string "costing_method", default: "last_purchase", null: false
+    t.datetime "created_at", null: false
+    t.string "default_pricing_mode", default: "margin", null: false
+    t.decimal "default_pricing_value", precision: 8, scale: 4, default: "40.0", null: false
     t.datetime "updated_at", null: false
   end
 
@@ -134,6 +256,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_27_125220) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "order_items", "orders"
+  add_foreign_key "order_items", "products", on_delete: :nullify
   add_foreign_key "orders", "users"
+  add_foreign_key "product_components", "products"
   add_foreign_key "products", "categories"
+  add_foreign_key "purchases", "ingredients"
+  add_foreign_key "recipe_items", "recipes"
 end

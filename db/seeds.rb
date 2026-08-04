@@ -129,4 +129,93 @@ AdminUser.find_or_create_by!(email: admin_email) do |admin|
   admin.password_confirmation = admin_password
 end
 
-puts "Done! #{Category.count} categories, #{Product.count} products, #{AdminUser.count} admin(s)."
+puts "Seeding costing data..."
+
+# Ingredients, purchases, recipes and indirect costs — enough for the admin cost
+# calculator to be usable (and exercised by CI) straight after a seed.
+ingredients = {
+  "Picanha" => { category: "Carnes", base_unit: "kg", waste_percentage: 15, cooking_factor: 0.75,
+                 purchase: { quantity: 12, unit: "kg", amount_paid: 720 } },
+  "Arroz" => { category: "Secos", base_unit: "kg",
+               purchase: { quantity: 5, unit: "kg", amount_paid: 32 } },
+  "Tomate" => { category: "Hortifrúti", base_unit: "kg", waste_percentage: 10,
+                purchase: { quantity: 3, unit: "kg", amount_paid: 21 } },
+  "Cebola" => { category: "Hortifrúti", base_unit: "kg", waste_percentage: 12,
+                purchase: { quantity: 2, unit: "kg", amount_paid: 9 } },
+  "Vinagre" => { category: "Mercearia", base_unit: "l",
+                 purchase: { quantity: 5, unit: "l", amount_paid: 25 } },
+  "Sal" => { category: "Temperos", base_unit: "kg",
+             purchase: { quantity: 1, unit: "kg", amount_paid: 4 } },
+  "Farinha de trigo" => { category: "Secos", base_unit: "kg",
+                          purchase: { quantity: 5, unit: "kg", amount_paid: 22 } },
+  "Açúcar" => { category: "Secos", base_unit: "kg",
+                purchase: { quantity: 5, unit: "kg", amount_paid: 19 } },
+  "Carvão" => { category: "Insumos", base_unit: "pacote",
+                purchase: { quantity: 1, unit: "pacote", amount_paid: 28 } }
+}
+
+ingredients.each do |name, attrs|
+  purchase_attrs = attrs.delete(:purchase)
+  ingredient = Ingredient.find_or_create_by!(name: name) { |record| record.assign_attributes(attrs) }
+
+  if ingredient.purchases.none?
+    ingredient.purchases.create!(purchase_attrs.merge(supplier: "Fornecedor padrão",
+                                                      purchased_on: Date.current))
+  end
+  puts "  ✓ #{name}"
+end
+
+# A composed recipe (Vinagrete uses Sal) plus two simple ones.
+recipes = {
+  "Arroz Branco" => { category: "Acompanhamentos", yield_quantity: 10, yield_unit: "porcao",
+                      prep_time_minutes: 30,
+                      items: [ [ "Arroz", 1, "kg" ], [ "Sal", 50, "g" ] ] },
+  "Vinagrete" => { category: "Acompanhamentos", yield_quantity: 10, yield_unit: "porcao",
+                   prep_time_minutes: 20,
+                   items: [ [ "Tomate", 400, "g" ], [ "Cebola", 200, "g" ],
+                            [ "Vinagre", 100, "ml" ], [ "Sal", 20, "g" ] ] },
+  "Carne Assada" => { category: "Carnes", yield_quantity: 10, yield_unit: "porcao",
+                      prep_time_minutes: 90,
+                      items: [ [ "Picanha", 3, "kg" ], [ "Sal", 60, "g" ] ] }
+}
+
+recipes.each do |name, attrs|
+  items = attrs.delete(:items)
+  recipe = Recipe.find_or_create_by!(name: name) { |record| record.assign_attributes(attrs) }
+
+  items.each do |ingredient_name, quantity, unit|
+    ingredient = Ingredient.find_by!(name: ingredient_name)
+    next if recipe.items.exists?(component: ingredient)
+
+    recipe.items.create!(component: ingredient, quantity: quantity, unit: unit)
+  end
+  puts "  ✓ #{name}"
+end
+
+# Composition for a buffet product: the per-person recipes only make sense on
+# something priced by headcount, so this is skipped if the catalogue has none.
+buffet = Product.find_by("name ILIKE ?", "%buffet%")
+if buffet && buffet.components.none?
+  buffet.components.create!(component: Recipe.find_by!(name: "Carne Assada"),
+                            quantity: 1, unit: "porcao", basis: "per_person", position: 0)
+  buffet.components.create!(component: Recipe.find_by!(name: "Arroz Branco"),
+                            quantity: 1, unit: "porcao", basis: "per_person", position: 1)
+  buffet.components.create!(component: Recipe.find_by!(name: "Vinagrete"),
+                            quantity: 1, unit: "porcao", basis: "per_person", position: 2)
+  buffet.components.create!(component: Ingredient.find_by!(name: "Carvão"),
+                            quantity: 1, unit: "pacote", basis: "fixed", position: 3)
+  puts "  ✓ composição de #{buffet.name}"
+end
+
+{
+  "Gás" => { kind: "per_order", value: 30, position: 0 },
+  "Transporte" => { kind: "per_order", value: 50, position: 1 },
+  "Embalagens" => { kind: "per_person", value: 2.5, position: 2 },
+  "Taxa de cartão" => { kind: "percentage_of_price", value: 5, position: 3 }
+}.each do |name, attrs|
+  IndirectCost.find_or_create_by!(name: name) { |record| record.assign_attributes(attrs) }
+  puts "  ✓ #{name}"
+end
+
+puts "Done! #{Category.count} categories, #{Product.count} products, #{AdminUser.count} admin(s), " \
+     "#{Ingredient.count} ingredients, #{Recipe.count} recipes."

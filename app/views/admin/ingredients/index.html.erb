@@ -1,0 +1,60 @@
+<% content_for :title, "Ingredientes — Admin" %>
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-stone-800">Ingredientes</h1>
+  <%= link_to "Novo ingrediente", new_admin_ingredient_path,
+        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+</div>
+
+<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+  <% if @ingredients.any? %>
+    <% price_book = Costing::PriceBook.new %>
+    <table class="w-full text-sm">
+      <thead class="text-left text-stone-500 bg-stone-50">
+        <tr>
+          <th class="px-5 py-2 font-medium">Nome</th>
+          <th class="px-5 py-2 font-medium">Categoria</th>
+          <th class="px-5 py-2 font-medium">Unidade base</th>
+          <th class="px-5 py-2 font-medium">Custo atual</th>
+          <th class="px-5 py-2 font-medium">Perda</th>
+          <th class="px-5 py-2 font-medium">Cocção</th>
+          <th class="px-5 py-2 font-medium"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% @ingredients.each do |ingredient| %>
+          <tr>
+            <td class="px-5 py-3 font-medium text-stone-800">
+              <%= ingredient.name %>
+              <% unless ingredient.active? %>
+                <span class="ml-1 text-xs text-stone-400">(inativo)</span>
+              <% end %>
+            </td>
+            <td class="px-5 py-3 text-stone-500"><%= ingredient.category.presence || "—" %></td>
+            <td class="px-5 py-3 text-stone-500"><%= ingredient.unit_label %></td>
+            <td class="px-5 py-3">
+              <% cost = ingredient.unit_cost(price_book) %>
+              <% if cost %>
+                <%= brl(cost) %> <span class="text-stone-400">/ <%= ingredient.base_unit %></span>
+              <% else %>
+                <span class="text-amber-600">sem compras</span>
+              <% end %>
+            </td>
+            <td class="px-5 py-3 text-stone-500"><%= number_to_percentage(ingredient.waste_percentage, precision: 1) %></td>
+            <td class="px-5 py-3 text-stone-500"><%= ingredient.cooking_factor %></td>
+            <td class="px-5 py-3 text-right whitespace-nowrap">
+              <%= link_to "Compras", admin_purchases_path(ingredient_id: ingredient.id),
+                    class: "text-stone-500 hover:text-stone-700 font-medium" %>
+              <%= link_to "Editar", edit_admin_ingredient_path(ingredient),
+                    class: "ml-3 text-rose-600 hover:text-rose-700 font-medium" %>
+              <%= button_to "Remover", admin_ingredient_path(ingredient), method: :delete,
+                    form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                    data: { turbo_confirm: "Remover #{ingredient.name}?" } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="px-5 py-6 text-stone-500 text-sm">Nenhum ingrediente cadastrado.</p>
+  <% end %>
+</div>

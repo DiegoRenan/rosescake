@@ -1,0 +1,89 @@
+<% content_for :title, "#{@recipe.name} — Admin" %>
+<%= link_to "← Voltar", admin_recipes_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+<div class="flex items-center justify-between mt-2 mb-6">
+  <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
+  <%= link_to "Editar receita", edit_admin_recipe_path(@recipe),
+        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+      <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Composição</h2>
+      <% if @items.any? %>
+        <table class="w-full text-sm">
+          <thead class="text-left text-stone-500 bg-stone-50">
+            <tr>
+              <th class="px-5 py-2 font-medium">Item</th>
+              <th class="px-5 py-2 font-medium">Quantidade</th>
+              <th class="px-5 py-2 font-medium">Custo</th>
+              <th class="px-5 py-2 font-medium"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <% @items.each do |item| %>
+              <%= render "item_row", recipe: @recipe, item: item, price_book: @price_book %>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="px-5 pb-5 text-stone-500 text-sm">
+          Nenhum item ainda. Adicione ingredientes ou outras receitas abaixo.
+        </p>
+      <% end %>
+
+      <%= render "add_item_form", recipe: @recipe, item: @new_item %>
+    </div>
+
+    <% if @recipe.instructions.present? %>
+      <div class="bg-white rounded-2xl border border-stone-200 p-6">
+        <h2 class="text-sm font-semibold text-stone-800 mb-2">Modo de preparo</h2>
+        <p class="text-sm text-stone-700 whitespace-pre-wrap"><%= @recipe.instructions %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+      <div>
+        <p class="text-sm text-stone-500">Custo total da receita</p>
+        <p class="text-2xl font-bold text-stone-800"><%= brl(@recipe.total_cost(@price_book)) %></p>
+      </div>
+      <div>
+        <p class="text-sm text-stone-500">Rendimento</p>
+        <p class="font-medium text-stone-800"><%= quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit) %></p>
+      </div>
+      <div>
+        <p class="text-sm text-stone-500">Custo por <%= @recipe.yield_unit %></p>
+        <p class="font-semibold text-rose-600"><%= brl(@recipe.cost_per_yield(@price_book)) %></p>
+      </div>
+      <% if @recipe.prep_time_minutes.present? %>
+        <div>
+          <p class="text-sm text-stone-500">Tempo de preparo</p>
+          <p class="font-medium text-stone-800"><%= @recipe.prep_time_minutes %> min</p>
+        </div>
+      <% end %>
+      <% if @price_book.warnings.any? %>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+          <p class="font-medium mb-1">Custo subestimado</p>
+          <ul class="list-disc list-inside space-y-1">
+            <% @price_book.warnings.each do |warning| %>
+              <li><%= warning["ingredient"] %> ainda não tem compras registradas.</li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @recipe.used_in.any? %>
+      <div class="bg-white rounded-2xl border border-stone-200 p-6">
+        <p class="text-sm text-stone-500 mb-2">Usada em</p>
+        <ul class="space-y-1 text-sm">
+          <% @recipe.used_in.each do |parent| %>
+            <li><%= link_to parent.name, admin_recipe_path(parent), class: "text-rose-600 hover:text-rose-700" %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</div>

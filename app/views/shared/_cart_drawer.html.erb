@@ -31,7 +31,7 @@
       <div class="flex justify-between items-center mb-4">
         <span class="font-medium text-stone-700">Total estimado:</span>
         <span class="text-xl font-bold text-rose-600">
-          <%= number_to_currency(current_cart.total, unit: "R$", separator: ",", delimiter: ".") %>
+          <%= brl(current_cart.total) %>
         </span>
       </div>
       <%= link_to "Fazer Encomenda", new_order_path,

@@ -1,6 +1,10 @@
 class Product < ApplicationRecord
   belongs_to :category
   has_one_attached :image
+  # What this product is made of, for costing. A product with no components
+  # simply has no known cost yet.
+  has_many :components, -> { ordered }, class_name: "ProductComponent",
+                                        dependent: :destroy, inverse_of: :product
 
   validates :name, presence: true
   validates :price, presence: true,
@@ -23,5 +27,19 @@ class Product < ApplicationRecord
 
   def display_unit
     "por #{min_quantity} #{unit}"
+  end
+
+  def composed?
+    components.any?
+  end
+
+  def requires_people_count?
+    components.per_person.any?
+  end
+
+  def estimated_cost(people_count: nil, price_book: Costing::PriceBook.new)
+    Costing::Explosion
+      .for_product(self, people_count: people_count, price_book: price_book)
+      .sum(BigDecimal(0), &:cost)
   end
 end

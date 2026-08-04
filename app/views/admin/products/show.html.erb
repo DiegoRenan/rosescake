@@ -1,0 +1,160 @@
+<% content_for :title, "#{@product.name} — Admin" %>
+<%= link_to "← Voltar", admin_products_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+<div class="flex items-center justify-between mt-2 mb-6">
+  <h1 class="text-2xl font-bold text-stone-800"><%= @product.name %></h1>
+  <%= link_to "Editar produto", edit_admin_product_path(@product),
+        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2">
+    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+      <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Composição</h2>
+      <% if @components.any? %>
+        <table class="w-full text-sm">
+          <thead class="text-left text-stone-500 bg-stone-50">
+            <tr>
+              <th class="px-5 py-2 font-medium">Item</th>
+              <th class="px-5 py-2 font-medium">Quantidade</th>
+              <th class="px-5 py-2 font-medium">Base de cálculo</th>
+              <th class="px-5 py-2 font-medium"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <% @components.each do |component| %>
+              <tr>
+                <td class="px-5 py-3 font-medium text-stone-800">
+                  <% if component.component.is_a?(Recipe) %>
+                    <%= link_to component.component_name, admin_recipe_path(component.component),
+                          class: "hover:text-rose-600" %>
+                    <span class="ml-1 text-xs text-stone-400">receita</span>
+                  <% else %>
+                    <%= component.component_name %>
+                  <% end %>
+                  <% if component.measured_cooked? %>
+                    <span class="ml-1 text-xs text-amber-600">já pronto</span>
+                  <% end %>
+                </td>
+                <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(component.quantity, component.unit) %></td>
+                <td class="px-5 py-3 text-stone-500">
+                  <%= component.per_person? ? "por pessoa" : "por unidade vendida" %>
+                </td>
+                <td class="px-5 py-3 text-right whitespace-nowrap">
+                  <%= button_to "Remover", admin_product_component_path(@product, component), method: :delete,
+                        form_class: "inline", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+                        data: { turbo_confirm: "Remover #{component.component_name} da composição?" } %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="px-5 pb-5 text-stone-500 text-sm">
+          Nenhum item na composição. Sem isso o custo deste produto não pode ser calculado.
+        </p>
+      <% end %>
+
+      <div class="border-t border-stone-100 bg-stone-50 px-5 py-4">
+        <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3" do |f| %>
+          <div class="grid md:grid-cols-4 gap-3">
+            <div class="md:col-span-2">
+              <%= f.label :component, "Receita ou ingrediente", class: "block text-xs font-medium text-stone-600 mb-1" %>
+              <%= f.select :component, component_options, { include_blank: "Selecione…" },
+                    class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+            </div>
+            <div>
+              <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+              <%= f.number_field :quantity, step: "0.0001", min: 0.0001,
+                    class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+            </div>
+            <div>
+              <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+              <%= f.select :unit, MeasurementUnit.options_for_select, {},
+                    class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-3">
+            <div>
+              <%= f.label :basis, "Base de cálculo", class: "block text-xs font-medium text-stone-600 mb-1" %>
+              <%= f.select :basis,
+                    [ [ "Por unidade vendida (quantidade fixa)", "fixed" ], [ "Por pessoa", "per_person" ] ], {},
+                    class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+            </div>
+            <label class="flex items-end gap-2 text-sm text-stone-600 pb-2">
+              <%= f.check_box :measured_cooked, class: "rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
+              Quantidade já pronta/cozida
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end">
+            <%= f.submit "Adicionar item",
+                  class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+          </div>
+
+          <p class="text-xs text-stone-500">
+            <strong>Por pessoa</strong> multiplica pela quantidade de pessoas da encomenda — use para
+            &ldquo;300 g de carne por pessoa&rdquo;. <strong>Por unidade vendida</strong> multiplica apenas pela
+            quantidade do produto na encomenda — use para &ldquo;1 saco de carvão&rdquo;.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+      <div>
+        <p class="text-sm text-stone-500">Preço de venda</p>
+        <p class="text-2xl font-bold text-stone-800"><%= brl(@product.price) %></p>
+        <p class="text-xs text-stone-400"><%= @product.display_unit %></p>
+      </div>
+
+      <%= form_with url: admin_product_path(@product), method: :get, class: "space-y-2" do |f| %>
+        <%= f.label :people_count, "Simular para quantas pessoas", class: "block text-sm font-medium text-stone-700" %>
+        <div class="flex gap-2">
+          <%= f.number_field :people_count, value: @people_count, min: 1, placeholder: "50",
+                class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          <%= f.submit "Calcular",
+                class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 rounded-full text-sm transition-colors cursor-pointer" %>
+        </div>
+      <% end %>
+
+      <% if @components.any? %>
+        <% begin %>
+          <% cost = @product.estimated_cost(people_count: @people_count, price_book: @price_book) %>
+          <div>
+            <p class="text-sm text-stone-500">Custo estimado dos ingredientes</p>
+            <p class="text-xl font-semibold text-rose-600"><%= brl(cost) %></p>
+            <p class="text-xs text-stone-400">
+              Sem custos indiretos nem margem. Para o preço sugerido, calcule na encomenda.
+            </p>
+          </div>
+          <% if @product.price.to_d.positive? %>
+            <div>
+              <p class="text-sm text-stone-500">Margem sobre o preço atual</p>
+              <p class="font-medium text-stone-800">
+                <%= number_to_percentage((@product.price - cost) / @product.price * 100, precision: 1) %>
+              </p>
+            </div>
+          <% end %>
+        <% rescue Costing::MissingPeopleCountError => e %>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+            <%= e.message %>
+          </div>
+        <% end %>
+
+        <% if @price_book.warnings.any? %>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+            <p class="font-medium mb-1">Custo subestimado</p>
+            <ul class="list-disc list-inside space-y-1">
+              <% @price_book.warnings.each do |warning| %>
+                <li><%= warning["ingredient"] %> ainda não tem compras registradas.</li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

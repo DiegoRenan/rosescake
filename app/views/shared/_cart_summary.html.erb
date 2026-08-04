@@ -63,7 +63,7 @@
 
             <%# Line subtotal %>
             <span class="text-rose-600 font-semibold text-sm">
-              <%= number_to_currency(item.subtotal, unit: "R$", separator: ",", delimiter: ".") %>
+              <%= brl(item.subtotal) %>
             </span>
           </div>
         </div>

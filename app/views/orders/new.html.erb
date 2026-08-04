@@ -14,7 +14,7 @@
             <li class="flex justify-between">
               <span><%= item.quantity %>x <%= item.name %></span>
               <span class="font-medium text-rose-600">
-                <%= number_to_currency(item.subtotal, unit: "R$", separator: ",", delimiter: ".") %>
+                <%= brl(item.subtotal) %>
               </span>
             </li>
           <% end %>
@@ -22,7 +22,7 @@
         <div class="border-t border-rose-200 mt-3 pt-3 flex justify-between font-semibold">
           <span>Total estimado</span>
           <span class="text-rose-600">
-            <%= number_to_currency(@cart.total, unit: "R$", separator: ",", delimiter: ".") %>
+            <%= brl(@cart.total) %>
           </span>
         </div>
       </div>

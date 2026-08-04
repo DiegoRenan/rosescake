@@ -27,5 +27,29 @@ RSpec.describe "Admin access control" do
       get admin_products_path
       expect(response).to have_http_status(:success)
     end
+
+    it "grants access to the ingredients index" do
+      create(:ingredient)
+      get admin_ingredients_path
+      expect(response).to have_http_status(:success)
+    end
+
+    it "grants access to the purchases index" do
+      create(:purchase)
+      get admin_purchases_path
+      expect(response).to have_http_status(:success)
+    end
+
+    it "grants access to the recipes index" do
+      create(:recipe)
+      get admin_recipes_path
+      expect(response).to have_http_status(:success)
+    end
+
+    it "grants access to the indirect costs index" do
+      create(:indirect_cost)
+      get admin_indirect_costs_path
+      expect(response).to have_http_status(:success)
+    end
   end
 end

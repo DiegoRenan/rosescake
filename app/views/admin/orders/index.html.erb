@@ -18,7 +18,7 @@
           <tr>
             <td class="px-5 py-3 text-stone-800"><%= order.user.email %></td>
             <td class="px-5 py-3 text-stone-500"><%= order.event_date ? l(order.event_date) : "—" %></td>
-            <td class="px-5 py-3"><%= number_to_currency(order.total, unit: "R$", separator: ",", delimiter: ".") %></td>
+            <td class="px-5 py-3"><%= brl(order.total) %></td>
             <td class="px-5 py-3"><%= render "admin/orders/status_badge", status: order.status %></td>
             <td class="px-5 py-3 text-right">
               <%= link_to "Ver", admin_order_path(order), class: "text-rose-600 hover:text-rose-700 font-medium" %>

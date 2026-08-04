@@ -29,17 +29,32 @@
         </div>
 
         <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
-          <% nav = [
-               ["Dashboard", admin_root_path],
-               ["Produtos", admin_products_path],
-               ["Categorias", admin_categories_path],
-               ["Encomendas", admin_orders_path],
-               ["Inquéritos", admin_inquiries_path],
-               ["Configurações", edit_admin_site_settings_path]
+          <% nav_groups = [
+               [nil, [
+                 ["Dashboard", admin_root_path],
+                 ["Produtos", admin_products_path],
+                 ["Categorias", admin_categories_path],
+                 ["Encomendas", admin_orders_path],
+                 ["Inquéritos", admin_inquiries_path]
+               ]],
+               ["Custos", [
+                 ["Ingredientes", admin_ingredients_path],
+                 ["Compras", admin_purchases_path],
+                 ["Receitas", admin_recipes_path],
+                 ["Custos indiretos", admin_indirect_costs_path]
+               ]],
+               [nil, [
+                 ["Configurações", edit_admin_site_settings_path]
+               ]]
              ] %>
-          <% nav.each do |label, path| %>
-            <%= link_to label, path,
-                  class: "block px-3 py-2 rounded-lg transition-colors #{current_page?(path) ? 'bg-rose-600 text-white' : 'hover:bg-stone-800'}" %>
+          <% nav_groups.each do |group_label, entries| %>
+            <% if group_label %>
+              <p class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-stone-500"><%= group_label %></p>
+            <% end %>
+            <% entries.each do |label, path| %>
+              <%= link_to label, path,
+                    class: "block px-3 py-2 rounded-lg transition-colors #{current_page?(path) ? 'bg-rose-600 text-white' : 'hover:bg-stone-800'}" %>
+            <% end %>
           <% end %>
         </nav>
 

@@ -6,6 +6,20 @@ pt-BR:
     formats:
       default: "%d/%m/%Y %H:%M"
 
+  costs:
+    indirect_cost:
+      kind:
+        per_order: Valor fixo por encomenda
+        per_person: Valor por pessoa
+        percentage_of_cost: "% sobre o custo"
+        percentage_of_price: "% sobre o preço de venda"
+    pricing_mode:
+      margin: Margem (%)
+      markup: Markup (multiplicador)
+    costing_method:
+      last_purchase: Preço da compra mais recente
+      average_purchase: Média das últimas compras
+
   orders:
     status:
       pending: Pendente
@@ -21,12 +35,81 @@ pt-BR:
       inquiry: Inquérito
       product: Produto
       category: Categoria
+      ingredient: Ingrediente
+      purchase: Compra
+      recipe: Receita
+      recipe_item: Item da receita
+      product_component: Item da composição
+      indirect_cost: Custo indireto
+      order_item: Item da encomenda
     attributes:
+      indirect_cost:
+        name: Nome
+        kind: Tipo
+        value: Valor
+        notes: Observações
+        active: Ativo
+        position: Posição
+      site_setting:
+        costing_method: Preço do ingrediente
+        costing_average_count: Quantas compras na média
+        default_pricing_mode: Precificação padrão
+        default_pricing_value: Valor padrão
+      product_component:
+        component: Item
+        component_id: Item
+        quantity: Quantidade
+        unit: Unidade
+        basis: Base de cálculo
+        measured_cooked: Quantidade já pronta
+      recipe:
+        name: Nome
+        category: Categoria
+        yield_quantity: Rendimento
+        yield_unit: Unidade de rendimento
+        prep_time_minutes: Tempo de preparo
+        instructions: Modo de preparo
+        notes: Observações
+        active: Ativa
+      recipe_item:
+        component: Item
+        component_id: Item
+        quantity: Quantidade
+        unit: Unidade
+        measured_cooked: Quantidade já pronta
+      ingredient:
+        name: Nome
+        category: Categoria
+        base_unit: Unidade base
+        waste_percentage: Perda (%)
+        cooking_factor: Fator de cocção
+        notes: Observações
+        active: Ativo
+      purchase:
+        ingredient: Ingrediente
+        quantity: Quantidade
+        unit: Unidade
+        amount_paid: Valor pago
+        supplier: Fornecedor
+        purchased_on: Data da compra
       order:
         status: Status
         event_date: Data do evento
         message: Mensagem
         total: Total
+        people_count: Quantidade de pessoas
+        pricing_mode: Precificação
+        pricing_value: Valor da precificação
+        ingredient_cost: Custo dos ingredientes
+        indirect_cost_total: Custos indiretos
+        total_cost: Custo total
+        suggested_price: Preço sugerido
+      order_item:
+        product: Produto
+        product_name: Produto
+        quantity: Quantidade
+        unit: Unidade
+        unit_price: Preço unitário
       product:
         name: Nome
         price: Preço

@@ -19,7 +19,7 @@
               <div class="text-right">
                 <%= render "admin/orders/status_badge", status: order.status %>
                 <p class="mt-1 font-semibold text-rose-600">
-                  <%= number_to_currency(order.total, unit: "R$", separator: ",", delimiter: ".") %>
+                  <%= brl(order.total) %>
                 </p>
               </div>
             </div>

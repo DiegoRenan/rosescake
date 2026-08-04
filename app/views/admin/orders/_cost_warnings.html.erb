@@ -1,0 +1,26 @@
+<% warnings = Array(warnings) %>
+<% if warnings.any? %>
+  <div class="mx-5 mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
+    <p class="text-red-700 font-medium text-sm mb-2">
+      O custo abaixo está subestimado — corrija os pontos a seguir e recalcule.
+    </p>
+    <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+      <% warnings.each do |warning| %>
+        <li>
+          <% case warning["code"] %>
+          <% when "missing_purchase" %>
+            <%= warning["ingredient"] %> não tem nenhuma compra registrada, então entrou com custo zero.
+          <% when "product_removed" %>
+            O produto <%= warning["product"] %> foi removido do catálogo e não pôde ser custeado.
+          <% when "product_not_composed" %>
+            O produto <%= warning["product"] %> ainda não tem composição cadastrada.
+          <% when "missing_people_count" %>
+            Há custos indiretos por pessoa, mas a quantidade de pessoas não foi informada.
+          <% else %>
+            <%= warning["code"] %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

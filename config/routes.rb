@@ -13,11 +13,24 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#index"
-    resources :products
+    resources :products do
+      resources :components, only: %i[create destroy], controller: "product_components"
+    end
     resources :categories
-    resources :orders, only: [ :index, :show, :update ]
+    resources :orders, only: [ :index, :show, :update ] do
+      resources :items, only: %i[create destroy], controller: "order_items"
+      resource :cost_calculation, only: [ :create ]
+      resource :shopping_list, only: [ :show ]
+    end
     resources :inquiries, only: [ :index, :show, :update ]
     resource :site_settings, only: [ :edit, :update ]
+
+    resources :ingredients
+    resources :purchases, except: [ :show ]
+    resources :recipes do
+      resources :items, only: %i[create destroy], controller: "recipe_items"
+    end
+    resources :indirect_costs, except: [ :show ]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

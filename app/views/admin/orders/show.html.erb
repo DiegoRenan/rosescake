@@ -3,41 +3,53 @@
 <h1 class="text-2xl font-bold text-stone-800 mt-2 mb-6">Encomenda #<%= @order.id %></h1>
 
 <div class="grid lg:grid-cols-3 gap-6">
-  <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
-    <div>
-      <p class="text-sm text-stone-500">Cliente</p>
-      <p class="font-medium text-stone-800"><%= @order.user.email %></p>
-    </div>
-    <div>
-      <p class="text-sm text-stone-500">Data do evento</p>
-      <p class="font-medium text-stone-800"><%= @order.event_date ? l(@order.event_date) : "—" %></p>
-    </div>
-    <div>
-      <p class="text-sm text-stone-500">Itens</p>
-      <pre class="font-sans text-sm text-stone-700 whitespace-pre-wrap bg-stone-50 rounded-lg p-3 mt-1"><%= @order.cart_summary %></pre>
-    </div>
-    <div>
-      <p class="text-sm text-stone-500">Total</p>
-      <p class="font-semibold text-stone-800"><%= number_to_currency(@order.total, unit: "R$", separator: ",", delimiter: ".") %></p>
-    </div>
-    <% if @order.message.present? %>
+  <div class="lg:col-span-2 space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
       <div>
-        <p class="text-sm text-stone-500">Mensagem</p>
-        <p class="text-stone-700"><%= @order.message %></p>
+        <p class="text-sm text-stone-500">Cliente</p>
+        <p class="font-medium text-stone-800"><%= @order.user.email %></p>
       </div>
+      <div>
+        <p class="text-sm text-stone-500">Data do evento</p>
+        <p class="font-medium text-stone-800"><%= @order.event_date ? l(@order.event_date) : "—" %></p>
+      </div>
+      <div>
+        <p class="text-sm text-stone-500">Resumo enviado pelo cliente</p>
+        <pre class="font-sans text-sm text-stone-700 whitespace-pre-wrap bg-stone-50 rounded-lg p-3 mt-1"><%= @order.cart_summary %></pre>
+      </div>
+      <div>
+        <p class="text-sm text-stone-500">Total</p>
+        <p class="font-semibold text-stone-800"><%= brl(@order.total) %></p>
+      </div>
+      <% if @order.message.present? %>
+        <div>
+          <p class="text-sm text-stone-500">Mensagem</p>
+          <p class="text-stone-700"><%= @order.message %></p>
+        </div>
+      <% end %>
+    </div>
+
+    <%= render "admin/orders/items", order: @order %>
+
+    <% if @order.cost_calculated? %>
+      <%= render "admin/orders/cost_breakdown", order: @order %>
     <% end %>
   </div>
 
-  <div class="bg-white rounded-2xl border border-stone-200 p-6">
-    <p class="text-sm text-stone-500 mb-1">Status atual</p>
-    <div class="mb-4"><%= render "admin/orders/status_badge", status: @order.status %></div>
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6">
+      <p class="text-sm text-stone-500 mb-1">Status atual</p>
+      <div class="mb-4"><%= render "admin/orders/status_badge", status: @order.status %></div>
 
-    <%= form_with model: [:admin, @order], method: :patch, class: "space-y-3" do |f| %>
-      <%= f.label :status, "Atualizar status", class: "block text-sm font-medium text-stone-700" %>
-      <%= f.select :status,
-            Order::STATUSES.map { |s| [t("orders.status.#{s}", default: s.humanize), s] },
-            {}, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
-      <%= f.submit "Salvar", class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
-    <% end %>
+      <%= form_with model: [:admin, @order], method: :patch, class: "space-y-3" do |f| %>
+        <%= f.label :status, "Atualizar status", class: "block text-sm font-medium text-stone-700" %>
+        <%= f.select :status,
+              Order::STATUSES.map { |s| [t("orders.status.#{s}", default: s.humanize), s] },
+              {}, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+        <%= f.submit "Salvar", class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
+      <% end %>
+    </div>
+
+    <%= render "admin/orders/cost_panel", order: @order %>
   </div>
 </div>

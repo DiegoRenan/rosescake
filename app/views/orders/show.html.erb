@@ -18,7 +18,7 @@
       </div>
       <div class="border-t border-rose-100 pt-3 flex justify-between font-semibold">
         <span>Total estimado</span>
-        <span class="text-rose-600"><%= number_to_currency(@order.total, unit: "R$", separator: ",", delimiter: ".") %></span>
+        <span class="text-rose-600"><%= brl(@order.total) %></span>
       </div>
       <% if @order.message.present? %>
         <div>

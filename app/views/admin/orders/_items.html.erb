@@ -1,0 +1,70 @@
+<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+  <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Itens</h2>
+
+  <% if order.items.any? %>
+    <table class="w-full text-sm">
+      <thead class="text-left text-stone-500 bg-stone-50">
+        <tr>
+          <th class="px-5 py-2 font-medium">Produto</th>
+          <th class="px-5 py-2 font-medium">Quantidade</th>
+          <th class="px-5 py-2 font-medium">Preço unitário</th>
+          <th class="px-5 py-2 font-medium">Subtotal</th>
+          <th class="px-5 py-2 font-medium"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% order.items.each do |item| %>
+          <tr>
+            <td class="px-5 py-3 font-medium text-stone-800">
+              <% if item.product_available? %>
+                <%= link_to item.product_name, admin_product_path(item.product), class: "hover:text-rose-600" %>
+              <% else %>
+                <%= item.product_name %>
+                <span class="ml-1 text-xs text-amber-600">produto removido</span>
+              <% end %>
+            </td>
+            <td class="px-5 py-3 text-stone-500"><%= item.quantity %> <%= item.unit %></td>
+            <td class="px-5 py-3 text-stone-500"><%= brl(item.unit_price) %></td>
+            <td class="px-5 py-3"><%= brl(item.subtotal) %></td>
+            <td class="px-5 py-3 text-right whitespace-nowrap">
+              <%= button_to "Remover", admin_order_item_path(order, item), method: :delete,
+                    form_class: "inline", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+                    data: { turbo_confirm: "Remover #{item.product_name} da encomenda?" } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="px-5 pb-4">
+      <% if order.legacy? %>
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm text-stone-600">
+          <p class="font-medium text-stone-700 mb-1">Encomenda sem itens estruturados</p>
+          <p>
+            Ela foi criada antes de as encomendas guardarem os itens vinculados aos produtos.
+            O resumo original está abaixo; adicione os itens para poder calcular os custos.
+          </p>
+        </div>
+      <% else %>
+        <p class="text-stone-500 text-sm">Nenhum item nesta encomenda.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="border-t border-stone-100 bg-stone-50 px-5 py-4">
+    <%= form_with url: admin_order_items_path(order), scope: :order_item, class: "flex flex-wrap items-end gap-3" do |f| %>
+      <div class="flex-1 min-w-48">
+        <%= f.label :product_id, "Produto", class: "block text-xs font-medium text-stone-600 mb-1" %>
+        <%= f.collection_select :product_id, Product.ordered, :id, :name, { include_blank: "Selecione…" },
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+      </div>
+      <div class="w-32">
+        <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+        <%= f.number_field :quantity, value: 1, min: 1,
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+      </div>
+      <%= f.submit "Adicionar item",
+            class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

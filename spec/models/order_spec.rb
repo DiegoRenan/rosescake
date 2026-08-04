@@ -5,7 +5,33 @@ RSpec.describe Order do
     subject { build(:order) }
 
     it { is_expected.to belong_to(:user) }
+    it { is_expected.to have_many(:items).dependent(:destroy) }
     it { is_expected.to validate_inclusion_of(:status).in_array(Order::STATUSES) }
+    it { is_expected.to validate_inclusion_of(:pricing_mode).in_array(Order::PRICING_MODES) }
+
+    it "allows a nil people count but not a zero one" do
+      expect(build(:order, people_count: nil)).to be_valid
+      expect(build(:order, people_count: 0)).not_to be_valid
+    end
+  end
+
+  describe "#legacy?" do
+    it "is true for an order with a summary but no items" do
+      expect(create(:order)).to be_legacy
+    end
+
+    it "is false once the order has items" do
+      order = create(:order)
+      create(:order_item, order: order)
+
+      expect(order.reload).not_to be_legacy
+    end
+  end
+
+  describe "#cost_calculated?" do
+    it "is false until a calculation is stored" do
+      expect(build(:order)).not_to be_cost_calculated
+    end
   end
 
   describe "factory" do
@@ -39,6 +65,45 @@ RSpec.describe Order do
       expect(order.cart_summary).to include(product.name)
       expect(order.total).to eq(cart.total)
       expect(order).to be_valid
+    end
+
+    it "builds one item per cart line, snapshotting name and price" do
+      product = create(:product, name: "Bolo de Cenoura", price: "59.90", unit: "unidade")
+      cart = Cart.new
+      cart.add(product, 2)
+
+      order = Order.from_cart(cart, create(:user), {})
+
+      expect(order.items.size).to eq(1)
+      item = order.items.first
+      expect(item.product).to eq(product)
+      expect(item.product_name).to eq("Bolo de Cenoura")
+      expect(item.unit_price).to eq(BigDecimal("59.90"))
+      expect(item.quantity).to eq(2)
+      expect(order.total).to eq(order.items.sum(&:subtotal))
+    end
+
+    it "keeps the cart price even when the product price changed meanwhile" do
+      product = create(:product, price: "50.00")
+      cart = Cart.new
+      cart.add(product, 1)
+      product.update!(price: "80.00")
+
+      order = Order.from_cart(cart, create(:user), {})
+
+      expect(order.items.first.unit_price).to eq(BigDecimal("50.00"))
+      expect(order.total).to eq(order.items.sum(&:subtotal))
+    end
+
+    it "inherits the pricing defaults from the site settings" do
+      SiteSetting.instance.update!(default_pricing_mode: "markup", default_pricing_value: "2.8")
+      cart = Cart.new
+      cart.add(create(:product), 1)
+
+      order = Order.from_cart(cart, create(:user), {})
+
+      expect(order.pricing_mode).to eq("markup")
+      expect(order.pricing_value).to eq(BigDecimal("2.8"))
     end
   end
 end

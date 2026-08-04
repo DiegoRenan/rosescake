@@ -49,6 +49,21 @@ RSpec.describe "Orders" do
         follow_redirect!
         expect(response.body).to include("Sua encomenda foi enviada")
       end
+
+      it "records structured items matching the cart" do
+        user = create(:user)
+        sign_in user
+        product = create(:product)
+        add_to_cart(product)
+
+        post orders_path, params: order_params
+
+        item = user.orders.last.items.sole
+        expect(item.product).to eq(product)
+        expect(item.product_name).to eq(product.name)
+        expect(item.unit_price).to eq(product.price)
+        expect(item.quantity).to eq(product.min_quantity)
+      end
     end
 
     context "with an empty cart" do

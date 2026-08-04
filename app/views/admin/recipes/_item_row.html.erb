@@ -1,0 +1,24 @@
+<tr>
+  <td class="px-5 py-3 font-medium text-stone-800">
+    <% if item.component.is_a?(Recipe) %>
+      <%= link_to item.component_name, admin_recipe_path(item.component), class: "hover:text-rose-600" %>
+      <span class="ml-1 text-xs text-stone-400">receita</span>
+    <% else %>
+      <%= item.component_name %>
+    <% end %>
+    <% if item.measured_cooked? %>
+      <span class="ml-1 text-xs text-amber-600">já pronto</span>
+    <% end %>
+  </td>
+  <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(item.quantity, item.unit) %></td>
+  <td class="px-5 py-3">
+    <% lines = Costing::Explosion.new(price_book).call(item.component, item.quantity, item.unit,
+                                                       measured_cooked: item.measured_cooked) %>
+    <%= brl(lines.sum(BigDecimal(0), &:cost)) %>
+  </td>
+  <td class="px-5 py-3 text-right whitespace-nowrap">
+    <%= button_to "Remover", admin_recipe_item_path(recipe, item), method: :delete,
+          form_class: "inline", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+          data: { turbo_confirm: "Remover #{item.component_name} da receita?" } %>
+  </td>
+</tr>

@@ -31,7 +31,8 @@
               <% end %>
             </td>
             <td class="px-5 py-3 text-right whitespace-nowrap">
-              <%= link_to "Editar", edit_admin_product_path(product), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+              <%= link_to "Composição", admin_product_path(product), class: "text-stone-500 hover:text-stone-700 font-medium" %>
+              <%= link_to "Editar", edit_admin_product_path(product), class: "ml-3 text-rose-600 hover:text-rose-700 font-medium" %>
               <%= button_to "Remover", admin_product_path(product), method: :delete,
                     form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
                     data: { turbo_confirm: "Remover #{product.name}?" } %>
