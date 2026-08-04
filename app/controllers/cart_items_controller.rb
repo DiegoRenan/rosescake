@@ -16,6 +16,21 @@ class CartItemsController < ApplicationController
     end
   end
 
+  def update
+    current_cart.set_quantity(params[:id].to_i, params[:quantity].to_i)
+    save_cart
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.update("cart_summary", partial: "shared/cart_summary", locals: { cart: current_cart }),
+          turbo_stream.update("cart_badge", html: current_cart.count.to_s)
+        ]
+      end
+      format.html { redirect_back fallback_location: new_order_path }
+    end
+  end
+
   def destroy
     current_cart.remove(params[:id].to_i)
     save_cart

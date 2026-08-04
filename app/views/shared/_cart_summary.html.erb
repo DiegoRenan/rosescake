@@ -6,24 +6,67 @@
 <% else %>
   <ul class="space-y-4">
     <% cart.items.each do |item| %>
+      <% product = Product.find_by(id: item.product_id) %>
       <li id="cart_item_<%= item.product_id %>"
-          class="flex items-start gap-3 py-3 border-b border-rose-50 last:border-0">
-        <div class="flex-1 min-w-0">
-          <p class="font-medium text-stone-800 text-sm truncate"><%= item.name %></p>
-          <p class="text-xs text-stone-400"><%= item.quantity %>x <%= item.unit %></p>
-          <p class="text-rose-600 font-semibold text-sm mt-1">
-            <%= number_to_currency(item.subtotal, unit: "R$", separator: ",", delimiter: ".") %>
-          </p>
+          class="flex gap-3 py-3 border-b border-rose-50 last:border-0">
+        <%# Thumbnail %>
+        <div class="w-16 h-16 rounded-xl overflow-hidden bg-rose-50 flex-shrink-0">
+          <% if product&.image&.attached? %>
+            <%= image_tag product.image.variant(resize_to_fill: [128, 128]),
+                  class: "w-full h-full object-cover",
+                  alt: item.name,
+                  loading: "lazy" %>
+          <% else %>
+            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-pink-100">
+              <span class="text-2xl opacity-40">🎂</span>
+            </div>
+          <% end %>
         </div>
-        <%= button_to cart_item_path(item.product_id),
-              method: :delete,
-              class: "text-stone-300 hover:text-rose-500 transition-colors flex-shrink-0 mt-1",
-              form: { data: { turbo_stream: true } },
-              aria: { label: "Remover #{item.name}" } do %>
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        <% end %>
+
+        <%# Details %>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-medium text-stone-800 text-sm truncate"><%= item.name %></p>
+            <%= button_to cart_item_path(item.product_id),
+                  method: :delete,
+                  class: "text-stone-300 hover:text-rose-500 transition-colors flex-shrink-0",
+                  form: { data: { turbo_stream: true } },
+                  aria: { label: "Remover #{item.name}" } do %>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            <% end %>
+          </div>
+          <p class="text-xs text-stone-400"><%= item.unit %></p>
+
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <%# Quantity stepper %>
+            <div class="flex items-center gap-1">
+              <%= button_to cart_item_path(item.product_id),
+                    method: :patch,
+                    params: { quantity: item.quantity - 1 },
+                    class: "w-7 h-7 rounded-full border border-rose-200 text-stone-600 hover:bg-rose-50 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
+                    form: { data: { turbo_stream: true } },
+                    aria: { label: "Diminuir #{item.name}" } do %>
+                <span class="leading-none">−</span>
+              <% end %>
+              <span class="w-6 text-center text-sm font-medium text-stone-700"><%= item.quantity %></span>
+              <%= button_to cart_item_path(item.product_id),
+                    method: :patch,
+                    params: { quantity: item.quantity + 1 },
+                    class: "w-7 h-7 rounded-full border border-rose-200 text-stone-600 hover:bg-rose-50 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
+                    form: { data: { turbo_stream: true } },
+                    aria: { label: "Aumentar #{item.name}" } do %>
+                <span class="leading-none">+</span>
+              <% end %>
+            </div>
+
+            <%# Line subtotal %>
+            <span class="text-rose-600 font-semibold text-sm">
+              <%= number_to_currency(item.subtotal, unit: "R$", separator: ",", delimiter: ".") %>
+            </span>
+          </div>
+        </div>
       </li>
     <% end %>
   </ul>

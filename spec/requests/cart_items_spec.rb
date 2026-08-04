@@ -44,6 +44,39 @@ RSpec.describe "CartItems" do
     end
   end
 
+  describe "PATCH /cart_items/:id" do
+    it "updates the quantity and responds with turbo streams" do
+      product = create(:product, min_quantity: 1)
+      post cart_items_path, params: { product_id: product.id, quantity: 1 }
+
+      patch cart_item_path(product.id), params: { quantity: 3 }, headers: turbo_headers
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("cart_summary")
+      expect(response.body).to include("cart_badge")
+    end
+
+    it "removes the item when the quantity drops to zero" do
+      product = create(:product, min_quantity: 1)
+      post cart_items_path, params: { product_id: product.id, quantity: 1 }
+
+      patch cart_item_path(product.id), params: { quantity: 0 }, headers: turbo_headers
+      follow_redirect! if response.redirect?
+
+      get new_order_path
+      expect(response.body).not_to include("cart_item_#{product.id}")
+    end
+
+    it "redirects back for an HTML request" do
+      product = create(:product, min_quantity: 1)
+      post cart_items_path, params: { product_id: product.id, quantity: 1 }
+
+      patch cart_item_path(product.id), params: { quantity: 2 }
+
+      expect(response).to have_http_status(:redirect)
+    end
+  end
+
   describe "DELETE /cart_items/:id" do
     it "removes the item and responds with turbo streams" do
       product = create(:product)

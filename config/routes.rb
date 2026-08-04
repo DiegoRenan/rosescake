@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resources :products, only: [ :index ]
-  resources :cart_items, only: [ :create, :destroy ]
+  resources :cart_items, only: [ :create, :update, :destroy ]
   resources :orders, only: [ :index, :show, :new, :create ]
 
   namespace :admin do

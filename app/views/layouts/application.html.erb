@@ -23,7 +23,9 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-rose-50 text-stone-800 antialiased">
+  <body class="bg-rose-50 text-stone-800 antialiased"
+        data-controller="cart-drawer"
+        data-action="keydown.esc@window->cart-drawer#close">
     <%= render "layouts/navbar" %>
 
     <main class="min-h-screen pt-20">

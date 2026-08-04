@@ -49,6 +49,25 @@ class Cart
     end
   end
 
+  def set_quantity(product_id, quantity)
+    quantity = quantity.to_i
+    return remove(product_id) if quantity <= 0
+
+    @items = @items.map do |i|
+      if i.product_id == product_id
+        CartItem.new(
+          product_id: i.product_id,
+          name: i.name,
+          price: i.price,
+          unit: i.unit,
+          quantity: quantity
+        )
+      else
+        i
+      end
+    end
+  end
+
   def remove(product_id)
     @items.reject! { |i| i.product_id == product_id }
   end

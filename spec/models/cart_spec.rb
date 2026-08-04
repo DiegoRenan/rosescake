@@ -46,6 +46,33 @@ RSpec.describe Cart do
     end
   end
 
+  describe "#set_quantity" do
+    it "replaces the quantity of an existing product" do
+      cart = described_class.new
+      cart.add(product, 4)
+      cart.set_quantity(product.id, 2)
+
+      expect(cart.items.size).to eq(1)
+      expect(cart.items.first.quantity).to eq(2)
+    end
+
+    it "removes the item when the quantity is zero" do
+      cart = described_class.new
+      cart.add(product, 4)
+      cart.set_quantity(product.id, 0)
+
+      expect(cart).to be_empty
+    end
+
+    it "removes the item when the quantity is negative" do
+      cart = described_class.new
+      cart.add(product, 4)
+      cart.set_quantity(product.id, -1)
+
+      expect(cart).to be_empty
+    end
+  end
+
   describe "#remove" do
     it "removes the matching product" do
       cart = described_class.new
