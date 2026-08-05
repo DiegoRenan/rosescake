@@ -129,6 +129,18 @@ AdminUser.find_or_create_by!(email: admin_email) do |admin|
   admin.password_confirmation = admin_password
 end
 
+puts "Seeding customer user..."
+
+# Usuário comum (cliente) para testes manuais. Já nasce confirmado porque o
+# model usa :confirmable — sem isso o login é bloqueado.
+customer_email = ENV.fetch("CUSTOMER_EMAIL", "cliente@rosescake.com.br")
+customer_password = ENV.fetch("CUSTOMER_PASSWORD", "rosescake123")
+User.find_or_create_by!(email: customer_email) do |user|
+  user.password = customer_password
+  user.password_confirmation = customer_password
+  user.confirmed_at = Time.current
+end
+
 puts "Seeding costing data..."
 
 # Ingredients, purchases, recipes and indirect costs — enough for the admin cost
@@ -218,4 +230,4 @@ end
 end
 
 puts "Done! #{Category.count} categories, #{Product.count} products, #{AdminUser.count} admin(s), " \
-     "#{Ingredient.count} ingredients, #{Recipe.count} recipes."
+     "#{User.count} user(s), #{Ingredient.count} ingredients, #{Recipe.count} recipes."
