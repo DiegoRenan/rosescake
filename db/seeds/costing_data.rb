@@ -183,3 +183,49 @@ RECIPES.each do |attrs|
   end
   puts "  ✓ #{attrs[:name]}"
 end
+
+puts "Seeding the composed product..."
+
+# O produto real que as duas receitas acima compõem: a massa e o recheio, um de
+# cada por bolo. Fica aqui, e não no catálogo de exemplo do seeds.rb, porque só
+# faz sentido junto das receitas que lhe dão custo — sem elas a composição não
+# tem o que referenciar.
+product = Product.find_or_create_by!(name: "Pão de Ló Branco com Recheio de Ameixa com Coco") do |record|
+  record.category = Category.find_by!(slug: "doces")
+  record.description = "Pão de ló branco, leve e aerado, recheado com creme de ameixa preta e coco " \
+                       "ralado. Massa batida no dia e recheio cozinho em panela, coberto e resfriado " \
+                       "antes da montagem. Ideal para aniversários e chás."
+  record.price = 75.00
+  record.min_quantity = 1
+  record.unit = "bolo"
+  record.position = 6
+  record.active = true
+end
+puts "  ✓ #{product.name}"
+
+# "fixed": um pão de ló e um recheio por bolo vendido, sem depender do número de
+# convidados.
+[
+  [ "Pão de Ló Branco", 1, "unidade", "fixed" ],
+  [ "Recheio de Ameixa com Coco", 1, "unidade", "fixed" ]
+].each_with_index do |(recipe_name, quantity, unit, basis), position|
+  recipe = Recipe.find_by!(name: recipe_name)
+  next if product.components.exists?(component: recipe)
+
+  product.components.create!(component: recipe, quantity: quantity, unit: unit,
+                             basis: basis, position: position)
+  puts "  ✓ composição: #{recipe_name}"
+end
+
+# A foto do produto vem de db/seeds/products/, exportada do banco de
+# desenvolvimento. Sem o arquivo o card cai no placeholder, como os demais.
+unless product.image.attached?
+  path = Rails.root.join("db/seeds/products/pao-de-lo-ameixa-coco.jpg")
+  if File.exist?(path)
+    product.image.attach(io: File.open(path), filename: "pao-de-lo-ameixa-coco.jpg",
+                         content_type: "image/jpeg")
+    puts "  ✓ imagem do produto"
+  else
+    puts "  ✗ imagem do produto: #{path} não encontrado"
+  end
+end
