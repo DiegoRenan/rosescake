@@ -31,6 +31,34 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "toggling active from the index" do
+    it "deactivates an active product" do
+      product = create(:product, active: true)
+
+      patch admin_product_path(product), params: { product: { active: false } }
+
+      expect(response).to redirect_to(admin_products_path)
+      expect(product.reload).not_to be_active
+    end
+
+    it "reactivates an inactive product" do
+      product = create(:product, active: false)
+
+      patch admin_product_path(product), params: { product: { active: true } }
+
+      expect(response).to redirect_to(admin_products_path)
+      expect(product.reload).to be_active
+    end
+
+    it "renders a toggle button per product on the index" do
+      product = create(:product, active: true)
+
+      get admin_products_path
+
+      expect(response.body).to include("Desativar #{product.name}")
+    end
+  end
+
   describe "DELETE /admin/products/:id" do
     it "removes a product" do
       product = create(:product)

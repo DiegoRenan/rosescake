@@ -24,10 +24,19 @@
             <td class="px-5 py-3 text-stone-500"><%= product.category.name %></td>
             <td class="px-5 py-3"><%= product.formatted_price %></td>
             <td class="px-5 py-3">
-              <% if product.active? %>
-                <span class="text-green-600">Sim</span>
-              <% else %>
-                <span class="text-stone-400">Não</span>
+              <%# The badge is the toggle: reuses the existing update action, which
+                  already permits :active and redirects back to this index. %>
+              <% toggle_colors = product.active? ? "bg-green-50 text-green-700 hover:bg-green-100" : "bg-stone-100 text-stone-500 hover:bg-stone-200" %>
+              <% toggle_title = product.active? ? "Desativar (esconder do site)" : "Ativar (mostrar no site)" %>
+              <% toggle_label = "#{product.active? ? "Desativar" : "Ativar"} #{product.name}" %>
+              <%= button_to admin_product_path(product),
+                    method: :patch,
+                    params: { product: { active: !product.active? } },
+                    form_class: "inline",
+                    class: "px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer #{toggle_colors}",
+                    title: toggle_title,
+                    aria: { label: toggle_label } do %>
+                <%= product.active? ? "Sim" : "Não" %>
               <% end %>
             </td>
             <td class="px-5 py-3 text-right whitespace-nowrap">
