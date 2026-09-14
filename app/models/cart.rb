@@ -72,6 +72,16 @@ class Cart
     @items.reject! { |i| i.product_id == product_id }
   end
 
+  # Product ids in the cart that no longer point at an active product, either
+  # because an admin deactivated it or because it was deleted, while the item
+  # sat in someone's session. One query, and the caller decides what to do.
+  def unavailable_product_ids
+    return [] if empty?
+
+    cart_ids = @items.map(&:product_id)
+    cart_ids - Product.active.where(id: cart_ids).pluck(:id)
+  end
+
   def items
     @items.dup.freeze
   end

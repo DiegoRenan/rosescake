@@ -83,6 +83,46 @@ RSpec.describe Cart do
     end
   end
 
+  describe "#unavailable_product_ids" do
+    it "is empty for an empty cart" do
+      expect(described_class.new.unavailable_product_ids).to eq([])
+    end
+
+    it "is empty while every product in the cart is still active" do
+      cart = described_class.new
+      cart.add(product, 2)
+
+      expect(cart.unavailable_product_ids).to eq([])
+    end
+
+    it "reports a product deactivated after it went into the cart" do
+      cart = described_class.new
+      cart.add(product, 2)
+      product.update!(active: false)
+
+      expect(cart.unavailable_product_ids).to contain_exactly(product.id)
+    end
+
+    it "reports a product deleted after it went into the cart" do
+      cart = described_class.new
+      cart.add(product, 2)
+      product_id = product.id
+      product.destroy!
+
+      expect(cart.unavailable_product_ids).to contain_exactly(product_id)
+    end
+
+    it "reports only the unavailable products, leaving the active ones out" do
+      other = create(:product, min_quantity: 1)
+      cart = described_class.new
+      cart.add(product, 2)
+      cart.add(other, 1)
+      product.update!(active: false)
+
+      expect(cart.unavailable_product_ids).to contain_exactly(product.id)
+    end
+  end
+
   describe "#items" do
     it "returns a frozen copy that cannot mutate internal state" do
       cart = described_class.new

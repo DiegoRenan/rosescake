@@ -11,25 +11,43 @@ class OrdersController < ApplicationController
   end
 
   def new
+    drop_unavailable_items
     @cart = current_cart
     @order = Order.new
   end
 
   def create
+    # Prune before building: cart.total is summed from the cart lines, so
+    # removing an item afterwards would break order.total == sum of its items.
+    removed = drop_unavailable_items
     @cart = current_cart
     @order = Order.from_cart(@cart, current_user, order_params)
 
     if @cart.empty?
-      redirect_to products_path, alert: "Seu carrinho está vazio."
+      redirect_to products_path, alert: removed.presence || "Seu carrinho está vazio."
     elsif @order.save
       session.delete(:cart)
-      redirect_to orders_path, notice: "Sua encomenda foi enviada! Entraremos em contato em breve."
+      redirect_to orders_path, notice: "Sua encomenda foi enviada! Entraremos em contato em breve.", alert: removed
     else
       render :new, status: :unprocessable_entity
     end
   end
 
   private
+
+  # Drops cart lines whose product is no longer on offer and returns the
+  # message naming them, or nil when nothing was dropped.
+  def drop_unavailable_items
+    unavailable = current_cart.unavailable_product_ids
+    return nil if unavailable.empty?
+
+    names = current_cart.items.select { |i| unavailable.include?(i.product_id) }.map(&:name)
+    unavailable.each { |product_id| current_cart.remove(product_id) }
+    save_cart
+
+    verb = names.one? ? "não está mais disponível e foi removido" : "não estão mais disponíveis e foram removidos"
+    "#{names.to_sentence} #{verb} do seu carrinho."
+  end
 
   def order_params
     params.require(:order).permit(:message, :event_date)

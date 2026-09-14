@@ -66,6 +66,98 @@ RSpec.describe "Orders" do
       end
     end
 
+    context "when a product became unavailable while in the cart" do
+      it "creates the order with only the remaining items" do
+        user = create(:user)
+        sign_in user
+        gone = create(:product)
+        kept = create(:product)
+        add_to_cart(gone)
+        add_to_cart(kept)
+        gone.update!(active: false)
+
+        expect {
+          post orders_path, params: order_params
+        }.to change(user.orders, :count).by(1)
+
+        order = user.orders.last
+        expect(order.items.map(&:product)).to contain_exactly(kept)
+        expect(order.items.map(&:product_name)).not_to include(gone.name)
+      end
+
+      it "keeps the order total consistent with its remaining items" do
+        user = create(:user)
+        sign_in user
+        gone = create(:product)
+        kept = create(:product)
+        add_to_cart(gone)
+        add_to_cart(kept)
+        gone.update!(active: false)
+
+        post orders_path, params: order_params
+
+        order = user.orders.last
+        expect(order.total).to eq(order.items.sum(&:subtotal))
+      end
+
+      it "tells the customer which product was removed" do
+        sign_in create(:user)
+        gone = create(:product)
+        kept = create(:product)
+        add_to_cart(gone)
+        add_to_cart(kept)
+        gone.update!(active: false)
+
+        post orders_path, params: order_params
+        follow_redirect!
+
+        expect(response.body).to include(gone.name)
+        expect(response.body).to include("não está mais disponível")
+      end
+
+      it "does not create an order when the pruning empties the cart" do
+        sign_in create(:user)
+        gone = create(:product)
+        add_to_cart(gone)
+        gone.update!(active: false)
+
+        expect {
+          post orders_path, params: order_params
+        }.not_to change(Order, :count)
+
+        expect(response).to redirect_to(products_path)
+        follow_redirect!
+        expect(response.body).to include(gone.name)
+      end
+
+      it "drops the item from the summary on the order form" do
+        sign_in create(:user)
+        gone = create(:product)
+        kept = create(:product)
+        add_to_cart(gone)
+        add_to_cart(kept)
+        gone.update!(active: false)
+
+        get new_order_path
+
+        expect(response.body).not_to include(gone.name)
+        expect(response.body).to include(kept.name)
+      end
+
+      it "leaves the happy path untouched when everything is still active" do
+        sign_in create(:user)
+        product = create(:product)
+        add_to_cart(product)
+
+        post orders_path, params: order_params
+        follow_redirect!
+
+        expect(response.body).to include("Sua encomenda foi enviada")
+        expect(response.body).not_to include("não está mais disponível")
+        expect(response.body).not_to include("não estão mais disponíveis")
+      end
+    end
+
     context "with an empty cart" do
       it "does not create an order" do
         sign_in create(:user)
