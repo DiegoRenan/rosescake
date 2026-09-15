@@ -87,4 +87,20 @@ RSpec.describe RecipeItem do
       expect(build(:recipe_item, :for_recipe, recipe: create(:recipe), component: shared)).to be_valid
     end
   end
+
+  describe "component status" do
+    it "accepts a sub-recipe under review" do
+      sub_recipe = create(:recipe, :review, yield_unit: "porcao")
+
+      expect(build(:recipe_item, :for_recipe, component: sub_recipe)).to be_valid
+    end
+
+    # Only products refuse an incomplete recipe. A recipe is a work in progress
+    # by nature, so nesting one is allowed.
+    it "accepts an incomplete sub-recipe" do
+      sub_recipe = create(:recipe, :incomplete, yield_unit: "porcao")
+
+      expect(build(:recipe_item, :for_recipe, component: sub_recipe)).to be_valid
+    end
+  end
 end

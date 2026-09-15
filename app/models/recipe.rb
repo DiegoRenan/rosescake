@@ -1,4 +1,14 @@
 class Recipe < ApplicationRecord
+  # How far along the costing is, which is not the same question as `active`
+  # (whether the recipe is offered at all). Stored as a string so the column
+  # reads the same as the other status columns in this schema.
+  enum :status, { complete: "complete", incomplete: "incomplete", review: "review" },
+       default: "complete", validate: true
+
+  # An incomplete recipe cannot ENTER a new composition: its cost is known to be
+  # understated. "review" still can — it is valid, it just wants a second look.
+  USABLE_STATUSES = %w[complete review].freeze
+
   has_many :items, -> { ordered }, class_name: "RecipeItem", dependent: :destroy, inverse_of: :recipe
   # This recipe used as a component of something else.
   has_many :recipe_items, as: :component, dependent: :restrict_with_error
@@ -14,6 +24,9 @@ class Recipe < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:category, :name) }
+  # `complete`/`incomplete`/`review` come from the enum; this is the one grouping
+  # it cannot generate.
+  scope :usable, -> { where(status: USABLE_STATUSES) }
 
   # Every recipe reachable from this one, at any depth. `Set#add?` short-circuits
   # on a node already seen, so this terminates even against data that is already
@@ -48,5 +61,14 @@ class Recipe < ApplicationRecord
 
   def used_in
     parent_recipes.to_a
+  end
+
+  # Whether this recipe may be added to a product's composition.
+  def usable?
+    status.in?(USABLE_STATUSES)
+  end
+
+  def status_label
+    I18n.t("costs.recipe.status.#{status}", default: status.humanize)
   end
 end

@@ -13,6 +13,16 @@ pt-BR:
         per_person: Valor por pessoa
         percentage_of_cost: "% sobre o custo"
         percentage_of_price: "% sobre o preço de venda"
+    recipe:
+      status:
+        complete: Completa
+        incomplete: Incompleta
+        review: Em revisão
+    product:
+      status:
+        complete: Completo
+        incomplete: Incompleto
+        review: Em revisão
     pricing_mode:
       margin: Margem (%)
       markup: Markup (multiplicador)
@@ -71,6 +81,7 @@ pt-BR:
         instructions: Modo de preparo
         notes: Observações
         active: Ativa
+        status: Status
       recipe_item:
         component: Item
         component_id: Item
@@ -117,6 +128,7 @@ pt-BR:
         min_quantity: Quantidade mínima
         unit: Unidade
         active: Ativo
+        status: Status
         category: Categoria
       category:
         name: Nome

@@ -34,6 +34,10 @@
                   <% if component.measured_cooked? %>
                     <span class="ml-1 text-xs text-amber-600">já pronto</span>
                   <% end %>
+                  <%# A recipe can go incomplete after it was added — the line stays. %>
+                  <% if component.component.is_a?(Recipe) && !component.component.usable? %>
+                    <span class="ml-1 text-xs text-red-600">receita incompleta</span>
+                  <% end %>
                 </td>
                 <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(component.quantity, component.unit) %></td>
                 <td class="px-5 py-3 text-stone-500">
@@ -59,7 +63,7 @@
           <div class="grid md:grid-cols-4 gap-3">
             <div class="md:col-span-2">
               <%= f.label :component, "Receita ou ingrediente", class: "block text-xs font-medium text-stone-600 mb-1" %>
-              <%= f.select :component, component_options, { include_blank: "Selecione…" },
+              <%= f.select :component, component_options(usable_only: true), { include_blank: "Selecione…" },
                     class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
             </div>
             <div>

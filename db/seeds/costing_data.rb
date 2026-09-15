@@ -217,6 +217,22 @@ puts "  ✓ #{product.name}"
   puts "  ✓ composição: #{recipe_name}"
 end
 
+# Só agora, com a composição já montada, os status são aplicados — na mesma ordem
+# em que isso aconteceu de verdade: as receitas foram cadastradas, o produto foi
+# montado a partir delas, e só depois se percebeu que faltavam ingredientes no
+# cadastro. ProductComponent recusa uma receita incompleta na *entrada*, então
+# marcar antes impediria a composição de existir; marcar depois é exatamente o
+# caso que o status foi feito para representar.
+[ "Pão de Ló Branco", "Recheio de Ameixa com Coco" ].each do |recipe_name|
+  # O aviso escrito em `notes` é o que originou este status: sem os ingredientes
+  # que faltam, o custo calculado sai subestimado.
+  Recipe.find_by!(name: recipe_name).update!(status: "incomplete")
+end
+# O custeio do produto depende dessas duas receitas, então ele fica em revisão.
+# Continua ativo e à venda: status é maturidade de custeio, não vitrine.
+product.update!(status: "review")
+puts "  ✓ status: receitas incompletas, produto em revisão"
+
 # A foto do produto vem de db/seeds/products/, exportada do banco de
 # desenvolvimento. Sem o arquivo o card cai no placeholder, como os demais.
 unless product.image.attached?

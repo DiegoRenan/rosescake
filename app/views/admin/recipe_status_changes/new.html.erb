@@ -1,0 +1,45 @@
+<% content_for :title, "Marcar #{@recipe.name} como incompleta — Admin" %>
+<%= link_to "← Voltar", edit_admin_recipe_path(@recipe), class: "text-sm text-stone-500 hover:text-stone-700" %>
+
+<h1 class="text-2xl font-bold text-stone-800 mt-2 mb-6">
+  Marcar <%= @recipe.name %> como incompleta
+</h1>
+
+<div class="bg-white rounded-2xl border border-stone-200 p-6 max-w-2xl space-y-5">
+  <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+    <p class="font-medium mb-1">Esta receita já está sendo usada.</p>
+    <p>
+      Ela <strong>continuará</strong> na composição dos produtos abaixo — nada é removido.
+      O que muda é que esses produtos passam a ficar <strong>em revisão</strong>, porque o
+      custo deles depende de uma receita que você está marcando como incompleta.
+    </p>
+  </div>
+
+  <div>
+    <p class="text-sm font-medium text-stone-700 mb-2">
+      <%= @affected_products.size == 1 ? "1 produto usa esta receita:" : "#{@affected_products.size} produtos usam esta receita:" %>
+    </p>
+    <ul class="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden">
+      <% @affected_products.each do |product| %>
+        <li class="flex items-center justify-between px-4 py-3 text-sm">
+          <%= link_to product.name, admin_product_path(product), class: "font-medium text-stone-800 hover:text-rose-600" %>
+          <span class="flex items-center gap-3">
+            <span class="text-stone-500"><%= product.category.name %></span>
+            <%= status_badge(product) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="text-xs text-stone-500 mt-2">
+      Produtos que já estão em revisão ou incompletos não mudam de status.
+    </p>
+  </div>
+
+  <div class="flex items-center gap-3 pt-1">
+    <%= button_to "Confirmar e marcar como incompleta",
+          admin_recipe_status_change_path(@recipe),
+          method: :post,
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <%= link_to "Cancelar", edit_admin_recipe_path(@recipe), class: "text-stone-500 hover:text-stone-700" %>
+  </div>
+</div>

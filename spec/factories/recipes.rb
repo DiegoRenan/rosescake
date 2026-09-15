@@ -6,5 +6,14 @@ FactoryBot.define do
     yield_unit { "porcao" }
     prep_time_minutes { 45 }
     active { true }
+    status { "complete" }
+
+    trait :incomplete do
+      status { "incomplete" }
+    end
+
+    trait :review do
+      status { "review" }
+    end
   end
 end

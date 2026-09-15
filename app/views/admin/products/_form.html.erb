@@ -54,6 +54,18 @@
           class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer" %>
   </div>
 
+  <div>
+    <%= f.label :status, "Status", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.select :status,
+          Product.statuses.keys.map { |status| [ I18n.t("costs.product.status.#{status}"), status ] }, {},
+          class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    <p class="text-xs text-stone-500 mt-1">
+      Indica se o custeio do produto é confiável. Não afeta a loja — quem controla isso é
+      &ldquo;Ativo&rdquo; abaixo. Um produto passa a <strong>em revisão</strong> sozinho quando
+      uma receita da composição é marcada como incompleta.
+    </p>
+  </div>
+
   <label class="flex items-center gap-2 text-sm text-stone-700">
     <%= f.check_box :active, class: "rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
     Ativo (visível no site)

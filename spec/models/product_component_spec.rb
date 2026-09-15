@@ -31,6 +31,37 @@ RSpec.describe ProductComponent do
       expect(component).not_to be_valid
       expect(component.errors[:unit].join).to include("não é compatível")
     end
+
+    it "refuses to add an incomplete recipe" do
+      recipe = create(:recipe, :incomplete, yield_unit: "porcao")
+
+      component = build(:product_component, :for_recipe, component: recipe)
+
+      expect(component).not_to be_valid
+      expect(component.errors[:component_id].join).to include("está incompleta")
+    end
+
+    it "allows adding a recipe under review" do
+      recipe = create(:recipe, :review, yield_unit: "porcao")
+
+      expect(build(:product_component, :for_recipe, component: recipe)).to be_valid
+    end
+
+    it "keeps an existing line valid after its recipe becomes incomplete" do
+      recipe = create(:recipe, yield_unit: "porcao")
+      component = create(:product_component, :for_recipe, component: recipe)
+
+      recipe.update!(status: "incomplete")
+
+      # The rule is about adding, not about staying: the product keeps the
+      # recipe and must remain editable.
+      expect(component.reload).to be_valid
+      expect { component.update!(quantity: 2) }.not_to raise_error
+    end
+
+    it "never blocks an incomplete ingredient-backed line" do
+      expect(build(:product_component, :for_ingredient)).to be_valid
+    end
   end
 
   describe "factory" do

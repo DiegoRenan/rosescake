@@ -14,6 +14,7 @@ class ProductComponent < ApplicationRecord
   validates :component_id, uniqueness: { scope: [ :product_id, :component_type ],
                                          message: "já faz parte deste produto" }
   validate :unit_must_match_component
+  validate :component_must_be_usable, on: :create
 
   scope :ordered, -> { order(:position, :id) }
   scope :per_person, -> { where(basis: "per_person") }
@@ -27,6 +28,17 @@ class ProductComponent < ApplicationRecord
   end
 
   private
+
+  # On create only: a recipe that goes incomplete LATER stays in the composition
+  # of the products already using it. Those products are moved to "review" by the
+  # confirmation flow instead. Validating on every save would make them
+  # impossible to edit.
+  def component_must_be_usable
+    return unless component.is_a?(Recipe)
+    return if component.usable?
+
+    errors.add(:component_id, "está incompleta e não pode ser adicionada a um produto")
+  end
 
   def unit_must_match_component
     return if component.blank? || unit.blank?

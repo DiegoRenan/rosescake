@@ -8,5 +8,14 @@ FactoryBot.define do
     unit { "unidade" }
     position { 0 }
     active { true }
+    status { "complete" }
+
+    trait :incomplete do
+      status { "incomplete" }
+    end
+
+    trait :review do
+      status { "review" }
+    end
   end
 end

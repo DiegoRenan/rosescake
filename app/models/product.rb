@@ -1,4 +1,11 @@
 class Product < ApplicationRecord
+  # Costing maturity, orthogonal to `active`: `active` decides whether the shop
+  # shows the product, this only tells the admin whether its costing is trusted.
+  # A product lands in "review" automatically when a recipe it is made of is
+  # marked incomplete.
+  enum :status, { complete: "complete", incomplete: "incomplete", review: "review" },
+       default: "complete", validate: true
+
   belongs_to :category
   has_one_attached :image
   # What this product is made of, for costing. A product with no components
@@ -19,6 +26,10 @@ class Product < ApplicationRecord
 
   def image_or_placeholder
     image.attached? ? image : nil
+  end
+
+  def status_label
+    I18n.t("costs.product.status.#{status}", default: status.humanize)
   end
 
   def formatted_price

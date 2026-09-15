@@ -12,6 +12,14 @@ RSpec.describe Recipe do
     it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
     it { is_expected.to validate_numericality_of(:yield_quantity).is_greater_than(0) }
     it { is_expected.to validate_inclusion_of(:yield_unit).in_array(MeasurementUnit::CODES) }
+
+    it "rejects a status outside the enum" do
+      recipe = build(:recipe)
+      recipe.status = "bogus"
+
+      expect(recipe).not_to be_valid
+      expect(recipe.errors[:status]).to be_present
+    end
   end
 
   describe "factory" do
@@ -25,6 +33,52 @@ RSpec.describe Recipe do
       active = create(:recipe, active: true)
       create(:recipe, active: false)
       expect(described_class.active).to contain_exactly(active)
+    end
+
+    it ".usable returns complete and review recipes, but not incomplete ones" do
+      complete = create(:recipe)
+      review = create(:recipe, :review)
+      create(:recipe, :incomplete)
+
+      expect(described_class.usable).to contain_exactly(complete, review)
+    end
+
+    it ".incomplete returns only incomplete recipes" do
+      incomplete = create(:recipe, :incomplete)
+      create(:recipe)
+      create(:recipe, :review)
+
+      expect(described_class.incomplete).to contain_exactly(incomplete)
+    end
+  end
+
+  describe "#usable?" do
+    it "is true for a complete recipe" do
+      expect(build(:recipe)).to be_usable
+    end
+
+    it "is true for a recipe under review" do
+      expect(build(:recipe, :review)).to be_usable
+    end
+
+    it "is false for an incomplete recipe" do
+      expect(build(:recipe, :incomplete)).not_to be_usable
+    end
+  end
+
+  describe "#status_label" do
+    it "translates the status to Portuguese" do
+      expect(build(:recipe, :review).status_label).to eq("Em revisão")
+    end
+  end
+
+  describe "#parent_products" do
+    it "lists the products whose composition uses this recipe" do
+      recipe = create(:recipe, yield_unit: "porcao")
+      product = create(:product)
+      create(:product_component, :for_recipe, product: product, component: recipe)
+
+      expect(recipe.parent_products).to contain_exactly(product)
     end
   end
 

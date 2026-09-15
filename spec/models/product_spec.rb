@@ -26,5 +26,37 @@ RSpec.describe Product do
 
       expect(Product.active).to contain_exactly(active)
     end
+
+    it ".review returns only products under review" do
+      review = create(:product, :review)
+      create(:product)
+
+      expect(Product.review).to contain_exactly(review)
+    end
+  end
+
+  describe "status" do
+    it "defaults to complete" do
+      expect(described_class.new).to be_complete
+    end
+
+    it "rejects a status outside the enum" do
+      product = build(:product)
+      product.status = "bogus"
+
+      expect(product).not_to be_valid
+      expect(product.errors[:status]).to be_present
+    end
+
+    it "is independent of the active flag" do
+      product = create(:product, :review, active: true)
+
+      expect(product).to be_review
+      expect(product).to be_active
+    end
+
+    it "translates the status to Portuguese" do
+      expect(build(:product, :review).status_label).to eq("Em revisão")
+    end
   end
 end

@@ -13,6 +13,7 @@
           <th class="px-5 py-2 font-medium">Nome</th>
           <th class="px-5 py-2 font-medium">Categoria</th>
           <th class="px-5 py-2 font-medium">Preço</th>
+          <th class="px-5 py-2 font-medium">Status</th>
           <th class="px-5 py-2 font-medium">Ativo</th>
           <th class="px-5 py-2 font-medium"></th>
         </tr>
@@ -23,6 +24,7 @@
             <td class="px-5 py-3 font-medium text-stone-800"><%= product.name %></td>
             <td class="px-5 py-3 text-stone-500"><%= product.category.name %></td>
             <td class="px-5 py-3"><%= product.formatted_price %></td>
+            <td class="px-5 py-3"><%= status_badge(product) %></td>
             <td class="px-5 py-3">
               <%# The badge is the toggle: reuses the existing update action, which
                   already permits :active and redirects back to this index. %>

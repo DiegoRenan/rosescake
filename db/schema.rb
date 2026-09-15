@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_04_190931) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -174,12 +174,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_190931) do
     t.string "name", null: false
     t.integer "position", default: 0, null: false
     t.decimal "price", precision: 10, scale: 2, null: false
+    t.string "status", default: "complete", null: false
     t.string "unit", default: "unidade", null: false
     t.datetime "updated_at", null: false
     t.index ["active"], name: "index_products_on_active"
     t.index ["category_id", "active"], name: "index_products_on_category_id_and_active"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.index ["position"], name: "index_products_on_position"
+    t.index ["status"], name: "index_products_on_status"
   end
 
   create_table "purchases", force: :cascade do |t|
@@ -220,11 +222,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_190931) do
     t.string "name", null: false
     t.text "notes"
     t.integer "prep_time_minutes"
+    t.string "status", default: "complete", null: false
     t.datetime "updated_at", null: false
     t.decimal "yield_quantity", precision: 12, scale: 4, default: "1.0", null: false
     t.string "yield_unit", default: "porcao", null: false
     t.index ["active"], name: "index_recipes_on_active"
     t.index ["name"], name: "index_recipes_on_name", unique: true
+    t.index ["status"], name: "index_recipes_on_status"
     t.check_constraint "yield_quantity > 0::numeric", name: "recipes_yield_quantity_positive"
   end
 

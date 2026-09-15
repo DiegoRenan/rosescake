@@ -68,6 +68,30 @@ RSpec.describe "Admin::ProductComponents" do
       expect(flash[:alert]).to include("não é compatível")
     end
 
+    it "refuses to add an incomplete recipe" do
+      recipe = create(:recipe, :incomplete, yield_unit: "porcao")
+
+      expect {
+        post admin_product_components_path(product), params: {
+          product_component: {
+            component: "Recipe-#{recipe.id}", quantity: "1", unit: "porcao", basis: "fixed"
+          }
+        }
+      }.not_to change(ProductComponent, :count)
+
+      expect(flash[:alert]).to include("está incompleta")
+    end
+
+    it "does not offer an incomplete recipe in the picker" do
+      create(:recipe, :incomplete, name: "Massa Pela Metade", yield_unit: "porcao")
+      create(:recipe, :review, name: "Recheio Em Revisao", yield_unit: "porcao")
+
+      get admin_product_path(product)
+
+      expect(response.body).not_to include("Massa Pela Metade")
+      expect(response.body).to include("Recheio Em Revisao")
+    end
+
     it "refuses a component type outside the whitelist" do
       other_product = create(:product)
 

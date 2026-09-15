@@ -33,6 +33,14 @@ module Admin
     end
 
     def update
+      # Going incomplete while products depend on this recipe needs confirmation.
+      # Every other edit on the form is saved first, so nothing typed is lost on
+      # the way to the confirmation screen.
+      if status_change_needs_confirmation?
+        @recipe.update(recipe_params.except(:status))
+        redirect_to new_admin_recipe_status_change_path(@recipe) and return
+      end
+
       if @recipe.update(recipe_params)
         redirect_to admin_recipe_path(@recipe), notice: "Receita atualizada com sucesso."
       else
@@ -55,9 +63,15 @@ module Admin
       authorize @recipe
     end
 
+    def status_change_needs_confirmation?
+      recipe_params[:status] == "incomplete" &&
+        !@recipe.incomplete? &&
+        @recipe.parent_products.exists?
+    end
+
     def recipe_params
       params.require(:recipe).permit(:name, :category, :yield_quantity, :yield_unit,
-                                     :prep_time_minutes, :instructions, :notes, :active)
+                                     :prep_time_minutes, :instructions, :notes, :active, :status)
     end
   end
 end
