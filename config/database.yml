@@ -13,17 +13,31 @@
 # gem "pg"
 #
 <%
-  # Rails merges DATABASE_URL onto the PRIMARY database only. The `queue`
-  # database that development and test now use for Solid Queue gets no such
-  # merge, so without this it would fall back to a local socket and fail
-  # wherever Postgres is reached over TCP (the Docker setup does). Read the
-  # connection details once and apply them to every database in this file.
+  # DATABASE_URL carries WHERE Postgres is (host, port, credentials), and every
+  # database in this file needs that. It also carries a database NAME, which
+  # only makes sense for one of them.
   #
-  # Note this does NOT change which database the primary points at: the URL's
-  # own path still wins there, so under RAILS_ENV=test the primary is the
-  # development database. That predates this file's multi-database setup — see
-  # the seed-contamination warning in config/ci.rb.
+  # Rails merges the URL onto the primary alone, name included, so the name in
+  # the URL used to win over the one declared here — under RAILS_ENV=test the
+  # primary silently became the development database, and dev rows leaked into
+  # the suite. The `queue` databases, getting no merge at all, fell back to a
+  # local socket instead.
+  #
+  # So: parse the URL once, and give every entry an explicit `url:` built from
+  # its connection details plus that entry's own name. An explicit `url:` key is
+  # what tells Rails to ignore DATABASE_URL for that entry.
   db_uri = ENV["DATABASE_URL"].presence&.then { |url| URI.parse(url) }
+
+  # Builds a URL for `name` that keeps the server and credentials from
+  # DATABASE_URL. Returns nil when there is no DATABASE_URL, leaving the plain
+  # `database:` key below to do the work (the local, socket-based setup).
+  define_method(:db_url_for) do |name|
+    next nil unless db_uri
+
+    userinfo = [ db_uri.user, db_uri.password ].compact.join(":")
+    credentials = userinfo.empty? ? "" : "#{userinfo}@"
+    "postgres://#{credentials}#{db_uri.host}:#{db_uri.port || 5432}/#{name}"
+  end
 %>
 default: &default
   adapter: postgresql
@@ -31,24 +45,20 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  <% if db_uri %>
-  host: <%= db_uri.host %>
-  port: <%= db_uri.port || 5432 %>
-  <% if db_uri.user.present? %>username: <%= db_uri.user %><% end %>
-  <% if db_uri.password.present? %>password: <%= db_uri.password %><% end %>
-  <% end %>
 
 
 development:
-  primary: &primary_development
+  primary:
     <<: *default
     database: rosescake_development
+    <% if (u = db_url_for("rosescake_development")) %>url: <%= u %><% end %>
   # Solid Queue runs in development too, so jobs go through the real adapter
   # rather than the in-memory async one. Schema comes from db/queue_schema.rb.
   queue:
-    <<: *primary_development
+    <<: *default
     database: rosescake_development_queue
     migrations_paths: db/queue_migrate
+    <% if (u = db_url_for("rosescake_development_queue")) %>url: <%= u %><% end %>
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -81,13 +91,15 @@ development:
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  primary: &primary_test
+  primary:
     <<: *default
     database: rosescake_test
+    <% if (u = db_url_for("rosescake_test")) %>url: <%= u %><% end %>
   queue:
-    <<: *primary_test
+    <<: *default
     database: rosescake_test_queue
     migrations_paths: db/queue_migrate
+    <% if (u = db_url_for("rosescake_test_queue")) %>url: <%= u %><% end %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
