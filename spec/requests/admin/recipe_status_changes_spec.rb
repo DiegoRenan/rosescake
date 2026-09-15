@@ -7,6 +7,10 @@ RSpec.describe "Admin::RecipeStatusChanges" do
     create(:product_component, :for_recipe, product: product, component: recipe)
   end
 
+  def nest(parent, child)
+    create(:recipe_item, :for_recipe, recipe: parent, component: child)
+  end
+
   describe "PATCH /admin/recipes/:id going incomplete" do
     it "redirects to the confirmation screen when products use the recipe" do
       recipe = create(:recipe, yield_unit: "porcao")
@@ -48,11 +52,23 @@ RSpec.describe "Admin::RecipeStatusChanges" do
 
     it "saves straight away when the recipe only feeds another recipe" do
       recipe = create(:recipe, yield_unit: "porcao")
-      create(:recipe_item, :for_recipe, recipe: create(:recipe), component: recipe)
+      nest(create(:recipe), recipe)
 
       patch admin_recipe_path(recipe), params: { recipe: { status: "incomplete" } }
 
       expect(recipe.reload).to be_incomplete
+    end
+
+    it "asks for confirmation when a product is reached through a sub-recipe" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      top = create(:recipe, yield_unit: "porcao")
+      nest(top, leaf)
+      compose(create(:product), top)
+
+      patch admin_recipe_path(leaf), params: { recipe: { status: "incomplete" } }
+
+      expect(response).to redirect_to(new_admin_recipe_status_change_path(leaf))
+      expect(leaf.reload).to be_complete
     end
 
     it "does not intercept a change to review" do
@@ -95,7 +111,30 @@ RSpec.describe "Admin::RecipeStatusChanges" do
       product = create(:product)
       compose(product, recipe)
 
+      perform_enqueued_jobs { post admin_recipe_status_change_path(recipe) }
+
+      expect(product.reload).to be_review
+    end
+
+    it "enqueues the cascade rather than running it in the request" do
+      recipe = create(:recipe, yield_unit: "porcao")
+      product = create(:product)
+      compose(product, recipe)
+
       post admin_recipe_status_change_path(recipe)
+
+      expect(RecipeStatusCascadeJob).to have_been_enqueued.with(recipe.id)
+      expect(product.reload).to be_complete
+    end
+
+    it "reaches a product through a chain of sub-recipes" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      top = create(:recipe, yield_unit: "porcao")
+      nest(top, leaf)
+      product = create(:product)
+      compose(product, top)
+
+      perform_enqueued_jobs { post admin_recipe_status_change_path(leaf) }
 
       expect(product.reload).to be_review
     end
@@ -105,7 +144,7 @@ RSpec.describe "Admin::RecipeStatusChanges" do
       product = create(:product)
       compose(product, recipe)
 
-      post admin_recipe_status_change_path(recipe)
+      perform_enqueued_jobs { post admin_recipe_status_change_path(recipe) }
 
       expect(product.reload.components.map(&:component)).to contain_exactly(recipe)
     end
@@ -115,7 +154,7 @@ RSpec.describe "Admin::RecipeStatusChanges" do
       product = create(:product, :incomplete)
       compose(product, recipe)
 
-      post admin_recipe_status_change_path(recipe)
+      perform_enqueued_jobs { post admin_recipe_status_change_path(recipe) }
 
       expect(product.reload).to be_incomplete
     end
@@ -125,19 +164,20 @@ RSpec.describe "Admin::RecipeStatusChanges" do
       compose(create(:product), recipe)
       bystander = create(:product)
 
-      post admin_recipe_status_change_path(recipe)
+      perform_enqueued_jobs { post admin_recipe_status_change_path(recipe) }
 
       expect(bystander.reload).to be_complete
     end
 
-    it "says how many products went to review" do
+    it "says the affected products are being updated" do
       recipe = create(:recipe, yield_unit: "porcao")
       compose(create(:product), recipe)
       compose(create(:product), recipe)
 
       post admin_recipe_status_change_path(recipe)
 
-      expect(flash[:notice]).to include("2 produtos passaram para revisão")
+      # The cascade runs in the background, so no count is promised here.
+      expect(flash[:notice]).to include("Os produtos afetados estão sendo atualizados")
     end
 
     it "leaves the product visible in the shop" do
@@ -145,7 +185,7 @@ RSpec.describe "Admin::RecipeStatusChanges" do
       product = create(:product, active: true)
       compose(product, recipe)
 
-      post admin_recipe_status_change_path(recipe)
+      perform_enqueued_jobs { post admin_recipe_status_change_path(recipe) }
 
       # Status is costing maturity, not shop visibility.
       expect(product.reload).to be_active

@@ -12,17 +12,43 @@
 # Configure Using Gemfile
 # gem "pg"
 #
+<%
+  # Rails merges DATABASE_URL onto the PRIMARY database only. The `queue`
+  # database that development and test now use for Solid Queue gets no such
+  # merge, so without this it would fall back to a local socket and fail
+  # wherever Postgres is reached over TCP (the Docker setup does). Read the
+  # connection details once and apply them to every database in this file.
+  #
+  # Note this does NOT change which database the primary points at: the URL's
+  # own path still wins there, so under RAILS_ENV=test the primary is the
+  # development database. That predates this file's multi-database setup — see
+  # the seed-contamination warning in config/ci.rb.
+  db_uri = ENV["DATABASE_URL"].presence&.then { |url| URI.parse(url) }
+%>
 default: &default
   adapter: postgresql
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  <% if db_uri %>
+  host: <%= db_uri.host %>
+  port: <%= db_uri.port || 5432 %>
+  <% if db_uri.user.present? %>username: <%= db_uri.user %><% end %>
+  <% if db_uri.password.present? %>password: <%= db_uri.password %><% end %>
+  <% end %>
 
 
 development:
-  <<: *default
-  database: rosescake_development
+  primary: &primary_development
+    <<: *default
+    database: rosescake_development
+  # Solid Queue runs in development too, so jobs go through the real adapter
+  # rather than the in-memory async one. Schema comes from db/queue_schema.rb.
+  queue:
+    <<: *primary_development
+    database: rosescake_development_queue
+    migrations_paths: db/queue_migrate
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -55,8 +81,13 @@ development:
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  <<: *default
-  database: rosescake_test
+  primary: &primary_test
+    <<: *default
+    database: rosescake_test
+  queue:
+    <<: *primary_test
+    database: rosescake_test_queue
+    migrations_paths: db/queue_migrate
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is

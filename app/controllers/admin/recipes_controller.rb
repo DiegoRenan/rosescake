@@ -66,7 +66,7 @@ module Admin
     def status_change_needs_confirmation?
       recipe_params[:status] == "incomplete" &&
         !@recipe.incomplete? &&
-        @recipe.parent_products.exists?
+        @recipe.affected_product_ids.any?
     end
 
     def recipe_params

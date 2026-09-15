@@ -10,16 +10,15 @@ module Admin
     end
 
     def create
-      moved = 0
-
       Recipe.transaction do
         @recipe.update!(status: "incomplete")
-        # Only complete -> review. A product already in review or incomplete is
-        # left alone: it is no worse off than it was.
-        moved = @recipe.parent_products.complete.update_all(status: "review", updated_at: Time.current)
+        # Active Job waits for the commit before dispatching (Rails 8.1's
+        # `enqueue_after_transaction_commit` default), so the job never runs
+        # against a recipe update that rolled back.
+        RecipeStatusCascadeJob.perform_later(@recipe.id)
       end
 
-      redirect_to admin_recipe_path(@recipe), notice: confirmation_notice(moved)
+      redirect_to admin_recipe_path(@recipe), notice: confirmation_notice
     end
 
     private
@@ -29,15 +28,14 @@ module Admin
       authorize @recipe, :update?
     end
 
+    # The same set the job will move, so the screen and the cascade agree.
     def affected_products
-      @recipe.parent_products.includes(:category).order(:position, :name)
+      Product.where(id: @recipe.affected_product_ids).includes(:category).order(:position, :name)
     end
 
-    def confirmation_notice(moved)
-      return "Receita marcada como incompleta." if moved.zero?
-
-      produtos = moved == 1 ? "1 produto passou" : "#{moved} produtos passaram"
-      "Receita marcada como incompleta. #{produtos} para revisão."
+    # The cascade runs in the background, so the count is not known here.
+    def confirmation_notice
+      "Receita marcada como incompleta. Os produtos afetados estão sendo atualizados."
     end
   end
 end

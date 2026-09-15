@@ -43,6 +43,30 @@ class Recipe < ApplicationRecord
     seen
   end
 
+  # The mirror of `descendant_recipe_ids`: every recipe that reaches this one by
+  # using it as a component, at any depth. Same `Set#add?` short-circuit, for the
+  # same reason — it has to terminate against data that is already cyclic.
+  def ancestor_recipe_ids
+    seen = Set.new
+    queue = [ id ]
+
+    until queue.empty?
+      parents = RecipeItem.where(component_type: "Recipe", component_id: queue.shift).pluck(:recipe_id)
+      parents.each { |parent_id| queue << parent_id if seen.add?(parent_id) }
+    end
+
+    seen
+  end
+
+  # Products whose costing depends on this recipe, directly or through a chain of
+  # sub-recipes. `parent_products` is the direct-only case and stays as it is.
+  def affected_product_ids
+    ProductComponent
+      .where(component_type: "Recipe", component_id: [ id ] + ancestor_recipe_ids.to_a)
+      .distinct
+      .pluck(:product_id)
+  end
+
   def ingredient_lines(price_book = Costing::PriceBook.new)
     Costing::Explosion.for_recipe(self, price_book: price_book)
   end

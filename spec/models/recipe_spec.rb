@@ -115,6 +115,77 @@ RSpec.describe Recipe do
     end
   end
 
+  describe "#ancestor_recipe_ids" do
+    it "is empty for a recipe nothing uses" do
+      expect(create(:recipe).ancestor_recipe_ids).to be_empty
+    end
+
+    it "walks the whole chain upwards" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      middle = create(:recipe, yield_unit: "porcao")
+      top = create(:recipe, yield_unit: "porcao")
+      create(:recipe_item, :for_recipe, recipe: middle, component: leaf)
+      create(:recipe_item, :for_recipe, recipe: top, component: middle)
+
+      expect(leaf.ancestor_recipe_ids).to contain_exactly(middle.id, top.id)
+    end
+
+    it "terminates against data that is already cyclic" do
+      first = create(:recipe, yield_unit: "porcao")
+      second = create(:recipe, yield_unit: "porcao")
+      create(:recipe_item, :for_recipe, recipe: first, component: second)
+      # Written straight to the table, as in the descendant walk above: the
+      # validation that normally prevents this is what relies on termination.
+      described_class.connection.execute(<<~SQL.squish)
+        INSERT INTO recipe_items (recipe_id, component_type, component_id, quantity, unit,
+                                  measured_cooked, position, created_at, updated_at)
+        VALUES (#{second.id}, 'Recipe', #{first.id}, 1, 'porcao', false, 0, NOW(), NOW())
+      SQL
+
+      ids = Timeout.timeout(5) { first.ancestor_recipe_ids }
+
+      expect(ids).to contain_exactly(first.id, second.id)
+    end
+  end
+
+  describe "#affected_product_ids" do
+    it "includes a product composed directly of the recipe" do
+      recipe = create(:recipe, yield_unit: "porcao")
+      product = create(:product)
+      create(:product_component, :for_recipe, product: product, component: recipe)
+
+      expect(recipe.affected_product_ids).to contain_exactly(product.id)
+    end
+
+    it "includes a product reached through a sub-recipe" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      top = create(:recipe, yield_unit: "porcao")
+      create(:recipe_item, :for_recipe, recipe: top, component: leaf)
+      product = create(:product)
+      create(:product_component, :for_recipe, product: product, component: top)
+
+      expect(leaf.affected_product_ids).to contain_exactly(product.id)
+    end
+
+    it "lists a product reached by two paths only once" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      top = create(:recipe, yield_unit: "porcao")
+      create(:recipe_item, :for_recipe, recipe: top, component: leaf)
+      product = create(:product)
+      create(:product_component, :for_recipe, product: product, component: leaf)
+      create(:product_component, :for_recipe, product: product, component: top)
+
+      expect(leaf.affected_product_ids).to contain_exactly(product.id)
+    end
+
+    it "is empty when the recipe feeds no product at all" do
+      leaf = create(:recipe, yield_unit: "porcao")
+      create(:recipe_item, :for_recipe, recipe: create(:recipe, yield_unit: "porcao"), component: leaf)
+
+      expect(leaf.affected_product_ids).to be_empty
+    end
+  end
+
   describe "#total_cost" do
     it "sums the exploded ingredient lines" do
       recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
