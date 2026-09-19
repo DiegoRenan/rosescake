@@ -49,6 +49,8 @@ gem "devise"
 gem "devise-i18n"
 # Authorization [https://github.com/varvet/pundit]
 gem "pundit"
+# Search and filtering from query params [https://github.com/activerecord-hackery/ransack]
+gem "ransack"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

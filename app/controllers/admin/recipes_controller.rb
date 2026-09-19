@@ -6,7 +6,28 @@ module Admin
       # `?status=` comes from the dashboard attention panel and the filter tabs.
       # An unrecognised value falls back to the full list.
       @status_filter = params[:status]
-      @recipes = policy_scope(Recipe).filtered_by_status(@status_filter).ordered
+      @category_filter = params[:category]
+
+      # A busca roda sobre o escopo já filtrado, para que status, categoria e
+      # termo se somem em vez de um substituir o outro.
+      @search = policy_scope(Recipe)
+                  .filtered_by_status(@status_filter)
+                  .filtered_by_category(@category_filter)
+                  .ransack(params[:q])
+
+      @recipes = @search.result.ordered.includes(items: :component, image_attachment: :blob)
+
+      # O termo digitado, só para a mensagem de "nada encontrado" e o botão de
+      # limpar. A busca em si é toda do Ransack.
+      @query = params.dig(:q, :name_unaccented_or_category_unaccented_i_cont).to_s.strip
+
+      @categories = Recipe.categories
+      @has_uncategorized = Recipe.where(category: [ nil, "" ]).exists?
+
+      # Um PriceBook só para a página inteira: o cache de preço unitário é por
+      # instância, então compartilhá-lo evita reconsultar as compras de um
+      # ingrediente usado por dez receitas.
+      @price_book = Costing::PriceBook.new
     end
 
     # The composition screen: lines in, cost out.
@@ -74,7 +95,8 @@ module Admin
 
     def recipe_params
       params.require(:recipe).permit(:name, :category, :yield_quantity, :yield_unit,
-                                     :prep_time_minutes, :instructions, :notes, :active, :status)
+                                     :prep_time_minutes, :instructions, :notes, :active,
+                                     :status, :image)
     end
   end
 end

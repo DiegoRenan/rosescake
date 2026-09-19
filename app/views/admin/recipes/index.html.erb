@@ -5,53 +5,71 @@
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
+<%# Busca por nome ou categoria, ignorando acento e caixa. GET simples, sem
+    Turbo Frame: a grade, o campo e as pills têm de continuar coerentes entre si,
+    e o Turbo Drive já evita o reload completo. Status e categoria viajam em
+    campos ocultos para que a busca não descarte os outros filtros. %>
+<%= search_form_for @search, url: admin_recipes_path, html: { class: "mb-4" } do |f| %>
+  <%= hidden_field_tag :status, @status_filter %>
+  <%= hidden_field_tag :category, @category_filter %>
+  <div class="flex items-center gap-2 max-w-md">
+    <%= f.search_field :name_unaccented_or_category_unaccented_i_cont,
+          placeholder: "Buscar por nome ou categoria...",
+          class: "flex-1 rounded-full border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+    <%= f.submit "Buscar",
+          class: "bg-stone-700 hover:bg-stone-800 text-white font-medium px-5 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+    <% if @query.present? %>
+      <%= link_to "Limpar", admin_recipes_path(status: @status_filter, category: @category_filter),
+            class: "text-sm text-stone-500 hover:text-stone-700 whitespace-nowrap" %>
+    <% end %>
+  </div>
+<% end %>
+
 <%= render "admin/status_filter", model: Recipe, active: @status_filter, all_label: "Todas" %>
 
-<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-  <% if @recipes.any? %>
-    <% price_book = Costing::PriceBook.new %>
-    <table class="w-full text-sm">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Nome</th>
-          <th class="px-5 py-2 font-medium">Categoria</th>
-          <th class="px-5 py-2 font-medium">Status</th>
-          <th class="px-5 py-2 font-medium">Rendimento</th>
-          <th class="px-5 py-2 font-medium">Custo total</th>
-          <th class="px-5 py-2 font-medium">Custo unitário</th>
-          <th class="px-5 py-2 font-medium"></th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% @recipes.each do |recipe| %>
-          <tr>
-            <td class="px-5 py-3 font-medium text-stone-800">
-              <%= link_to recipe.name, admin_recipe_path(recipe), class: "hover:text-rose-600" %>
-              <% unless recipe.active? %>
-                <span class="ml-1 text-xs text-stone-400">(inativa)</span>
-              <% end %>
-            </td>
-            <td class="px-5 py-3 text-stone-500"><%= recipe.category.presence || "—" %></td>
-            <td class="px-5 py-3"><%= status_badge(recipe) %></td>
-            <td class="px-5 py-3 text-stone-500">
-              <%= quantity_with_unit(recipe.yield_quantity, recipe.yield_unit) %>
-            </td>
-            <td class="px-5 py-3"><%= brl(recipe.total_cost(price_book)) %></td>
-            <td class="px-5 py-3 text-stone-500"><%= brl(recipe.cost_per_yield(price_book)) %></td>
-            <td class="px-5 py-3 text-right whitespace-nowrap">
-              <%= link_to "Composição", admin_recipe_path(recipe), class: "text-stone-500 hover:text-stone-700 font-medium" %>
-              <%= link_to "Editar", edit_admin_recipe_path(recipe), class: "ml-3 text-rose-600 hover:text-rose-700 font-medium" %>
-              <%= button_to "Remover", admin_recipe_path(recipe), method: :delete,
-                    form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
-                    data: { turbo_confirm: "Remover #{recipe.name}?" } %>
-            </td>
-          </tr>
+<%# Pills de categoria, em cinza para não competir com o rosa das abas de
+    status. 11 das 13 receitas são "Massa Base", então o filtro carrega mais
+    peso que o agrupamento — mas os dois juntos são o que o pedido descreve. %>
+<% if @categories.any? || @has_uncategorized %>
+  <% pills = [ [ "Todas as categorias", nil ] ] + @categories.map { |name| [ name, name ] } %>
+  <% pills << [ "Sem categoria", Recipe::BLANK_CATEGORY ] if @has_uncategorized %>
+  <div class="flex items-center gap-1 mb-6 text-sm flex-wrap">
+    <% pills.each do |label, value| %>
+      <% current = @category_filter.presence == value %>
+      <%= link_to label, url_for(request.query_parameters.merge(category: value).compact_blank),
+            class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-stone-700 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @recipes.any? %>
+  <%# `ordered` já ordena por (category, name), então group_by preserva a ordem
+      e os grupos saem alfabéticos sem reordenar nada. %>
+  <% @recipes.group_by { |recipe| recipe.category.presence }.each do |category, recipes| %>
+    <section class="mb-10">
+      <div class="flex items-baseline gap-2 mb-4">
+        <h2 class="text-lg font-semibold text-stone-700"><%= category || "Sem categoria" %></h2>
+        <span class="text-sm text-stone-400">(<%= recipes.size %>)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <% recipes.each do |recipe| %>
+          <%= render "recipe_card", recipe: recipe, price_book: @price_book %>
         <% end %>
-      </tbody>
-    </table>
-  <% else %>
-    <p class="px-5 py-6 text-stone-500 text-sm">
-      <%= @status_filter.present? ? "Nenhuma receita com esse status." : "Nenhuma receita cadastrada." %>
-    </p>
+      </div>
+    </section>
   <% end %>
-</div>
+<% else %>
+  <div class="bg-white rounded-2xl border border-stone-200 px-5 py-10 text-center">
+    <p class="text-stone-500 text-sm">
+      <% if @query.present? %>
+        Nenhuma receita encontrada para &ldquo;<%= @query %>&rdquo;.
+      <% elsif @category_filter.present? %>
+        Nenhuma receita nesta categoria.
+      <% elsif @status_filter.present? %>
+        Nenhuma receita com esse status.
+      <% else %>
+        Nenhuma receita cadastrada.
+      <% end %>
+    </p>
+  </div>
+<% end %>

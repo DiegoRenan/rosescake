@@ -7,6 +7,17 @@ class Recipe < ApplicationRecord
   # understated. "review" still can — it is valid, it just wants a second look.
   USABLE_STATUSES = %w[complete review].freeze
 
+  # Foto ilustrativa mostrada no card do índice. Mesmas regras do banner em
+  # SiteSetting, para que os dois uploads do admin recusem as mesmas coisas.
+  ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/webp].freeze
+  MAX_IMAGE_SIZE = 10.megabytes
+
+  # `nil`/"" não dá para filtrar por igualdade numa URL, então esta sentinela
+  # representa "Sem categoria" em `?category=`.
+  BLANK_CATEGORY = "sem-categoria".freeze
+
+  has_one_attached :image
+
   has_many :items, -> { ordered }, class_name: "RecipeItem", dependent: :destroy, inverse_of: :recipe
   # This recipe used as a component of something else.
   has_many :recipe_items, as: :component, dependent: :restrict_with_error
@@ -19,12 +30,53 @@ class Recipe < ApplicationRecord
   validates :yield_unit, presence: true, inclusion: { in: MeasurementUnit::CODES }
   validates :prep_time_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 },
                                 allow_nil: true
+  validate :acceptable_image
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:category, :name) }
   # `complete`/`incomplete`/`review` come from the enum; this is the one grouping
   # it cannot generate.
   scope :usable, -> { where(status: USABLE_STATUSES) }
+
+  # Categorias já cadastradas, sem as vazias. Alimenta as pills do índice e o
+  # datalist do formulário.
+  scope :categories, -> { distinct.where.not(category: [ nil, "" ]).order(:category).pluck(:category) }
+
+  # O par de `filtered_by_status`, para a outra metade dos filtros do índice.
+  # Um valor não reconhecido cai na lista inteira, pelo mesmo motivo: um
+  # `?category=` velho na barra de endereços não deve esvaziar a tela.
+  scope :filtered_by_category, ->(category) {
+    case category.to_s
+    when ""             then all
+    when BLANK_CATEGORY then where(category: [ nil, "" ])
+    else                     where(category: category)
+    end
+  }
+
+  # A busca do índice ignora acento: a cozinha digita "pao de lo" e espera achar
+  # "Pão de Ló". `unaccent` normaliza a coluna e o `formatter` normaliza o termo
+  # digitado — os dois lados, senão o termo *com* acento deixa de casar.
+  UNACCENT_TERM = ->(value) { ActiveSupport::Inflector.transliterate(value.to_s) }
+
+  ransacker :name_unaccented, formatter: UNACCENT_TERM do |parent|
+    Arel::Nodes::NamedFunction.new("unaccent", [ parent.table[:name] ])
+  end
+
+  ransacker :category_unaccented, formatter: UNACCENT_TERM do |parent|
+    Arel::Nodes::NamedFunction.new("unaccent", [ parent.table[:category] ])
+  end
+
+  # Ransack 4 exige a allowlist explícita. `notes` e `instructions` ficam de
+  # fora de propósito: são parágrafos inteiros da apostila e casariam com quase
+  # qualquer termo digitado.
+  def self.ransackable_attributes(auth_object = nil)
+    %w[name category status active] + _ransackers.keys
+  end
+
+  # Nenhuma associação é pesquisável a partir da URL.
+  def self.ransackable_associations(auth_object = nil)
+    []
+  end
 
   # Every recipe reachable from this one, at any depth. `Set#add?` short-circuits
   # on a node already seen, so this terminates even against data that is already
@@ -73,8 +125,11 @@ class Recipe < ApplicationRecord
     ingredient_lines(price_book).sum(BigDecimal(0), &:cost)
   end
 
-  def cost_per_yield(price_book = Costing::PriceBook.new)
-    (total_cost(price_book) / BigDecimal(yield_quantity.to_s)).round(Costing::MONEY_SCALE, Costing::ROUNDING)
+  # `total` permite ao índice explodir a receita uma vez só e derivar o custo
+  # unitário dela, em vez de explodir a mesma receita duas vezes por card.
+  def cost_per_yield(price_book = Costing::PriceBook.new, total: nil)
+    total ||= total_cost(price_book)
+    (total / BigDecimal(yield_quantity.to_s)).round(Costing::MONEY_SCALE, Costing::ROUNDING)
   end
 
   def yield_label
@@ -88,5 +143,19 @@ class Recipe < ApplicationRecord
   # Whether this recipe may be added to a product's composition.
   def usable?
     status.in?(USABLE_STATUSES)
+  end
+
+  private
+
+  def acceptable_image
+    return unless image.attached?
+
+    unless image.blob.content_type.in?(ALLOWED_IMAGE_TYPES)
+      errors.add(:image, "deve ser uma imagem PNG, JPG ou WEBP")
+    end
+
+    if image.blob.byte_size > MAX_IMAGE_SIZE
+      errors.add(:image, "deve ter no máximo 10 MB")
+    end
   end
 end

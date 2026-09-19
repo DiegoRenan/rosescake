@@ -1,11 +1,15 @@
 <%# Filter tabs for the costing-maturity indexes. `active` is the current
     `?status=`, nil meaning "all". Shared by the recipe and product lists so
-    both read the same; `model` only decides the wording of each label. %>
+    both read the same; `model` only decides the wording of each label.
+
+    Os links mesclam a query string atual em vez de reconstruí-la: `url_for`
+    sozinho descarta os outros params, o que apagaria a busca e a categoria da
+    tela de receitas a cada clique numa aba. %>
 <div class="flex items-center gap-1 mb-4 text-sm">
   <% tabs = [ [ all_label, nil ] ] + CostingStatus::STATUSES.map { |s| [ t("costs.#{model.name.underscore}.status.#{s}"), s ] } %>
   <% tabs.each do |label, status| %>
     <% current = active.presence == status %>
-    <%= link_to label, url_for(status: status),
+    <%= link_to label, url_for(request.query_parameters.merge(status: status).compact_blank),
           class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-rose-600 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
   <% end %>
 </div>

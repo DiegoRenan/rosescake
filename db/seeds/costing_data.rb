@@ -1,7 +1,14 @@
 # Ingredientes, compras e receitas reais — extraídos do banco de desenvolvimento
-# (notas fiscais de 04–05/09/2026 e receitas da apostila impressa). Substitui o
-# conjunto fictício que existia antes, para que um `db:seed` reproduza o estado
-# de trabalho real do cadastro de custos.
+# (notas fiscais de 04–05/09/2026) e da apostila impressa de confeitaria, cujas
+# páginas foram fotografadas. Substitui o conjunto fictício que existia antes,
+# para que um `db:seed` reproduza o estado de trabalho real do cadastro de custos.
+#
+# As receitas da apostila entram todas como `incomplete`: elas pedem ingredientes
+# que ainda não existem no cadastro (óleo, cacau, chocolate em pó, fubá, amendoim,
+# essência de baunilha) e, por isso, seu custo calculado sai subestimado. O que
+# falta em cada uma está descrito no `notes` da própria receita, junto das
+# conversões de medida caseira (xícara/colher) para g e ml — o sistema de
+# unidades só conhece massa, volume e contagem.
 #
 # Idempotente: registros são procurados pelo nome (ingrediente/receita) e, no
 # caso das compras, pela combinação ingrediente + data + quantidade + valor, que
@@ -166,6 +173,473 @@ RECIPES = [
       [ "Coco Ralado", 200, "g" ],
       [ "Amido de Milho", 24, "g" ]
     ]
+  },
+  # ---------------------------------------------------------------------------
+  # Receitas da apostila fotografada (~/Pictures/Receitas/). Todas entram como
+  # `incomplete` mais abaixo: nenhuma delas tem no cadastro todos os ingredientes
+  # que a fonte pede, então o custo de todas sai subestimado.
+  #
+  # Conversão das medidas caseiras (a apostila declara "*Xícara 240ml" na página
+  # do Prestígio, que é a âncora do resto):
+  #   1 xícara de farinha ≈ 120 g   1 xícara de açúcar ≈ 180 g
+  #   1 xícara de óleo/leite = 240 ml
+  #   1 colher (sopa) de fermento ≈ 12 g   de cacau ≈ 7 g   de margarina ≈ 23 g
+  #   1 colher (café) de bicarbonato ≈ 3 g   1 lata de leite condensado = 395 g
+  # ---------------------------------------------------------------------------
+  {
+    name: "Bolo Caseiro de Baunilha com Amendoim",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. Na batedeira, bata os ovos, o açúcar e a margarina em velocidade alta até a massa dobrar de volume;
+      2. Acrescente o creme de leite e a essência de baunilha e bata mais um pouco, até misturar bem. A massa parece talhar nesse ponto, mas acerta no final;
+      3. Intercale farinha, amendoim e fermento, misturando com fuê ou colher grande até ficar homogênea. É uma massa pesada, não fica líquida;
+      4. Bata na batedeira em velocidade alta por mais 10 segundos;
+      5. Despeje na forma untada e enfarinhada;
+      6. Asse em forno pré-aquecido a 180 °C por cerca de 30 minutos.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Amendoim triturado ou paçoca — 100 g
+        • Essência de baunilha — 1 colher (sopa)
+
+      Substituição aplicada:
+        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro,
+          único açúcar disponível.
+        • A fonte pede apenas "margarina"; foi usada a "Margarina com Sal".
+
+      Conversões aplicadas:
+        • 1 colher (sopa) de fermento químico ≈ 12 g
+        • 200 ml de creme de leite lançados como 200 g (densidade ≈ 1)
+
+      Fonte: apostila impressa fotografada ("Bolo caseiro de baunilha com amendoim").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 6, "unidade" ],
+      [ "Farinha de Trigo", 400, "g" ],
+      [ "Açúcar Cristal", 400, "g" ],
+      [ "Margarina com Sal", 200, "g" ],
+      [ "Creme de Leite", 200, "g" ],
+      [ "Fermento em Pó Químico", 12, "g" ]
+    ]
+  },
+  {
+    name: "Bolo Caseiro de Fubá",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. No liquidificador, bata os ovos, o açúcar, o óleo e o leite por aproximadamente 4 minutos;
+      2. Acrescente a farinha, o fubá e o fermento e bata até ficar homogêneo;
+      3. Despeje em forma untada e enfarinhada;
+      4. Asse em forno pré-aquecido por 40 a 45 minutos.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      ⚠️ ATENÇÃO: a foto da apostila CORTA a lista de ingredientes no pé da
+      página. A lista abaixo pode não ser a lista completa — reconfira contra a
+      página impressa antes de usar este custo para formar preço.
+
+      Ingredientes visíveis na foto que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Óleo — 200 ml
+        • Fubá — quantidade não visível na foto (é o ingrediente que dá nome à
+          receita; sem ele o custo está especialmente incompleto)
+        • Fermento — provável, mas cortado na foto
+
+      Substituição aplicada:
+        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
+          cadastro. Trocar quando o refinado for cadastrado.
+
+      Fonte: apostila impressa fotografada ("Bolo Caseiro De Fubá") — página cortada.
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 3, "unidade" ],
+      [ "Leite Integral", 250, "ml" ],
+      [ "Açúcar Cristal", 200, "g" ],
+      [ "Farinha de Trigo", 200, "g" ]
+    ]
+  },
+  {
+    name: "Bolo Caseiro 2 Amores — Massa de Chocolate",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 60,
+    instructions: <<~TEXT.strip,
+      1. Na batedeira, bata os ovos, o açúcar e a margarina gelada em velocidade alta até dobrar de volume;
+      2. Coloque o leite e bata mais um pouco. A massa fica com aspecto de talhada nesse momento — é assim mesmo;
+      3. Adicione a farinha, o chocolate em pó e o fermento aos poucos, misturando delicadamente do meio para as bordas com fuê ou colher grande;
+      4. Depois de bem misturada, bata em velocidade máxima por mais 10 segundos;
+      5. Para a montagem do bolo 2 amores: separe metade desta massa e metade da massa branca, despeje as duas ao mesmo tempo na forma untada e enfarinhada;
+      6. Asse em forno pré-aquecido a 180 °C por 40 a 50 minutos. Faça o teste do palito.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Chocolate em pó 70% cacau — 50 g
+
+      Substituição aplicada:
+        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
+          cadastro. Trocar quando o refinado for cadastrado.
+        • A fonte pede "margarina gelada"; foi usada a "Margarina com Sal".
+
+      Conversões aplicadas:
+        • 1/2 colher (sopa) de fermento químico ≈ 6 g
+
+      Par desta receita: "Bolo Caseiro 2 Amores — Massa Branca". O bolo montado
+      usa METADE de cada uma das duas massas.
+
+      Fonte: apostila impressa fotografada ("Ingredientes massa de chocolate").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 3, "unidade" ],
+      [ "Farinha de Trigo", 200, "g" ],
+      [ "Açúcar Cristal", 200, "g" ],
+      [ "Margarina com Sal", 100, "g" ],
+      [ "Leite Integral", 100, "ml" ],
+      [ "Fermento em Pó Químico", 6, "g" ]
+    ]
+  },
+  {
+    name: "Bolo Caseiro 2 Amores — Massa Branca",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 60,
+    instructions: <<~TEXT.strip,
+      1. Na batedeira, bata os ovos, o açúcar e a margarina gelada em velocidade alta até dobrar de volume;
+      2. Coloque o leite e bata mais um pouco. A massa fica com aspecto de talhada nesse momento — é assim mesmo;
+      3. Adicione a farinha, a essência de baunilha e o fermento aos poucos, misturando delicadamente do meio para as bordas com fuê ou colher grande;
+      4. Depois de bem misturada, bata em velocidade máxima por mais 10 segundos;
+      5. Para a montagem do bolo 2 amores: separe metade desta massa e metade da massa de chocolate, despeje as duas ao mesmo tempo na forma untada e enfarinhada;
+      6. Asse em forno pré-aquecido a 180 °C por 40 a 50 minutos. Faça o teste do palito.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Essência de baunilha — 1 colher (sopa)
+
+      Substituição aplicada:
+        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
+          cadastro. Trocar quando o refinado for cadastrado.
+        • A fonte pede "margarina gelada"; foi usada a "Margarina com Sal".
+
+      Conversões aplicadas:
+        • 1/2 colher (sopa) de fermento químico ≈ 6 g
+
+      Par desta receita: "Bolo Caseiro 2 Amores — Massa de Chocolate". O bolo
+      montado usa METADE de cada uma das duas massas.
+
+      Fonte: apostila impressa fotografada ("Ingredientes massa branca").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 3, "unidade" ],
+      [ "Farinha de Trigo", 200, "g" ],
+      [ "Açúcar Cristal", 200, "g" ],
+      [ "Margarina com Sal", 100, "g" ],
+      [ "Leite Integral", 100, "ml" ],
+      [ "Fermento em Pó Químico", 6, "g" ]
+    ]
+  },
+  {
+    name: "Massa Base para Bolo de Prestígio",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. Na batedeira, adicione os ovos, o açúcar e o óleo e bata até dobrar de volume;
+      2. Em seguida coloque o leite e bata um pouco até a massa ficar lisa;
+      3. Vá adicionando a farinha de trigo peneirada, o cacau, o fermento e o bicarbonato aos poucos, misturando com fuê até a massa juntar;
+      4. Pode bater 10 segundos na batedeira, sem medo de estragar o fermento;
+      5. Asse em forno pré-aquecido. Esta é a massa "molhadinha", que vai com recheio bem cremoso.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Óleo — 1/2 xícara (~120 ml)
+        • Cacau em pó — 4 colheres (sopa) (~28 g)
+        • Bicarbonato de sódio — 1 colher (café) (~3 g)
+
+      Substituição aplicada:
+        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+
+      Conversões aplicadas (a fonte usa medidas caseiras; xícara = 240 ml
+      declarada na própria apostila):
+        • 1 xícara de açúcar ≈ 180 g
+        • 2 xícaras de farinha de trigo ≈ 240 g
+        • 1 colher (sopa) de fermento ≈ 12 g
+
+      O recheio, a calda e a cobertura desta receita estão em
+      "Recheio de Prestígio".
+
+      Fonte: apostila impressa fotografada ("MASSA PARA BOLO DE PRESTIGIO — MASSA BASE").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 3, "unidade" ],
+      [ "Açúcar Cristal", 180, "g" ],
+      [ "Farinha de Trigo", 240, "g" ],
+      [ "Fermento em Pó Químico", 12, "g" ]
+    ]
+  },
+  {
+    name: "Recheio de Prestígio",
+    category: "Recheio",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 30,
+    instructions: <<~TEXT.strip,
+      1. Leve ao fogo o leite condensado com o coco ralado, mexendo até engrossar;
+      2. Fora do fogo, acrescente o creme de leite e misture até ficar cremoso;
+      3. Deixe esfriar antes de rechear o bolo.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingrediente SEM COMPRA lançada, que entra na composição mas custa R$ 0,00
+      até a primeira nota ser cadastrada:
+        • Coco Ralado — 160 g
+
+      A CALDA e a COBERTURA da fonte NÃO foram cadastradas como itens, porque
+      seus ingredientes não existem no cadastro:
+        Calda:      500 ml de leite, 3 colheres (sopa) de açúcar,
+                    3 colheres (sopa) de cacau
+        Cobertura:  200 g de chocolate meio amargo,
+                    200 ml de creme de leite (150 ml se fresco)
+        Faltam no cadastro: cacau em pó e chocolate meio amargo.
+
+      Conversões aplicadas:
+        • 2 latas de leite condensado = 790 g (395 g por lata, peso da embalagem)
+        • 400 ml de creme de leite lançados como 400 g (densidade ≈ 1)
+        • A fonte permite 400 ml de creme de leite de caixinha OU 150 ml de creme
+          de leite fresco (2 caixinhas); foi adotada a primeira opção.
+
+      Massa correspondente: "Massa Base para Bolo de Prestígio".
+
+      Fonte: apostila impressa fotografada ("Recheio" / "Calda" / "Cobertura").
+    TEXT
+    items: [
+      [ "Leite Condensado", 790, "g" ],
+      [ "Coco Ralado", 160, "g" ],
+      [ "Creme de Leite", 400, "g" ]
+    ]
+  },
+  {
+    name: "Massa Básica para 5 Bolos de 19 cm",
+    category: "Massa Base",
+    yield_quantity: 5,
+    yield_unit: "unidade",
+    prep_time_minutes: 60,
+    instructions: <<~TEXT.strip,
+      1. No liquidificador, adicione os ovos, o açúcar, o óleo e o leite e bata por aproximadamente 4 minutos;
+      2. Logo em seguida adicione a farinha e o fermento e bata mais até que tudo fique homogêneo e misturado;
+      3. Despeje a massa em uma forma já untada e enfarinhada;
+      4. Leve ao forno pré-aquecido entre 40 e 45 minutos.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Óleo — 450 ml
+
+      Substituição aplicada:
+        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+
+      Esta receita RENDE 5 BOLOS de 19 cm de diâmetro — o rendimento está
+      cadastrado como 5 unidades, então o custo por unidade já sai por bolo.
+
+      Fonte: apostila impressa fotografada
+      ("RECEITA MASSA BÁSICA PARA 5 BOLOS DE 19CM DE DIÂMETRO").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 10, "unidade" ],
+      [ "Açúcar Cristal", 800, "g" ],
+      [ "Leite Integral", 535, "ml" ],
+      [ "Farinha de Trigo", 800, "g" ],
+      [ "Fermento em Pó Químico", 35, "g" ]
+    ]
+  },
+  {
+    name: "Massa Base que Rende 4 Bolos de 16 cm",
+    category: "Massa Base",
+    yield_quantity: 4,
+    yield_unit: "unidade",
+    prep_time_minutes: 60,
+    instructions: <<~TEXT.strip,
+      1. No liquidificador, adicione os ovos, o açúcar e o óleo e bata por aproximadamente 4 minutos;
+      2. Logo em seguida adicione a farinha e o fermento e bata mais até que tudo fique homogêneo e misturado;
+      3. Despeje a massa em uma forma já untada e enfarinhada;
+      4. Leve ao forno pré-aquecido entre 40 e 45 minutos;
+      5. Para a versão MESCLADA: acrescente 2 colheres de chocolate 50% em metade da massa.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Chocolate granulado — 3 colheres (sopa)   [parte "Mesclar"]
+        • Chocolate em pó 50% — 5 colheres (sopa)   [parte "Mesclar"]
+        • Chocolate 50% — 2 colheres (sopa) a mais na versão MESCLADA
+
+      Substituição aplicada:
+        • A fonte pede "açúcar" em xícaras; foi usado o "Açúcar Cristal".
+        • A fonte pede "margarina"; foi usada a "Margarina com Sal".
+
+      Conversões aplicadas (xícara de chá = 240 ml, declarada na apostila):
+        • 3 xícaras de chá de açúcar ≈ 540 g
+        • 5 xícaras de chá de farinha de trigo ≈ 600 g
+        • 2 colheres (sopa) rasas de fermento químico ≈ 24 g
+
+      Esta receita RENDE 4 BOLOS de 16 cm de diâmetro — o rendimento está
+      cadastrado como 4 unidades.
+
+      Fonte: apostila impressa fotografada
+      ("BASE QUE RENDE 4 BOLO DE 16 cm DE DIAMETRO").
+    TEXT
+    items: [
+      [ "Margarina com Sal", 250, "g" ],
+      [ "Açúcar Cristal", 540, "g" ],
+      [ "Ovo Branco Grande", 6, "unidade" ],
+      [ "Farinha de Trigo", 600, "g" ],
+      [ "Leite Integral", 250, "ml" ],
+      [ "Fermento em Pó Químico", 24, "g" ]
+    ]
+  },
+  {
+    name: "Massa Base de Bolo Caseiro Artesanal",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. No liquidificador, adicione os ovos, o açúcar e o óleo e bata por aproximadamente 4 minutos;
+      2. Logo em seguida adicione a farinha e o fermento e bata mais até que tudo fique homogêneo e misturado;
+      3. Despeje a massa em uma forma já untada e enfarinhada;
+      4. Leve ao forno pré-aquecido entre 40 e 45 minutos;
+      5. Para BOLO MESCLADO: acrescente 30 g de chocolate em pó 50% (3 colheres) em metade da massa.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Chocolate em pó 50% — 30 g (só na versão MESCLADA)
+
+      Substituição aplicada:
+        • A fonte pede "margarina ou manteiga"; foi usada a "Margarina com Sal"
+          do cadastro, que é a que existe.
+        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal".
+        • A fonte pede "leite morno" e "farinha de trigo tradicional"; foram
+          usados o "Leite Integral" e a "Farinha de Trigo" do cadastro.
+
+      Esta é a base declarada como "BASE TOTAL DE BOLOS CASERINHOS" na apostila.
+
+      Fonte: apostila impressa fotografada
+      ("MASSA BASE DE BOLO CASEIRO ARTESANAIS").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 2, "unidade" ],
+      [ "Margarina com Sal", 70, "g" ],
+      [ "Açúcar Cristal", 130, "g" ],
+      [ "Leite Integral", 100, "ml" ],
+      [ "Farinha de Trigo", 150, "g" ],
+      [ "Fermento em Pó Químico", 7, "g" ]
+    ]
+  },
+  {
+    name: "Massa Básica para 1 Bolo",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. No liquidificador, adicione os ovos, o açúcar, o óleo e o leite e bata por aproximadamente 4 minutos;
+      2. Logo em seguida adicione a farinha e o fermento e bata mais até que tudo fique homogêneo e misturado;
+      3. Despeje a massa em uma forma já untada e enfarinhada;
+      4. Leve ao forno pré-aquecido entre 40 e 45 minutos.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      Ingredientes da receita original que ainda NÃO existem no cadastro e,
+      por isso, não entram no custeio:
+        • Óleo — 100 ml
+
+      Substituição aplicada:
+        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+
+      A fonte dá as quantidades em peso E em medida caseira ("150g de açúcar ou
+      1/2 xícara", "140g de farinha ou 1 xícara", "6g de fermento ou 1/3 de
+      colher de sopa"). Foi adotado o PESO, que é o dado mais preciso dos dois.
+
+      Fonte: apostila impressa fotografada ("RECEITA MASSA BÁSICA PARA 1 BOLO").
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 2, "unidade" ],
+      [ "Açúcar Cristal", 150, "g" ],
+      [ "Leite Integral", 100, "ml" ],
+      [ "Farinha de Trigo", 140, "g" ],
+      [ "Fermento em Pó Químico", 6, "g" ]
+    ]
+  },
+  {
+    name: "Massa Base Caseira (4 ovos)",
+    category: "Massa Base",
+    yield_quantity: 1,
+    yield_unit: "unidade",
+    prep_time_minutes: 45,
+    instructions: <<~TEXT.strip,
+      1. Na batedeira, adicione os ovos, o açúcar e a margarina e bata até dobrar de volume;
+      2. Em seguida coloque o leite e bata um pouco até a massa ficar lisa;
+      3. Vá adicionando a farinha de trigo peneirada, a essência de baunilha e o fermento aos poucos, misturando com fuê até a massa juntar;
+      4. Pode bater 10 segundos na batedeira, sem medo de estragar o fermento.
+    TEXT
+    notes: <<~TEXT.strip,
+      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+
+      ⚠️ ATENÇÃO: a foto da apostila CORTA a lista de ingredientes logo após
+      "1 xícara de leite". A lista abaixo está PARCIAL — reconfira contra a
+      página impressa antes de usar este custo para formar preço. Pelo modo de
+      preparo, a receita ainda leva pelo menos farinha de trigo, fermento e
+      essência de baunilha, em quantidades que a foto não mostra.
+
+      Ingrediente com ALTERNATIVA na fonte, não cadastrado por isso:
+        • "1 xícara de óleo OU margarina" (~240 ml / ~225 g). O óleo não existe
+          no cadastro e a margarina existe; como a fonte deixa os dois em aberto,
+          nenhum foi lançado, para não escolher por conta própria. Defina qual é
+          usada na prática e acrescente o item.
+
+      Outros ingredientes citados no preparo e ausentes desta lista:
+        • Farinha de trigo — quantidade cortada na foto
+        • Fermento — quantidade cortada na foto
+        • Essência de baunilha — não existe no cadastro
+
+      Conversões aplicadas (xícara = 240 ml):
+        • 1 xícara de açúcar ≈ 180 g
+        • 1 xícara de leite = 240 ml
+
+      Fonte: apostila impressa fotografada ("MASSA BASE CASEIRA:") — página cortada.
+    TEXT
+    items: [
+      [ "Ovo Branco Grande", 4, "unidade" ],
+      [ "Açúcar Cristal", 180, "g" ],
+      [ "Leite Integral", 240, "ml" ]
+    ]
   }
 ].freeze
 
@@ -223,7 +697,24 @@ end
 # cadastro. ProductComponent recusa uma receita incompleta na *entrada*, então
 # marcar antes impediria a composição de existir; marcar depois é exatamente o
 # caso que o status foi feito para representar.
-[ "Pão de Ló Branco", "Recheio de Ameixa com Coco" ].each do |recipe_name|
+# Toda receita cadastrada aqui está incompleta pelo mesmo motivo: a apostila pede
+# ingredientes que ainda não existem no cadastro (óleo, cacau, chocolate em pó,
+# fubá, amendoim, essência de baunilha...). Cada `notes` lista os seus.
+[
+  "Pão de Ló Branco",
+  "Recheio de Ameixa com Coco",
+  "Bolo Caseiro de Baunilha com Amendoim",
+  "Bolo Caseiro de Fubá",
+  "Bolo Caseiro 2 Amores — Massa de Chocolate",
+  "Bolo Caseiro 2 Amores — Massa Branca",
+  "Massa Base para Bolo de Prestígio",
+  "Recheio de Prestígio",
+  "Massa Básica para 5 Bolos de 19 cm",
+  "Massa Base que Rende 4 Bolos de 16 cm",
+  "Massa Base de Bolo Caseiro Artesanal",
+  "Massa Básica para 1 Bolo",
+  "Massa Base Caseira (4 ovos)"
+].each do |recipe_name|
   # O aviso escrito em `notes` é o que originou este status: sem os ingredientes
   # que faltam, o custo calculado sai subestimado.
   Recipe.find_by!(name: recipe_name).update!(status: "incomplete")
@@ -243,5 +734,56 @@ unless product.image.attached?
     puts "  ✓ imagem do produto"
   else
     puts "  ✗ imagem do produto: #{path} não encontrado"
+  end
+end
+
+puts "Attaching recipe images..."
+
+# Mesma regra das categorias e do produto: um arquivo local em
+# db/seeds/recipes/<slug>.jpg tem prioridade; na falta dele, uma imagem de
+# exemplo (Unsplash, livre para uso) é baixada. Imagem ausente ou inacessível
+# degrada para o placeholder do card, sem interromper o seed.
+#
+# "Pão de Ló Branco" e "Recheio de Ameixa com Coco" têm as fotos reais da
+# produção, versionadas em db/seeds/recipes/. As demais são ilustrativas: a
+# apostila foi fotografada página a página, não prato a prato.
+require "open-uri"
+
+RECIPE_IMAGE_URLS = {
+  "Pão de Ló Branco" => "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800",
+  "Recheio de Ameixa com Coco" => "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800",
+  "Bolo Caseiro de Baunilha com Amendoim" => "https://images.unsplash.com/photo-1519869325930-281384150729?w=800",
+  "Bolo Caseiro de Fubá" => "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800",
+  "Bolo Caseiro 2 Amores — Massa de Chocolate" => "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800",
+  "Bolo Caseiro 2 Amores — Massa Branca" => "https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=800",
+  "Massa Base para Bolo de Prestígio" => "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=800",
+  "Recheio de Prestígio" => "https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=800",
+  "Massa Básica para 5 Bolos de 19 cm" => "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800",
+  "Massa Base que Rende 4 Bolos de 16 cm" => "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=800",
+  "Massa Base de Bolo Caseiro Artesanal" => "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800",
+  "Massa Básica para 1 Bolo" => "https://images.unsplash.com/photo-1562440499-64c9a111f713?w=800",
+  "Massa Base Caseira (4 ovos)" => "https://images.unsplash.com/photo-1587668178277-295251f900ce?w=800"
+}.freeze
+
+RECIPE_IMAGE_URLS.each do |recipe_name, url|
+  # `find_by` e não `find_by!`: uma receita renomeada à mão não deve derrubar o
+  # seed inteiro por causa de uma foto ilustrativa.
+  recipe = Recipe.find_by(name: recipe_name)
+  next if recipe.nil? || recipe.image.attached?
+
+  slug = recipe_name.parameterize
+  path = Rails.root.join("db/seeds/recipes/#{slug}.jpg")
+
+  if File.exist?(path)
+    recipe.image.attach(io: File.open(path), filename: "#{slug}.jpg", content_type: "image/jpeg")
+    puts "  ✓ #{recipe_name} (local)"
+  else
+    begin
+      file = URI.open(url)
+      recipe.image.attach(io: file, filename: "#{slug}.jpg", content_type: "image/jpeg")
+      puts "  ✓ #{recipe_name}"
+    rescue => e
+      puts "  ✗ #{recipe_name}: #{e.message}"
+    end
   end
 end

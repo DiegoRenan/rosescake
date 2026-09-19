@@ -130,5 +130,101 @@ RSpec.describe "Admin::Recipes" do
 
       expect(response.body).to include("Nenhuma receita com esse status")
     end
+
+    # As abas são montadas por um partial compartilhado que reconstruía a URL do
+    # zero, descartando busca e categoria a cada clique.
+    it "keeps the search term in the status tab links" do
+      create(:recipe, name: "Massa Conferida")
+
+      get admin_recipes_path(q: { name_unaccented_or_category_unaccented_i_cont: "massa" })
+
+      expect(response.body).to include("q%5Bname_unaccented_or_category_unaccented_i_cont%5D=massa")
+    end
+  end
+
+  describe "GET /admin/recipes with a search term" do
+    def search(term, **params)
+      get admin_recipes_path(q: { name_unaccented_or_category_unaccented_i_cont: term }, **params)
+    end
+
+    it "matches by name, ignoring case and accents" do
+      found = create(:recipe, name: "Pão de Ló Branco")
+      other = create(:recipe, name: "Bolo de Fubá")
+
+      search "pao de lo"
+
+      expect(response.body).to include(found.name)
+      expect(response.body).not_to include(other.name)
+    end
+
+    it "matches by category" do
+      found = create(:recipe, name: "Creme Qualquer", category: "Recheio")
+      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+
+      search "recheio"
+
+      expect(response.body).to include(found.name)
+      expect(response.body).not_to include(other.name)
+    end
+
+    # Um "%" digitado tem de ser um caractere literal, não um curinga que
+    # devolve o cadastro inteiro.
+    it "treats SQL wildcards as literal characters" do
+      create(:recipe, name: "Bolo Simples")
+
+      search "%"
+
+      expect(response.body).to include("Nenhuma receita encontrada")
+    end
+
+    it "combines the search with the status filter" do
+      create(:recipe, :incomplete, name: "Massa Pendente")
+      create(:recipe, name: "Massa Conferida")
+
+      search "massa", status: "incomplete"
+
+      expect(response.body).to include("Massa Pendente")
+      expect(response.body).not_to include("Massa Conferida")
+    end
+
+    it "shows every recipe for a blank term" do
+      recipe = create(:recipe, name: "Massa Conferida")
+
+      search "   "
+
+      expect(response.body).to include(recipe.name)
+    end
+  end
+
+  describe "GET /admin/recipes with a category filter" do
+    it "shows only the recipes in that category" do
+      found = create(:recipe, name: "Creme Qualquer", category: "Recheio")
+      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+
+      get admin_recipes_path(category: "Recheio")
+
+      expect(response.body).to include(found.name)
+      expect(response.body).not_to include(other.name)
+    end
+
+    it "groups the uncategorized recipes under their own heading" do
+      recipe = create(:recipe, name: "Receita Solta", category: nil)
+      create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+
+      get admin_recipes_path(category: Recipe::BLANK_CATEGORY)
+
+      expect(response.body).to include(recipe.name)
+      expect(response.body).to include("Sem categoria")
+    end
+  end
+
+  describe "PATCH /admin/recipes/:id with an image" do
+    it "attaches the image" do
+      recipe = create(:recipe)
+
+      patch admin_recipe_path(recipe), params: { recipe: { image: banner_file } }
+
+      expect(recipe.reload.image).to be_attached
+    end
   end
 end

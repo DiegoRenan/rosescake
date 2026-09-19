@@ -20,10 +20,24 @@
     <%= f.text_field :category, list: "recipe-categories",
           class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
     <datalist id="recipe-categories">
-      <% Recipe.distinct.where.not(category: [nil, ""]).pluck(:category).sort.each do |category| %>
+      <% Recipe.categories.each do |category| %>
         <option value="<%= category %>"></option>
       <% end %>
     </datalist>
+  </div>
+
+  <div>
+    <%= f.label :image, "Imagem", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <% if recipe.image.attached? %>
+      <%= image_tag recipe.image.variant(resize_to_fill: [ 160, 160 ]),
+            class: "w-32 h-32 object-cover rounded-xl border border-stone-200 mb-2",
+            alt: recipe.name %>
+    <% end %>
+    <%= f.file_field :image, accept: "image/png,image/jpeg,image/webp",
+          class: "block w-full text-sm text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rose-50 file:text-rose-700 file:font-medium hover:file:bg-rose-100 cursor-pointer" %>
+    <p class="text-xs text-stone-500 mt-1">
+      PNG, JPG ou WEBP, até 10 MB. Aparece no card da listagem.
+    </p>
   </div>
 
   <div class="grid grid-cols-2 gap-4">

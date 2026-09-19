@@ -206,5 +206,82 @@ RSpec.describe Recipe do
 
       expect(recipe.cost_per_yield).to eq(BigDecimal("0.64"))
     end
+
+    # O índice explode a receita uma vez e passa o total adiante, para não
+    # explodir a mesma receita duas vezes por card.
+    it "derives the unit cost from a total it is handed" do
+      recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
+
+      expect(recipe.cost_per_yield(total: BigDecimal("6.40"))).to eq(BigDecimal("0.64"))
+    end
+  end
+
+  describe "image" do
+    it "accepts a PNG" do
+      recipe = create(:recipe)
+      recipe.image.attach(banner_file)
+
+      expect(recipe).to be_valid
+    end
+
+    it "rejects a format that is not PNG, JPG or WEBP" do
+      recipe = create(:recipe)
+      recipe.image.attach(banner_file(fixture: "banner.gif", type: "image/gif"))
+
+      expect(recipe).not_to be_valid
+      expect(recipe.errors[:image]).to be_present
+    end
+  end
+
+  describe "search" do
+    let(:search_key) { :name_unaccented_or_category_unaccented_i_cont }
+
+    it "matches a name regardless of accents" do
+      recipe = create(:recipe, name: "Pão de Ló Branco")
+
+      expect(Recipe.ransack(search_key => "pao de lo").result).to include(recipe)
+    end
+
+    # O inverso do caso acima: o termo digitado também é normalizado, senão
+    # buscar *com* acento deixaria de casar com a coluna sem acento.
+    it "matches an accented term" do
+      recipe = create(:recipe, name: "Bolo de Fuba")
+
+      expect(Recipe.ransack(search_key => "Fubá").result).to include(recipe)
+    end
+
+    it "matches the category" do
+      recipe = create(:recipe, name: "Creme Qualquer", category: "Recheio")
+      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+
+      result = Recipe.ransack(search_key => "recheio").result
+
+      expect(result).to include(recipe)
+      expect(result).not_to include(other)
+    end
+
+    it "treats SQL wildcards as literal characters" do
+      create(:recipe, name: "Bolo Simples")
+
+      expect(Recipe.ransack(search_key => "%").result).to be_empty
+    end
+  end
+
+  describe ".filtered_by_category" do
+    it "returns every recipe for a blank category" do
+      recipe = create(:recipe, category: "Recheio")
+
+      expect(Recipe.filtered_by_category(nil)).to include(recipe)
+    end
+
+    it "groups the ones with no category under the blank sentinel" do
+      uncategorized = create(:recipe, category: nil)
+      categorized = create(:recipe, category: "Recheio")
+
+      result = Recipe.filtered_by_category(Recipe::BLANK_CATEGORY)
+
+      expect(result).to include(uncategorized)
+      expect(result).not_to include(categorized)
+    end
   end
 end
