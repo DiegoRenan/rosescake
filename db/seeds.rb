@@ -50,57 +50,57 @@ category_image_urls = {
   end
 end
 
-puts "Seeding products..."
+# puts "Seeding products..."
 
-[
-  { name: "Brigadeiro Tradicional", description: "Brigadeiro cremoso de chocolate ao leite, coberto com granulado belga. Perfeito para festas e eventos.", price: 120.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 1 },
-  { name: "Brigadeiro Gourmet", description: "Brigadeiros de chocolate belga premium em sabores variados: pistache, Nutella, caramelo flor de sal e limão siciliano.", price: 180.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 2 },
-  { name: "Trufa de Chocolate", description: "Trufas artesanais com recheio cremoso de chocolate belga 70%, embaladas individualmente.", price: 150.00, min_quantity: 30, unit: "unidades", category: doces, active: true, position: 3 },
-  { name: "Bem-Casado", description: "Bem-casados clássicos com massa delicada e recheio de doce de leite. Embalagem especial para casamentos.", price: 200.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 4 },
-  { name: "Macaron Francês", description: "Macarons franceses legítimos em sabores sazonais: rosa com framboesa, pistache, chocolate e lavanda.", price: 240.00, min_quantity: 24, unit: "unidades", category: doces, active: true, position: 5 },
-  { name: "Coxinha de Frango", description: "Coxinhas crocantes com recheio generoso de frango desfiado com catupiry. Fritas na hora.", price: 85.00, min_quantity: 50, unit: "unidades", category: salgados, active: true, position: 1 },
-  { name: "Esfiha Aberta", description: "Esfihas abertas de carne moída temperada. Massa artesanal assada no forno de pedra.", price: 75.00, min_quantity: 50, unit: "unidades", category: salgados, active: true, position: 2 },
-  { name: "Bolinha de Queijo", description: "Bolinhas de queijo parmesão com consistência crocante por fora e derretida por dentro.", price: 90.00, min_quantity: 60, unit: "unidades", category: salgados, active: true, position: 3 },
-  { name: "Buffet Básico — até 50 pessoas", description: "Mesa de doces e salgados para até 50 convidados. Inclui 200 salgados variados, 150 doces finos e serviço de montagem.", price: 1200.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 1 },
-  { name: "Buffet Premium — até 100 pessoas", description: "Buffet completo para até 100 convidados. Inclui 400 salgados, 300 doces gourmet, bolo decorado e serviço de garçons.", price: 2800.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 2 }
-].each do |attrs|
-  Product.find_or_create_by!(name: attrs[:name], category: attrs[:category]) do |p|
-    p.assign_attributes(attrs.except(:name, :category))
-  end
-end
+# [
+#   { name: "Brigadeiro Tradicional", description: "Brigadeiro cremoso de chocolate ao leite, coberto com granulado belga. Perfeito para festas e eventos.", price: 120.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 1 },
+#   { name: "Brigadeiro Gourmet", description: "Brigadeiros de chocolate belga premium em sabores variados: pistache, Nutella, caramelo flor de sal e limão siciliano.", price: 180.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 2 },
+#   { name: "Trufa de Chocolate", description: "Trufas artesanais com recheio cremoso de chocolate belga 70%, embaladas individualmente.", price: 150.00, min_quantity: 30, unit: "unidades", category: doces, active: true, position: 3 },
+#   { name: "Bem-Casado", description: "Bem-casados clássicos com massa delicada e recheio de doce de leite. Embalagem especial para casamentos.", price: 200.00, min_quantity: 50, unit: "unidades", category: doces, active: true, position: 4 },
+#   { name: "Macaron Francês", description: "Macarons franceses legítimos em sabores sazonais: rosa com framboesa, pistache, chocolate e lavanda.", price: 240.00, min_quantity: 24, unit: "unidades", category: doces, active: true, position: 5 },
+#   { name: "Coxinha de Frango", description: "Coxinhas crocantes com recheio generoso de frango desfiado com catupiry. Fritas na hora.", price: 85.00, min_quantity: 50, unit: "unidades", category: salgados, active: true, position: 1 },
+#   { name: "Esfiha Aberta", description: "Esfihas abertas de carne moída temperada. Massa artesanal assada no forno de pedra.", price: 75.00, min_quantity: 50, unit: "unidades", category: salgados, active: true, position: 2 },
+#   { name: "Bolinha de Queijo", description: "Bolinhas de queijo parmesão com consistência crocante por fora e derretida por dentro.", price: 90.00, min_quantity: 60, unit: "unidades", category: salgados, active: true, position: 3 },
+#   { name: "Buffet Básico — até 50 pessoas", description: "Mesa de doces e salgados para até 50 convidados. Inclui 200 salgados variados, 150 doces finos e serviço de montagem.", price: 1200.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 1 },
+#   { name: "Buffet Premium — até 100 pessoas", description: "Buffet completo para até 100 convidados. Inclui 400 salgados, 300 doces gourmet, bolo decorado e serviço de garçons.", price: 2800.00, min_quantity: 1, unit: "pacote", category: buffet, active: true, position: 2 }
+# ].each do |attrs|
+#   Product.find_or_create_by!(name: attrs[:name], category: attrs[:category]) do |p|
+#     p.assign_attributes(attrs.except(:name, :category))
+#   end
+# end
 
-puts "Attaching product images..."
+# puts "Attaching product images..."
 
 # Example product images (Unsplash, free to use). Downloaded and attached via
 # Active Storage. Missing/unreachable URLs degrade gracefully: the product card
 # falls back to its placeholder. Override locally by attaching your own files.
 require "open-uri"
 
-product_images = {
-  "Brigadeiro Tradicional" => "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800",
-  "Brigadeiro Gourmet" => "https://images.unsplash.com/photo-1511381939415-e44015466834?w=800",
-  "Trufa de Chocolate" => "https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=800",
-  "Bem-Casado" => "https://images.unsplash.com/photo-1558326567-98ae2405596b?w=800",
-  "Macaron Francês" => "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=800",
-  "Coxinha de Frango" => "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800",
-  "Esfiha Aberta" => "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800",
-  "Bolinha de Queijo" => "https://images.unsplash.com/photo-1639024471283-03518883512d?w=800",
-  "Buffet Básico — até 50 pessoas" => "https://images.unsplash.com/photo-1555244162-803834f70033?w=800",
-  "Buffet Premium — até 100 pessoas" => "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800"
-}
+# product_images = {
+#   "Brigadeiro Tradicional" => "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800",
+#   "Brigadeiro Gourmet" => "https://images.unsplash.com/photo-1511381939415-e44015466834?w=800",
+#   "Trufa de Chocolate" => "https://images.unsplash.com/photo-1481391319762-47dff72954d9?w=800",
+#   "Bem-Casado" => "https://images.unsplash.com/photo-1558326567-98ae2405596b?w=800",
+#   "Macaron Francês" => "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=800",
+#   "Coxinha de Frango" => "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=800",
+#   "Esfiha Aberta" => "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800",
+#   "Bolinha de Queijo" => "https://images.unsplash.com/photo-1639024471283-03518883512d?w=800",
+#   "Buffet Básico — até 50 pessoas" => "https://images.unsplash.com/photo-1555244162-803834f70033?w=800",
+#   "Buffet Premium — até 100 pessoas" => "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800"
+# }
 
-Product.find_each do |product|
-  url = product_images[product.name]
-  next if url.blank? || product.image.attached?
-
-  begin
-    file = URI.open(url)
-    product.image.attach(io: file, filename: "#{product.id}.jpg", content_type: "image/jpeg")
-    puts "  ✓ #{product.name}"
-  rescue => e
-    puts "  ✗ #{product.name}: #{e.message}"
-  end
-end
+# Product.find_each do |product|
+#   url = product_images[product.name]
+#   next if url.blank? || product.image.attached?
+# 
+#   begin
+#     file = URI.open(url)
+#     product.image.attach(io: file, filename: "#{product.id}.jpg", content_type: "image/jpeg")
+#     puts "  ✓ #{product.name}"
+#   rescue => e
+#     puts "  ✗ #{product.name}: #{e.message}"
+#   end
+# end
 
 puts "Attaching hero banner..."
 
