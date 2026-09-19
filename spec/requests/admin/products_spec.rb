@@ -68,4 +68,43 @@ RSpec.describe "Admin::Products" do
       }.to change(Product, :count).by(-1)
     end
   end
+
+  describe "GET /admin/products with a status filter" do
+    it "shows only the products with that status" do
+      reviewing = create(:product, :review, name: "Bolo em Revisão")
+      complete = create(:product, name: "Bolo Conferido")
+
+      get admin_products_path(status: "review")
+
+      expect(response.body).to include(reviewing.name)
+      expect(response.body).not_to include(complete.name)
+    end
+
+    it "shows every product when no filter is given" do
+      reviewing = create(:product, :review, name: "Bolo em Revisão")
+      complete = create(:product, name: "Bolo Conferido")
+
+      get admin_products_path
+
+      expect(response.body).to include(reviewing.name, complete.name)
+    end
+
+    # A hand-edited or stale `?status=` should not blank the screen.
+    it "falls back to every product for an unrecognised status" do
+      product = create(:product, name: "Bolo Conferido")
+
+      get admin_products_path(status: "banana")
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include(product.name)
+    end
+
+    it "says so when the filter matches nothing" do
+      create(:product, name: "Bolo Conferido")
+
+      get admin_products_path(status: "incomplete")
+
+      expect(response.body).to include("Nenhum produto com esse status")
+    end
+  end
 end

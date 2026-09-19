@@ -3,7 +3,10 @@ module Admin
     before_action :set_recipe, only: %i[show edit update destroy]
 
     def index
-      @recipes = policy_scope(Recipe).ordered
+      # `?status=` comes from the dashboard attention panel and the filter tabs.
+      # An unrecognised value falls back to the full list.
+      @status_filter = params[:status]
+      @recipes = policy_scope(Recipe).filtered_by_status(@status_filter).ordered
     end
 
     # The composition screen: lines in, cost out.

@@ -18,11 +18,29 @@ pt-BR:
         complete: Completa
         incomplete: Incompleta
         review: Em revisão
+      attention:
+        incomplete:
+          one: 1 receita incompleta
+          other: "%{count} receitas incompletas"
+        review:
+          one: 1 receita em revisão
+          other: "%{count} receitas em revisão"
     product:
       status:
         complete: Completo
         incomplete: Incompleto
         review: Em revisão
+      attention:
+        incomplete:
+          one: 1 produto incompleto
+          other: "%{count} produtos incompletos"
+        review:
+          one: 1 produto em revisão
+          other: "%{count} produtos em revisão"
+    attention:
+      title: Custeio precisa de atenção
+      empty: Todo o custeio está em dia.
+      link: ver
     pricing_mode:
       margin: Margem (%)
       markup: Markup (multiplicador)

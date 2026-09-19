@@ -3,7 +3,11 @@ module Admin
     before_action :set_product, only: %i[show edit update destroy]
 
     def index
-      @products = policy_scope(Product).includes(:category).order(:position, :name)
+      # `?status=` comes from the dashboard attention panel and the filter tabs.
+      # An unrecognised value falls back to the full list.
+      @status_filter = params[:status]
+      @products = policy_scope(Product).filtered_by_status(@status_filter)
+                                       .includes(:category).order(:position, :name)
     end
 
     # The composition screen: which recipes and ingredients make up this product,

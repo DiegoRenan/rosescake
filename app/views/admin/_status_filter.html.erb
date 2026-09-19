@@ -1,0 +1,11 @@
+<%# Filter tabs for the costing-maturity indexes. `active` is the current
+    `?status=`, nil meaning "all". Shared by the recipe and product lists so
+    both read the same; `model` only decides the wording of each label. %>
+<div class="flex items-center gap-1 mb-4 text-sm">
+  <% tabs = [ [ all_label, nil ] ] + CostingStatus::STATUSES.map { |s| [ t("costs.#{model.name.underscore}.status.#{s}"), s ] } %>
+  <% tabs.each do |label, status| %>
+    <% current = active.presence == status %>
+    <%= link_to label, url_for(status: status),
+          class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-rose-600 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
+  <% end %>
+</div>

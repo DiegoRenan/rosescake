@@ -92,4 +92,43 @@ RSpec.describe "Admin::Recipes" do
       expect(flash[:alert]).to be_present
     end
   end
+
+  describe "GET /admin/recipes with a status filter" do
+    it "shows only the recipes with that status" do
+      incomplete = create(:recipe, :incomplete, name: "Massa Pendente")
+      complete = create(:recipe, name: "Massa Conferida")
+
+      get admin_recipes_path(status: "incomplete")
+
+      expect(response.body).to include(incomplete.name)
+      expect(response.body).not_to include(complete.name)
+    end
+
+    it "shows every recipe when no filter is given" do
+      incomplete = create(:recipe, :incomplete, name: "Massa Pendente")
+      complete = create(:recipe, name: "Massa Conferida")
+
+      get admin_recipes_path
+
+      expect(response.body).to include(incomplete.name, complete.name)
+    end
+
+    # A hand-edited or stale `?status=` should not blank the screen.
+    it "falls back to every recipe for an unrecognised status" do
+      recipe = create(:recipe, name: "Massa Conferida")
+
+      get admin_recipes_path(status: "banana")
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include(recipe.name)
+    end
+
+    it "says so when the filter matches nothing" do
+      create(:recipe, name: "Massa Conferida")
+
+      get admin_recipes_path(status: "incomplete")
+
+      expect(response.body).to include("Nenhuma receita com esse status")
+    end
+  end
 end

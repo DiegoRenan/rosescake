@@ -31,6 +31,34 @@ module CostingHelper
     tag.span(record.status_label, class: "px-2.5 py-1 rounded-full text-xs font-medium #{colors}")
   end
 
+  # Flattens the dashboard's `{ Model => { status => count } }` into rows ready
+  # to render: one per model/status pair that actually has records, most urgent
+  # first, each pointing at the matching filtered index.
+  def attention_rows(counts_by_model)
+    counts_by_model.flat_map do |model, counts|
+      CostingStatus::ATTENTION_STATUSES.filter_map do |status|
+        count = counts[status].to_i
+        next if count.zero?
+
+        {
+          label: t("costs.#{model.name.underscore}.attention.#{status}", count: count),
+          status: status,
+          path: attention_path_for(model, status)
+        }
+      end
+    end
+  end
+
+  # Recipe and Product are the only two models the panel counts; anything else
+  # would need its own filtered index before it could appear there.
+  def attention_path_for(model, status)
+    case model.name
+    when "Product" then admin_products_path(status: status)
+    when "Recipe"  then admin_recipes_path(status: status)
+    else raise ArgumentError, "no filtered index for #{model.name}"
+    end
+  end
+
   def quantity_with_unit(quantity, unit)
     return "—" if quantity.nil?
 

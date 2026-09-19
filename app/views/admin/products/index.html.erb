@@ -5,6 +5,8 @@
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
+<%= render "admin/status_filter", model: Product, active: @status_filter, all_label: "Todos" %>
+
 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
   <% if @products.any? %>
     <table class="w-full text-sm">
@@ -53,6 +55,8 @@
       </tbody>
     </table>
   <% else %>
-    <p class="px-5 py-6 text-stone-500 text-sm">Nenhum produto cadastrado.</p>
+    <p class="px-5 py-6 text-stone-500 text-sm">
+      <%= @status_filter.present? ? "Nenhum produto com esse status." : "Nenhum produto cadastrado." %>
+    </p>
   <% end %>
 </div>

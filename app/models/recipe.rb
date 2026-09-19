@@ -1,9 +1,7 @@
 class Recipe < ApplicationRecord
   # How far along the costing is, which is not the same question as `active`
-  # (whether the recipe is offered at all). Stored as a string so the column
-  # reads the same as the other status columns in this schema.
-  enum :status, { complete: "complete", incomplete: "incomplete", review: "review" },
-       default: "complete", validate: true
+  # (whether the recipe is offered at all).
+  include CostingStatus
 
   # An incomplete recipe cannot ENTER a new composition: its cost is known to be
   # understated. "review" still can — it is valid, it just wants a second look.
@@ -90,9 +88,5 @@ class Recipe < ApplicationRecord
   # Whether this recipe may be added to a product's composition.
   def usable?
     status.in?(USABLE_STATUSES)
-  end
-
-  def status_label
-    I18n.t("costs.recipe.status.#{status}", default: status.humanize)
   end
 end
