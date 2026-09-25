@@ -1,14 +1,15 @@
 # Ingredientes, compras e receitas reais — extraídos do banco de desenvolvimento
-# (notas fiscais de 04–05/09/2026) e da apostila impressa de confeitaria, cujas
+# (notas fiscais de 04–05/09/2026 e 25/09/2026) e da apostila impressa de confeitaria, cujas
 # páginas foram fotografadas. Substitui o conjunto fictício que existia antes,
 # para que um `db:seed` reproduza o estado de trabalho real do cadastro de custos.
 #
-# As receitas da apostila entram todas como `incomplete`: elas pedem ingredientes
-# que ainda não existem no cadastro (óleo, cacau, chocolate em pó, fubá, amendoim,
-# essência de baunilha) e, por isso, seu custo calculado sai subestimado. O que
-# falta em cada uma está descrito no `notes` da própria receita, junto das
-# conversões de medida caseira (xícara/colher) para g e ml — o sistema de
-# unidades só conhece massa, volume e contagem.
+# Parte das receitas entra como `incomplete`: ainda pede ingredientes que não
+# existem no cadastro (cacau, chocolate 70%, chocolate meio amargo, granulado),
+# que estão sem compra (coco ralado, amido) ou cuja quantidade a foto da apostila
+# corta. O custo dessas sai subestimado. O que falta em cada uma está descrito no
+# `notes` da própria receita, junto das conversões de medida caseira
+# (xícara/colher) para g e ml — o sistema de unidades só conhece massa, volume e
+# contagem.
 #
 # Idempotente: registros são procurados pelo nome (ingrediente/receita) e, no
 # caso das compras, pela combinação ingrediente + data + quantidade + valor, que
@@ -18,7 +19,11 @@ puts "Seeding ingredients..."
 
 INGREDIENTS = [
   { name: "Açúcar Cristal", category: "Mercearia", base_unit: "kg" },
+  { name: "Açúcar Refinado", category: "Mercearia", base_unit: "kg" },
   { name: "Ameixa Seca", category: "Mercearia", base_unit: "kg", waste_percentage: 18 },
+  { name: "Bicarbonato de Sódio", category: "Mercearia", base_unit: "kg" },
+  { name: "Chocolate em Pó 50%", category: "Confeitaria", base_unit: "kg",
+    notes: "Usado só nas versões mescladas das massas base; as versões simples não levam chocolate." },
   { name: "Amido de Milho", category: "Mercearia", base_unit: "kg",
     notes: "Criado a partir da receita de Recheio de Ameixa com Coco. Sem compra lançada." },
   { name: "Chocolate em Tablete", category: "Confeitaria", base_unit: "unidade" },
@@ -28,15 +33,21 @@ INGREDIENTS = [
   { name: "Creme de Chantilly", category: "Laticínios", base_unit: "l" },
   { name: "Creme de Leite", category: "Laticínios", base_unit: "kg" },
   { name: "Doce de Leite", category: "Laticínios", base_unit: "kg" },
+  { name: "Emulsificante", category: "Confeitaria", base_unit: "kg",
+    notes: "Comprado como Sorvetina (Selecta), emulsificante para bolos e sorvetes." },
+  { name: "Essência de Baunilha", category: "Confeitaria", base_unit: "l" },
   { name: "Farinha de Trigo", category: "Mercearia", base_unit: "kg" },
   { name: "Fermento em Pó Químico", category: "Mercearia", base_unit: "kg" },
   { name: "Fita de Cetim", category: "Embalagem", base_unit: "unidade" },
+  { name: "Fubá", category: "Mercearia", base_unit: "kg" },
   { name: "Leite Condensado", category: "Laticínios", base_unit: "kg" },
   { name: "Leite em Pó Integral", category: "Laticínios", base_unit: "kg" },
   { name: "Leite Integral", category: "Laticínios", base_unit: "l" },
   { name: "Leite Pasteurizado Integral", category: "Laticínios", base_unit: "l" },
   { name: "Margarina com Sal", category: "Laticínios", base_unit: "kg" },
+  { name: "Óleo de Soja", category: "Mercearia", base_unit: "l" },
   { name: "Ovo Branco Grande", category: "Proteína", base_unit: "unidade" },
+  { name: "Paçoca", category: "Confeitaria", base_unit: "kg" },
   { name: "Papel Manteiga", category: "Embalagem", base_unit: "unidade" },
   { name: "Sacola de Papel G", category: "Embalagem", base_unit: "unidade" },
   { name: "Sacola de Papel M", category: "Embalagem", base_unit: "unidade" },
@@ -76,7 +87,19 @@ PURCHASES = [
   [ "Sacola de Papel G", 1, "unidade", 4.35, "MOREIRA DE AGUIAR E AGUIAR LTDA", "2026-09-05" ],
   [ "Sacola de Papel M", 1, "unidade", 3.00, "MOREIRA DE AGUIAR E AGUIAR LTDA", "2026-09-05" ],
   [ "Corante em Gel", 1, "unidade", 7.50, "MOREIRA DE AGUIAR E AGUIAR LTDA", "2026-09-05" ],
-  [ "Fita de Cetim", 1, "unidade", 5.75, "MOREIRA DE AGUIAR E AGUIAR LTDA", "2026-09-05" ]
+  [ "Fita de Cetim", 1, "unidade", 5.75, "MOREIRA DE AGUIAR E AGUIAR LTDA", "2026-09-05" ],
+  # NFC-e 7237, série 312. Só os itens que alguma receita usa; o resto da nota
+  # (requeijão, uva, torrada, atum, maionese, biscoito, higiene) fica de fora.
+  [ "Leite Condensado", 0.395, "kg", 5.47, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Fubá", 0.5, "kg", 1.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Óleo de Soja", 0.9, "l", 6.95, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Paçoca", 0.3, "kg", 10.29, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Açúcar Refinado", 1, "kg", 5.79, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Bicarbonato de Sódio", 0.028, "kg", 1.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Chocolate em Pó 50%", 0.2, "kg", 13.49, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Essência de Baunilha", 0.03, "l", 6.29, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Emulsificante", 0.2, "kg", 13.89, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Margarina com Sal", 0.25, "kg", 4.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ]
 ].freeze
 
 PURCHASES.each do |name, quantity, unit, amount_paid, supplier, purchased_on|
@@ -109,29 +132,27 @@ RECIPES = [
       5. Leve ao forno pré-aquecido a 180 °C por 35 minutos.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
+      Não cadastrado por não ser item de estoque:
+        • Água — 45 ml (sem custo relevante)
 
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Essência de baunilha — 1/2 colher
-        • Emulsificante — 1/2 colher de sopa
-        • Água — 45 ml (não é item de estoque; sem custo relevante)
+      Conversões aplicadas (a fonte não dá medida em massa nem volume para as
+      colheres, então são estimativas; pese uma vez e ajuste):
+        • 1/2 colher de essência de baunilha — lida como colher de sopa, a
+          mesma do emulsificante na linha de baixo: ≈ 7,5 ml
+        • 1/2 colher de sopa de emulsificante (Sorvetina) ≈ 7 g
 
-      Substituição aplicada:
-        • A receita pede AÇÚCAR REFINADO; foi usado o "Açúcar Cristal" do
-          cadastro, único açúcar disponível. Trocar quando o refinado for
-          cadastrado.
-
-      Conversões: as colheres de baunilha e emulsificante não têm medida
-      em massa na fonte, então nem a quantidade é conhecida.
+      Baunilha, emulsificante e açúcar refinado vêm da NFC-e 7237 de
+      25/09/2026.
 
       Fonte: apostila impressa, página 13 ("Pão de Ló Branco").
     TEXT
     items: [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Farinha de Trigo", 130, "g" ],
-      [ "Açúcar Cristal", 90, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Açúcar Refinado", 90, "g" ],
+      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Essência de Baunilha", 7.5, "ml" ],
+      [ "Emulsificante", 7, "g" ]
     ]
   },
   {
@@ -175,9 +196,9 @@ RECIPES = [
     ]
   },
   # ---------------------------------------------------------------------------
-  # Receitas da apostila fotografada (~/Pictures/Receitas/). Todas entram como
-  # `incomplete` mais abaixo: nenhuma delas tem no cadastro todos os ingredientes
-  # que a fonte pede, então o custo de todas sai subestimado.
+  # Receitas da apostila fotografada (~/Pictures/Receitas/). O status de cada
+  # uma é aplicado mais abaixo: as que ainda não têm no cadastro todos os
+  # ingredientes que a fonte pede entram como `incomplete`.
   #
   # Conversão das medidas caseiras (a apostila declara "*Xícara 240ml" na página
   # do Prestígio, que é a âncora do resto):
@@ -201,20 +222,15 @@ RECIPES = [
       6. Asse em forno pré-aquecido a 180 °C por cerca de 30 minutos.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Amendoim triturado ou paçoca — 100 g
-        • Essência de baunilha — 1 colher (sopa)
-
       Substituição aplicada:
-        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro,
-          único açúcar disponível.
+        • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
         • A fonte pede apenas "margarina"; foi usada a "Margarina com Sal".
+        • A fonte aceita "amendoim triturado ou paçoca"; foi usada a "Paçoca"
+          (NFC-e 7237 de 25/09/2026).
 
       Conversões aplicadas:
         • 1 colher (sopa) de fermento químico ≈ 12 g
+        • 1 colher (sopa) de essência de baunilha ≈ 15 ml
         • 200 ml de creme de leite lançados como 200 g (densidade ≈ 1)
 
       Fonte: apostila impressa fotografada ("Bolo caseiro de baunilha com amendoim").
@@ -225,7 +241,9 @@ RECIPES = [
       [ "Açúcar Cristal", 400, "g" ],
       [ "Margarina com Sal", 200, "g" ],
       [ "Creme de Leite", 200, "g" ],
-      [ "Fermento em Pó Químico", 12, "g" ]
+      [ "Fermento em Pó Químico", 12, "g" ],
+      [ "Paçoca", 100, "g" ],
+      [ "Essência de Baunilha", 15, "ml" ]
     ]
   },
   {
@@ -247,24 +265,24 @@ RECIPES = [
       página. A lista abaixo pode não ser a lista completa — reconfira contra a
       página impressa antes de usar este custo para formar preço.
 
-      Ingredientes visíveis na foto que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Óleo — 200 ml
-        • Fubá — quantidade não visível na foto (é o ingrediente que dá nome à
-          receita; sem ele o custo está especialmente incompleto)
+      Ingredientes que a foto não mostra por inteiro e, por isso, NÃO entram
+      no custeio:
+        • Fubá — já cadastrado e com compra (NFC-e 7237 de 25/09/2026), mas a
+          quantidade não aparece na foto. É o ingrediente que dá nome à
+          receita; sem ele o custo está especialmente incompleto. Acrescente o
+          item assim que a quantidade for conferida na página impressa.
         • Fermento — provável, mas cortado na foto
 
-      Substituição aplicada:
-        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
-          cadastro. Trocar quando o refinado for cadastrado.
+      O óleo (200 ml) e o açúcar refinado pedidos pela fonte vêm da NFC-e 7237.
 
       Fonte: apostila impressa fotografada ("Bolo Caseiro De Fubá") — página cortada.
     TEXT
     items: [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Leite Integral", 250, "ml" ],
-      [ "Açúcar Cristal", 200, "g" ],
-      [ "Farinha de Trigo", 200, "g" ]
+      [ "Açúcar Refinado", 200, "g" ],
+      [ "Farinha de Trigo", 200, "g" ],
+      [ "Óleo de Soja", 200, "ml" ]
     ]
   },
   {
@@ -286,11 +304,11 @@ RECIPES = [
 
       Ingredientes da receita original que ainda NÃO existem no cadastro e,
       por isso, não entram no custeio:
-        • Chocolate em pó 70% cacau — 50 g
+        • Chocolate em pó 70% cacau — 50 g. O "Chocolate em Pó 50%" do
+          cadastro NÃO foi usado no lugar: o teor de cacau muda o sabor e o
+          custo, então a troca fica a critério da produção.
 
       Substituição aplicada:
-        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
-          cadastro. Trocar quando o refinado for cadastrado.
         • A fonte pede "margarina gelada"; foi usada a "Margarina com Sal".
 
       Conversões aplicadas:
@@ -304,7 +322,7 @@ RECIPES = [
     items: [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Farinha de Trigo", 200, "g" ],
-      [ "Açúcar Cristal", 200, "g" ],
+      [ "Açúcar Refinado", 200, "g" ],
       [ "Margarina com Sal", 100, "g" ],
       [ "Leite Integral", 100, "ml" ],
       [ "Fermento em Pó Químico", 6, "g" ]
@@ -325,19 +343,12 @@ RECIPES = [
       6. Asse em forno pré-aquecido a 180 °C por 40 a 50 minutos. Faça o teste do palito.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Essência de baunilha — 1 colher (sopa)
-
       Substituição aplicada:
-        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal" do
-          cadastro. Trocar quando o refinado for cadastrado.
         • A fonte pede "margarina gelada"; foi usada a "Margarina com Sal".
 
       Conversões aplicadas:
         • 1/2 colher (sopa) de fermento químico ≈ 6 g
+        • 1 colher (sopa) de essência de baunilha ≈ 15 ml
 
       Par desta receita: "Bolo Caseiro 2 Amores — Massa de Chocolate". O bolo
       montado usa METADE de cada uma das duas massas.
@@ -347,10 +358,11 @@ RECIPES = [
     items: [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Farinha de Trigo", 200, "g" ],
-      [ "Açúcar Cristal", 200, "g" ],
+      [ "Açúcar Refinado", 200, "g" ],
       [ "Margarina com Sal", 100, "g" ],
       [ "Leite Integral", 100, "ml" ],
-      [ "Fermento em Pó Químico", 6, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ],
+      [ "Essência de Baunilha", 15, "ml" ]
     ]
   },
   {
@@ -371,9 +383,11 @@ RECIPES = [
 
       Ingredientes da receita original que ainda NÃO existem no cadastro e,
       por isso, não entram no custeio:
-        • Óleo — 1/2 xícara (~120 ml)
-        • Cacau em pó — 4 colheres (sopa) (~28 g)
-        • Bicarbonato de sódio — 1 colher (café) (~3 g)
+        • Cacau em pó — 4 colheres (sopa) (~28 g). O "Chocolate em Pó 50%" do
+          cadastro NÃO foi usado no lugar: cacau puro e chocolate em pó não se
+          trocam sem mudar a receita.
+
+      O óleo e o bicarbonato vêm da NFC-e 7237 de 25/09/2026.
 
       Substituição aplicada:
         • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
@@ -383,6 +397,8 @@ RECIPES = [
         • 1 xícara de açúcar ≈ 180 g
         • 2 xícaras de farinha de trigo ≈ 240 g
         • 1 colher (sopa) de fermento ≈ 12 g
+        • 1/2 xícara de óleo = 120 ml
+        • 1 colher (café) de bicarbonato ≈ 3 g
 
       O recheio, a calda e a cobertura desta receita estão em
       "Recheio de Prestígio".
@@ -393,7 +409,9 @@ RECIPES = [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Açúcar Cristal", 180, "g" ],
       [ "Farinha de Trigo", 240, "g" ],
-      [ "Fermento em Pó Químico", 12, "g" ]
+      [ "Fermento em Pó Químico", 12, "g" ],
+      [ "Óleo de Soja", 120, "ml" ],
+      [ "Bicarbonato de Sódio", 3, "g" ]
     ]
   },
   {
@@ -451,14 +469,10 @@ RECIPES = [
       4. Leve ao forno pré-aquecido entre 40 e 45 minutos.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Óleo — 450 ml
-
       Substituição aplicada:
         • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+        • A fonte pede apenas "óleo"; foi usado o "Óleo de Soja" (NFC-e 7237
+          de 25/09/2026).
 
       Esta receita RENDE 5 BOLOS de 19 cm de diâmetro — o rendimento está
       cadastrado como 5 unidades, então o custo por unidade já sai por bolo.
@@ -471,7 +485,8 @@ RECIPES = [
       [ "Açúcar Cristal", 800, "g" ],
       [ "Leite Integral", 535, "ml" ],
       [ "Farinha de Trigo", 800, "g" ],
-      [ "Fermento em Pó Químico", 35, "g" ]
+      [ "Fermento em Pó Químico", 35, "g" ],
+      [ "Óleo de Soja", 450, "ml" ]
     ]
   },
   {
@@ -493,8 +508,12 @@ RECIPES = [
       Ingredientes da receita original que ainda NÃO existem no cadastro e,
       por isso, não entram no custeio:
         • Chocolate granulado — 3 colheres (sopa)   [parte "Mesclar"]
-        • Chocolate em pó 50% — 5 colheres (sopa)   [parte "Mesclar"]
-        • Chocolate 50% — 2 colheres (sopa) a mais na versão MESCLADA
+
+      Cadastrado, mas fora dos itens por ser só da versão MESCLADA (a versão
+      simples está completa):
+        • Chocolate em Pó 50% — 5 colheres (sopa)   [parte "Mesclar"]
+          + 2 colheres (sopa) a mais na versão MESCLADA
+          (NFC-e 7237 de 25/09/2026)
 
       Substituição aplicada:
         • A fonte pede "açúcar" em xícaras; foi usado o "Açúcar Cristal".
@@ -536,14 +555,13 @@ RECIPES = [
     notes: <<~TEXT.strip,
       ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
 
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Chocolate em pó 50% — 30 g (só na versão MESCLADA)
+      Cadastrado, mas fora dos itens por ser só da versão MESCLADA (a versão
+      simples está completa):
+        • Chocolate em Pó 50% — 30 g (NFC-e 7237 de 25/09/2026)
 
       Substituição aplicada:
         • A fonte pede "margarina ou manteiga"; foi usada a "Margarina com Sal"
           do cadastro, que é a que existe.
-        • A fonte pede "açúcar refinado"; foi usado o "Açúcar Cristal".
         • A fonte pede "leite morno" e "farinha de trigo tradicional"; foram
           usados o "Leite Integral" e a "Farinha de Trigo" do cadastro.
 
@@ -555,7 +573,7 @@ RECIPES = [
     items: [
       [ "Ovo Branco Grande", 2, "unidade" ],
       [ "Margarina com Sal", 70, "g" ],
-      [ "Açúcar Cristal", 130, "g" ],
+      [ "Açúcar Refinado", 130, "g" ],
       [ "Leite Integral", 100, "ml" ],
       [ "Farinha de Trigo", 150, "g" ],
       [ "Fermento em Pó Químico", 7, "g" ]
@@ -574,14 +592,10 @@ RECIPES = [
       4. Leve ao forno pré-aquecido entre 40 e 45 minutos.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Óleo — 100 ml
-
       Substituição aplicada:
         • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+        • A fonte pede apenas "óleo"; foi usado o "Óleo de Soja" (NFC-e 7237
+          de 25/09/2026).
 
       A fonte dá as quantidades em peso E em medida caseira ("150g de açúcar ou
       1/2 xícara", "140g de farinha ou 1 xícara", "6g de fermento ou 1/3 de
@@ -594,7 +608,8 @@ RECIPES = [
       [ "Açúcar Cristal", 150, "g" ],
       [ "Leite Integral", 100, "ml" ],
       [ "Farinha de Trigo", 140, "g" ],
-      [ "Fermento em Pó Químico", 6, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ],
+      [ "Óleo de Soja", 100, "ml" ]
     ]
   },
   {
@@ -619,15 +634,16 @@ RECIPES = [
       essência de baunilha, em quantidades que a foto não mostra.
 
       Ingrediente com ALTERNATIVA na fonte, não cadastrado por isso:
-        • "1 xícara de óleo OU margarina" (~240 ml / ~225 g). O óleo não existe
-          no cadastro e a margarina existe; como a fonte deixa os dois em aberto,
-          nenhum foi lançado, para não escolher por conta própria. Defina qual é
-          usada na prática e acrescente o item.
+        • "1 xícara de óleo OU margarina" (~240 ml / ~225 g). Os dois existem
+          no cadastro ("Óleo de Soja" e "Margarina com Sal"); como a fonte deixa
+          a escolha em aberto, nenhum foi lançado, para não escolher por conta
+          própria. Defina qual é usada na prática e acrescente o item.
 
-      Outros ingredientes citados no preparo e ausentes desta lista:
-        • Farinha de trigo — quantidade cortada na foto
-        • Fermento — quantidade cortada na foto
-        • Essência de baunilha — não existe no cadastro
+      Outros ingredientes citados no preparo e ausentes desta lista, todos já
+      cadastrados, mas com quantidade cortada na foto:
+        • Farinha de trigo
+        • Fermento
+        • Essência de baunilha
 
       Conversões aplicadas (xícara = 240 ml):
         • 1 xícara de açúcar ≈ 180 g
@@ -697,32 +713,32 @@ end
 # cadastro. ProductComponent recusa uma receita incompleta na *entrada*, então
 # marcar antes impediria a composição de existir; marcar depois é exatamente o
 # caso que o status foi feito para representar.
-# Toda receita cadastrada aqui está incompleta pelo mesmo motivo: a apostila pede
-# ingredientes que ainda não existem no cadastro (óleo, cacau, chocolate em pó,
-# fubá, amendoim, essência de baunilha...). Cada `notes` lista os seus.
-[
-  "Pão de Ló Branco",
-  "Recheio de Ameixa com Coco",
-  "Bolo Caseiro de Baunilha com Amendoim",
-  "Bolo Caseiro de Fubá",
-  "Bolo Caseiro 2 Amores — Massa de Chocolate",
-  "Bolo Caseiro 2 Amores — Massa Branca",
-  "Massa Base para Bolo de Prestígio",
-  "Recheio de Prestígio",
-  "Massa Básica para 5 Bolos de 19 cm",
-  "Massa Base que Rende 4 Bolos de 16 cm",
-  "Massa Base de Bolo Caseiro Artesanal",
-  "Massa Básica para 1 Bolo",
-  "Massa Base Caseira (4 ovos)"
-].each do |recipe_name|
-  # O aviso escrito em `notes` é o que originou este status: sem os ingredientes
-  # que faltam, o custo calculado sai subestimado.
-  Recipe.find_by!(name: recipe_name).update!(status: "incomplete")
+# As `incomplete` ainda pedem ingredientes fora do cadastro, sem compra ou com
+# quantidade cortada na foto — cada `notes` lista os seus. As `complete` passaram
+# a ter tudo depois da NFC-e de 25/09/2026 (óleo, baunilha, paçoca, emulsificante,
+# açúcar refinado, bicarbonato).
+{
+  "Pão de Ló Branco" => "complete",
+  "Recheio de Ameixa com Coco" => "incomplete",
+  "Bolo Caseiro de Baunilha com Amendoim" => "complete",
+  "Bolo Caseiro de Fubá" => "incomplete",
+  "Bolo Caseiro 2 Amores — Massa de Chocolate" => "incomplete",
+  "Bolo Caseiro 2 Amores — Massa Branca" => "complete",
+  "Massa Base para Bolo de Prestígio" => "incomplete",
+  "Recheio de Prestígio" => "incomplete",
+  "Massa Básica para 5 Bolos de 19 cm" => "complete",
+  "Massa Base que Rende 4 Bolos de 16 cm" => "incomplete",
+  "Massa Base de Bolo Caseiro Artesanal" => "incomplete",
+  "Massa Básica para 1 Bolo" => "complete",
+  "Massa Base Caseira (4 ovos)" => "incomplete"
+}.each do |recipe_name, status|
+  Recipe.find_by!(name: recipe_name).update!(status: status)
 end
-# O custeio do produto depende dessas duas receitas, então ele fica em revisão.
-# Continua ativo e à venda: status é maturidade de custeio, não vitrine.
+# O custeio do produto depende do Recheio de Ameixa com Coco, ainda incompleto,
+# então ele fica em revisão. Continua ativo e à venda: status é maturidade de
+# custeio, não vitrine.
 product.update!(status: "review")
-puts "  ✓ status: receitas incompletas, produto em revisão"
+puts "  ✓ status: receitas aplicadas, produto em revisão"
 
 # A foto do produto vem de db/seeds/products/, exportada do banco de
 # desenvolvimento. Sem o arquivo o card cai no placeholder, como os demais.
