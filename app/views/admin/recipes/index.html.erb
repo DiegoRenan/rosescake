@@ -13,9 +13,21 @@
   <%= hidden_field_tag :status, @status_filter %>
   <%= hidden_field_tag :category, @category_filter %>
   <div class="flex items-center gap-2 max-w-md">
-    <%= f.search_field :name_unaccented_or_category_unaccented_i_cont,
-          placeholder: "Buscar por nome ou categoria...",
-          class: "flex-1 rounded-full border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+    <%# Sem o plugin de forms do Tailwind, `border-stone-300` sozinho só pinta a
+        cor: largura, fundo e padding precisam vir explícitos, senão o campo some
+        contra o fundo da página. %>
+    <div class="relative flex-1 min-w-0">
+      <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400"
+           xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.08 3.08a.75.75 0 1 1-1.06 1.06l-3.08-3.08A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
+      </svg>
+      <%= f.search_field :name_unaccented_or_category_unaccented_i_cont,
+            placeholder: "Buscar por nome ou categoria...",
+            "aria-label": "Buscar receitas por nome ou categoria",
+            class: "w-full bg-white border border-stone-300 rounded-full pl-10 pr-4 py-2 text-sm text-stone-800 " \
+                   "placeholder:text-stone-400 shadow-sm transition-colors " \
+                   "hover:border-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200" %>
+    </div>
     <%= f.submit "Buscar",
           class: "bg-stone-700 hover:bg-stone-800 text-white font-medium px-5 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
     <% if @query.present? %>
