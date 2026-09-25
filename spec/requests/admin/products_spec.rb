@@ -16,7 +16,7 @@ RSpec.describe "Admin::Products" do
         }
       }.to change(Product, :count).by(1)
 
-      expect(response).to redirect_to(admin_products_path)
+      expect(response).to redirect_to(admin_product_path(Product.last))
     end
   end
 
@@ -28,6 +28,55 @@ RSpec.describe "Admin::Products" do
 
       expect(response).to redirect_to(admin_products_path)
       expect(product.reload.name).to eq("Novo nome")
+    end
+
+    it "returns to the composition when the suggested price is applied there" do
+      product = create(:product)
+
+      patch admin_product_path(product), params: { product: { price: "120.00" }, return_to: "composition" }
+
+      expect(response).to redirect_to(admin_product_path(product))
+      expect(product.reload.price).to eq(BigDecimal("120.00"))
+    end
+  end
+
+  describe "GET /admin/products/new" do
+    it "starts at price zero and inactive, to be priced from the composition" do
+      get new_admin_product_path
+
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("#product_price")["value"].to_d).to be_zero
+      expect(form.at_css("input[type=checkbox]#product_active")["checked"]).to be_nil
+    end
+  end
+
+  describe "GET /admin/products/:id with a composition" do
+    it "shows the suggested price and a button to apply it" do
+      flour = create(:ingredient, base_unit: "kg")
+      create(:purchase, ingredient: flour, quantity: 1, unit: "kg", amount_paid: "60.00")
+      product = create(:product, price: 0)
+      create(:product_component, product: product, component: flour, quantity: 1, unit: "kg", basis: "fixed")
+      SiteSetting.instance.update!(default_pricing_mode: "margin", default_pricing_value: 40)
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Preço sugerido")
+      expect(response.body).to include("R$ 100,00")
+      expect(response.body).to include("Usar como preço de venda")
+    end
+
+    it "offers the components through a searchable field backed by the real select" do
+      product = create(:product)
+      create(:ingredient, name: "Açúcar Cristal")
+      create(:recipe, name: "Pão de Ló de Ninho")
+
+      get admin_product_path(product)
+
+      field = Nokogiri::HTML(response.body).at_css("[data-controller=combobox]")
+      expect(field.at_css("button[aria-haspopup=listbox]")).to be_present
+      expect(field.at_css("input[role=combobox]")).to be_present
+      options = field.css("select[name='product_component[component]'] option").map(&:text)
+      expect(options).to include("Açúcar Cristal", "Pão de Ló de Ninho (receita)")
     end
   end
 

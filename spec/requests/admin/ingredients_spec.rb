@@ -16,7 +16,45 @@ RSpec.describe "Admin::Ingredients" do
       create(:ingredient)
       get admin_ingredients_path
 
-      expect(response.body).to include("sem compras")
+      expect(response.body).to include("Sem compras")
+    end
+
+    it "shows the ingredients as cards grouped by category" do
+      create(:ingredient, name: "Açúcar Cristal", category: "Mercearia")
+      create(:ingredient, name: "Creme de Leite", category: "Laticínios")
+
+      get admin_ingredients_path
+
+      groups = Nokogiri::HTML(response.body).css("details[open]")
+      expect(groups.map { |group| group.at_css("summary h2").text }).to eq([ "Laticínios", "Mercearia" ])
+    end
+
+    it "finds ingredients by name ignoring accents" do
+      create(:ingredient, name: "Açúcar Cristal")
+      create(:ingredient, name: "Farinha de Trigo")
+
+      get admin_ingredients_path(q: { name_unaccented_or_category_unaccented_i_cont: "acucar" })
+
+      expect(response.body).to include("Açúcar Cristal")
+      expect(response.body).not_to include("Farinha de Trigo")
+    end
+
+    it "filters by category, including the uncategorized bucket" do
+      create(:ingredient, name: "Solto", category: nil)
+      create(:ingredient, name: "Leite", category: "Laticínios")
+
+      get admin_ingredients_path(category: SearchableByCategory::BLANK_CATEGORY)
+
+      expect(response.body).to include("Solto")
+      expect(response.body).not_to include(">Leite<")
+    end
+
+    it "says when a search finds nothing" do
+      create(:ingredient, name: "Leite")
+
+      get admin_ingredients_path(q: { name_unaccented_or_category_unaccented_i_cont: "xyz" })
+
+      expect(response.body).to include("Nenhum ingrediente encontrado")
     end
   end
 

@@ -1,0 +1,15 @@
+<%# Pills de categoria, em cinza para não competir com o rosa das abas de
+    status. Cada pill preserva os outros parâmetros da URL (status, busca).
+
+    locals: categories, has_uncategorized, active %>
+<% if categories.any? || has_uncategorized %>
+  <% pills = [ [ "Todas as categorias", nil ] ] + categories.map { |name| [ name, name ] } %>
+  <% pills << [ "Sem categoria", SearchableByCategory::BLANK_CATEGORY ] if has_uncategorized %>
+  <div class="flex items-center gap-1 mb-6 text-sm flex-wrap">
+    <% pills.each do |label, value| %>
+      <% current = active.presence == value %>
+      <%= link_to label, url_for(request.query_parameters.merge(category: value).compact_blank),
+            class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-stone-700 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
+    <% end %>
+  </div>
+<% end %>

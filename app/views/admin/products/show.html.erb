@@ -62,9 +62,8 @@
         <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3" do |f| %>
           <div class="grid md:grid-cols-4 gap-3">
             <div class="md:col-span-2">
-              <%= f.label :component, "Receita ou ingrediente", class: "block text-xs font-medium text-stone-600 mb-1" %>
-              <%= f.select :component, component_options(usable_only: true), { include_blank: "Selecione…" },
-                    class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+              <%= render "admin/shared/component_combobox", f: f, label: "Receita ou ingrediente",
+                    options: component_options(usable_only: true) %>
             </div>
             <div>
               <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
@@ -133,13 +132,27 @@
 
       <% if @components.any? %>
         <% begin %>
-          <% cost = @product.estimated_cost(people_count: @people_count, price_book: @price_book) %>
+          <% pricing = Costing::ProductPrice.call(@product, people_count: @people_count, price_book: @price_book) %>
+          <% cost = pricing.ingredient_cost %>
           <div>
             <p class="text-sm text-stone-500">Custo estimado dos ingredientes</p>
             <p class="text-xl font-semibold text-rose-600"><%= brl(cost) %></p>
-            <p class="text-xs text-stone-400">
-              Sem custos indiretos nem margem. Para o preço sugerido, calcule na encomenda.
-            </p>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 space-y-2">
+            <div>
+              <p class="text-sm text-stone-500">Preço sugerido</p>
+              <p class="text-xl font-bold text-stone-800"><%= brl(pricing.suggested_price) %></p>
+              <p class="text-xs text-stone-500">
+                <%= pricing.pricing_mode == "markup" ? "Markup de #{number_with_precision(pricing.pricing_value, precision: 2, strip_insignificant_zeros: true)}×" : "Margem de #{number_to_percentage(pricing.pricing_value, precision: 0)}" %>
+                (Configurações), com os custos indiretos em percentual. Custos por encomenda e
+                por pessoa entram só no orçamento da encomenda.
+              </p>
+            </div>
+            <% if pricing.suggested_price != @product.price %>
+              <%= button_to "Usar como preço de venda", admin_product_path(@product), method: :patch,
+                    params: { product: { price: pricing.suggested_price }, return_to: "composition" },
+                    class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+            <% end %>
           </div>
           <% if @product.price.to_d.positive? %>
             <div>
@@ -149,7 +162,7 @@
               </p>
             </div>
           <% end %>
-        <% rescue Costing::MissingPeopleCountError => e %>
+        <% rescue Costing::MissingPeopleCountError, Costing::InvalidPricingError => e %>
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
             <%= e.message %>
           </div>

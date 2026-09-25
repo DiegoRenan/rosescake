@@ -2,6 +2,8 @@ class Recipe < ApplicationRecord
   # How far along the costing is, which is not the same question as `active`
   # (whether the recipe is offered at all).
   include CostingStatus
+  # Pills, "Sem categoria" e busca sem acento do índice admin.
+  include SearchableByCategory
 
   # An incomplete recipe cannot ENTER a new composition: its cost is known to be
   # understated. "review" still can — it is valid, it just wants a second look.
@@ -11,10 +13,6 @@ class Recipe < ApplicationRecord
   # SiteSetting, para que os dois uploads do admin recusem as mesmas coisas.
   ALLOWED_IMAGE_TYPES = %w[image/png image/jpeg image/webp].freeze
   MAX_IMAGE_SIZE = 10.megabytes
-
-  # `nil`/"" não dá para filtrar por igualdade numa URL, então esta sentinela
-  # representa "Sem categoria" em `?category=`.
-  BLANK_CATEGORY = "sem-categoria".freeze
 
   has_one_attached :image
 
@@ -38,44 +36,11 @@ class Recipe < ApplicationRecord
   # it cannot generate.
   scope :usable, -> { where(status: USABLE_STATUSES) }
 
-  # Categorias já cadastradas, sem as vazias. Alimenta as pills do índice e o
-  # datalist do formulário.
-  scope :categories, -> { distinct.where.not(category: [ nil, "" ]).order(:category).pluck(:category) }
-
-  # O par de `filtered_by_status`, para a outra metade dos filtros do índice.
-  # Um valor não reconhecido cai na lista inteira, pelo mesmo motivo: um
-  # `?category=` velho na barra de endereços não deve esvaziar a tela.
-  scope :filtered_by_category, ->(category) {
-    case category.to_s
-    when ""             then all
-    when BLANK_CATEGORY then where(category: [ nil, "" ])
-    else                     where(category: category)
-    end
-  }
-
-  # A busca do índice ignora acento: a cozinha digita "pao de lo" e espera achar
-  # "Pão de Ló". `unaccent` normaliza a coluna e o `formatter` normaliza o termo
-  # digitado — os dois lados, senão o termo *com* acento deixa de casar.
-  UNACCENT_TERM = ->(value) { ActiveSupport::Inflector.transliterate(value.to_s) }
-
-  ransacker :name_unaccented, formatter: UNACCENT_TERM do |parent|
-    Arel::Nodes::NamedFunction.new("unaccent", [ parent.table[:name] ])
-  end
-
-  ransacker :category_unaccented, formatter: UNACCENT_TERM do |parent|
-    Arel::Nodes::NamedFunction.new("unaccent", [ parent.table[:category] ])
-  end
-
   # Ransack 4 exige a allowlist explícita. `notes` e `instructions` ficam de
   # fora de propósito: são parágrafos inteiros da apostila e casariam com quase
   # qualquer termo digitado.
   def self.ransackable_attributes(auth_object = nil)
     %w[name category status active] + _ransackers.keys
-  end
-
-  # Nenhuma associação é pesquisável a partir da URL.
-  def self.ransackable_associations(auth_object = nil)
-    []
   end
 
   # Every recipe reachable from this one, at any depth. `Set#add?` short-circuits

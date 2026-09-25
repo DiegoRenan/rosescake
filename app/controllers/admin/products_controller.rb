@@ -20,7 +20,10 @@ module Admin
     end
 
     def new
-      @product = Product.new
+      # The price is suggested from the composition, which only exists after the
+      # first save. Start at zero and inactive so a R$ 0,00 product never shows
+      # up in the shop by accident.
+      @product = Product.new(price: 0, active: false)
       authorize @product
     end
 
@@ -28,7 +31,10 @@ module Admin
       @product = Product.new(product_params)
       authorize @product
       if @product.save
-        redirect_to admin_products_path, notice: "Produto criado com sucesso."
+        # Straight to the show page: a new product has no composition yet, and
+        # that is the only place to build one.
+        redirect_to admin_product_path(@product),
+                    notice: "Produto criado. Agora monte a composição para calcular o custo."
       else
         render :new, status: :unprocessable_entity
       end
@@ -39,7 +45,9 @@ module Admin
 
     def update
       if @product.update(product_params)
-        redirect_to admin_products_path, notice: "Produto atualizado com sucesso."
+        # "Usar como preço de venda" on the composition screen returns there.
+        destination = params[:return_to] == "composition" ? admin_product_path(@product) : admin_products_path
+        redirect_to destination, notice: "Produto atualizado com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end

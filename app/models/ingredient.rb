@@ -1,4 +1,7 @@
 class Ingredient < ApplicationRecord
+  # Pills, "Sem categoria" e busca sem acento do índice admin, como nas receitas.
+  include SearchableByCategory
+
   has_many :purchases, dependent: :destroy
   # The polymorphic component references carry no foreign key, so restricting
   # here is what keeps a recipe from silently losing an ingredient — and its
@@ -15,6 +18,11 @@ class Ingredient < ApplicationRecord
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:category, :name) }
+
+  # Ransack 4 exige a allowlist explícita. `notes` fica de fora, como nas receitas.
+  def self.ransackable_attributes(auth_object = nil)
+    %w[name category active] + _ransackers.keys
+  end
 
   def latest_purchase
     purchases.recent.first

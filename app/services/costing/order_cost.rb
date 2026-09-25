@@ -59,28 +59,9 @@ module Costing
 
     attr_reader :order, :price_book
 
-    # Margin is profit as a share of the selling price, markup a multiplier on
-    # the cost — they are not interchangeable. Price-based fees (taxes, card
-    # fees) are solved for in closed form rather than iterated, so two runs of
-    # the same data give bit-identical results.
     def solve_price(cost)
-      fee_rate = percentage_of_price_rate
-      raise InvalidPricingError, "As taxas sobre o preço somam 100% ou mais." if fee_rate >= 1
-
-      case order.pricing_mode
-      when "markup"
-        markup = decimal(order.pricing_value)
-        raise InvalidPricingError, "O markup precisa ser maior que zero." unless markup.positive?
-
-        money(cost * markup / (1 - fee_rate))
-      else
-        margin_rate = decimal(order.pricing_value) / 100
-        if margin_rate + fee_rate >= 1
-          raise InvalidPricingError, "A margem somada às taxas sobre o preço chega a 100%: preço impossível."
-        end
-
-        money(cost / (1 - margin_rate - fee_rate))
-      end
+      PriceSolver.new(mode: order.pricing_mode, value: order.pricing_value,
+                      price_fee_rate: percentage_of_price_rate).call(cost)
     end
 
     def active_costs

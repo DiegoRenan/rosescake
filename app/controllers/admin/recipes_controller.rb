@@ -22,7 +22,7 @@ module Admin
       @query = params.dig(:q, :name_unaccented_or_category_unaccented_i_cont).to_s.strip
 
       @categories = Recipe.categories
-      @has_uncategorized = Recipe.where(category: [ nil, "" ]).exists?
+      @has_uncategorized = Recipe.uncategorized?
 
       # Um PriceBook só para a página inteira: o cache de preço unitário é por
       # instância, então compartilhá-lo evita reconsultar as compras de um

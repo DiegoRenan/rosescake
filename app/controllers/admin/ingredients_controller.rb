@@ -2,8 +2,17 @@ module Admin
   class IngredientsController < BaseController
     before_action :set_ingredient, only: %i[edit update destroy]
 
+    # Mesmo desenho do índice de receitas: categoria e termo se somam, e um só
+    # PriceBook serve a página inteira.
     def index
-      @ingredients = policy_scope(Ingredient).ordered
+      @category_filter = params[:category]
+      @search = policy_scope(Ingredient).filtered_by_category(@category_filter).ransack(params[:q])
+      @ingredients = @search.result.ordered
+      @query = params.dig(:q, :name_unaccented_or_category_unaccented_i_cont).to_s.strip
+
+      @categories = Ingredient.categories
+      @has_uncategorized = Ingredient.uncategorized?
+      @price_book = Costing::PriceBook.new
     end
 
     def new

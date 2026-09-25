@@ -5,78 +5,20 @@
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
-<%# Busca por nome ou categoria, ignorando acento e caixa. GET simples, sem
-    Turbo Frame: a grade, o campo e as pills têm de continuar coerentes entre si,
-    e o Turbo Drive já evita o reload completo. Status e categoria viajam em
-    campos ocultos para que a busca não descarte os outros filtros. %>
-<%= search_form_for @search, url: admin_recipes_path, html: { class: "mb-4" } do |f| %>
-  <%= hidden_field_tag :status, @status_filter %>
-  <%= hidden_field_tag :category, @category_filter %>
-  <div class="flex items-center gap-2 max-w-md">
-    <%# Sem o plugin de forms do Tailwind, `border-stone-300` sozinho só pinta a
-        cor: largura, fundo e padding precisam vir explícitos, senão o campo some
-        contra o fundo da página. %>
-    <div class="relative flex-1 min-w-0">
-      <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400"
-           xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.08 3.08a.75.75 0 1 1-1.06 1.06l-3.08-3.08A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
-      </svg>
-      <%= f.search_field :name_unaccented_or_category_unaccented_i_cont,
-            placeholder: "Buscar por nome ou categoria...",
-            "aria-label": "Buscar receitas por nome ou categoria",
-            class: "w-full bg-white border border-stone-300 rounded-full pl-10 pr-4 py-2 text-sm text-stone-800 " \
-                   "placeholder:text-stone-400 shadow-sm transition-colors " \
-                   "hover:border-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200" %>
-    </div>
-    <%= f.submit "Buscar",
-          class: "bg-stone-700 hover:bg-stone-800 text-white font-medium px-5 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
-    <% if @query.present? %>
-      <%= link_to "Limpar", admin_recipes_path(status: @status_filter, category: @category_filter),
-            class: "text-sm text-stone-500 hover:text-stone-700 whitespace-nowrap" %>
-    <% end %>
-  </div>
-<% end %>
+<%= render "admin/shared/search_form",
+      search: @search, url: admin_recipes_path, query: @query,
+      clear_url: admin_recipes_path(status: @status_filter, category: @category_filter),
+      aria_label: "Buscar receitas por nome ou categoria",
+      hidden: { status: @status_filter, category: @category_filter } %>
 
 <%= render "admin/status_filter", model: Recipe, active: @status_filter, all_label: "Todas" %>
 
-<%# Pills de categoria, em cinza para não competir com o rosa das abas de
-    status. 11 das 13 receitas são "Massa Base", então o filtro carrega mais
-    peso que o agrupamento — mas os dois juntos são o que o pedido descreve. %>
-<% if @categories.any? || @has_uncategorized %>
-  <% pills = [ [ "Todas as categorias", nil ] ] + @categories.map { |name| [ name, name ] } %>
-  <% pills << [ "Sem categoria", Recipe::BLANK_CATEGORY ] if @has_uncategorized %>
-  <div class="flex items-center gap-1 mb-6 text-sm flex-wrap">
-    <% pills.each do |label, value| %>
-      <% current = @category_filter.presence == value %>
-      <%= link_to label, url_for(request.query_parameters.merge(category: value).compact_blank),
-            class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-stone-700 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
-    <% end %>
-  </div>
-<% end %>
+<%= render "admin/shared/category_pills",
+      categories: @categories, has_uncategorized: @has_uncategorized, active: @category_filter %>
 
 <% if @recipes.any? %>
-  <%# `ordered` já ordena por (category, name), então group_by preserva a ordem
-      e os grupos saem alfabéticos sem reordenar nada. %>
-  <%# Cada grupo é um <details>: clicar no título recolhe ou expande a grade, sem
-      JS e acessível por teclado. Todos começam abertos; o estado não persiste
-      entre navegações, como os demais filtros da página. %>
-  <% @recipes.group_by { |recipe| recipe.category.presence }.each do |category, recipes| %>
-    <details open class="group mb-10">
-      <summary class="flex items-center gap-2 mb-4 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
-        <svg class="size-4 text-stone-400 transition-transform group-open:rotate-90"
-             xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
-        </svg>
-        <h2 class="text-lg font-semibold text-stone-700 hover:text-stone-900"><%= category || "Sem categoria" %></h2>
-        <span class="text-sm text-stone-400">(<%= recipes.size %>)</span>
-      </summary>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <% recipes.each do |recipe| %>
-          <%= render "recipe_card", recipe: recipe, price_book: @price_book %>
-        <% end %>
-      </div>
-    </details>
-  <% end %>
+  <%= render "admin/shared/category_groups", records: @recipes, card: "admin/recipes/recipe_card",
+        as: :recipe, card_locals: { price_book: @price_book } %>
 <% else %>
   <div class="bg-white rounded-2xl border border-stone-200 px-5 py-10 text-center">
     <p class="text-stone-500 text-sm">
