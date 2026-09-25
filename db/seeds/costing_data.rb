@@ -11,6 +11,9 @@
 # (xícara/colher) para g e ml — o sistema de unidades só conhece massa, volume e
 # contagem.
 #
+# As receitas das três apostilas novas (fotografadas em 25/09/2026) ficam em
+# db/seeds/nova_apostila_recipes.rb, carregado no fim deste arquivo.
+#
 # Idempotente: registros são procurados pelo nome (ingrediente/receita) e, no
 # caso das compras, pela combinação ingrediente + data + quantidade + valor, que
 # é o que distingue duas notas do mesmo item comprado no mesmo dia.
@@ -803,3 +806,7 @@ RECIPE_IMAGE_URLS.each do |recipe_name, url|
     end
   end
 end
+
+# Receitas das três apostilas novas. Vêm depois de tudo porque as Fatias usam o
+# Pão de Ló Branco e o Recheio de Ameixa com Coco cadastrados acima.
+load Rails.root.join("db/seeds/nova_apostila_recipes.rb")
