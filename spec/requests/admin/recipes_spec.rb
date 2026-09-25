@@ -216,6 +216,16 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include(recipe.name)
       expect(response.body).to include("Sem categoria")
     end
+
+    it "renders each category as a collapsible group, open by default" do
+      create(:recipe, name: "Creme Qualquer", category: "Recheio")
+      create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+
+      get admin_recipes_path
+
+      groups = Nokogiri::HTML(response.body).css("details[open]")
+      expect(groups.map { |group| group.at_css("summary h2").text }).to eq([ "Massa Base", "Recheio" ])
+    end
   end
 
   describe "PATCH /admin/recipes/:id with an image" do

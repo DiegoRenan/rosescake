@@ -57,18 +57,25 @@
 <% if @recipes.any? %>
   <%# `ordered` já ordena por (category, name), então group_by preserva a ordem
       e os grupos saem alfabéticos sem reordenar nada. %>
+  <%# Cada grupo é um <details>: clicar no título recolhe ou expande a grade, sem
+      JS e acessível por teclado. Todos começam abertos; o estado não persiste
+      entre navegações, como os demais filtros da página. %>
   <% @recipes.group_by { |recipe| recipe.category.presence }.each do |category, recipes| %>
-    <section class="mb-10">
-      <div class="flex items-baseline gap-2 mb-4">
-        <h2 class="text-lg font-semibold text-stone-700"><%= category || "Sem categoria" %></h2>
+    <details open class="group mb-10">
+      <summary class="flex items-center gap-2 mb-4 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+        <svg class="size-4 text-stone-400 transition-transform group-open:rotate-90"
+             xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+        </svg>
+        <h2 class="text-lg font-semibold text-stone-700 hover:text-stone-900"><%= category || "Sem categoria" %></h2>
         <span class="text-sm text-stone-400">(<%= recipes.size %>)</span>
-      </div>
+      </summary>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <% recipes.each do |recipe| %>
           <%= render "recipe_card", recipe: recipe, price_book: @price_book %>
         <% end %>
       </div>
-    </section>
+    </details>
   <% end %>
 <% else %>
   <div class="bg-white rounded-2xl border border-stone-200 px-5 py-10 text-center">
