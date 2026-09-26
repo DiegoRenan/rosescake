@@ -8,7 +8,7 @@
 
 <div class="grid lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2">
-    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+    <div class="bg-white rounded-2xl border border-stone-200">
       <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Composição</h2>
       <% if @components.any? %>
         <table class="w-full text-sm">
@@ -58,7 +58,7 @@
         </p>
       <% end %>
 
-      <div class="border-t border-stone-100 bg-stone-50 px-5 py-4">
+      <div class="border-t border-stone-100 bg-stone-50 rounded-b-2xl px-5 py-4">
         <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3" do |f| %>
           <div class="grid md:grid-cols-4 gap-3">
             <div class="md:col-span-2">

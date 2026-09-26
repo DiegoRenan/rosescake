@@ -182,11 +182,11 @@ NOVA_APOSTILA_RECIPES = [
       [ "Farinha de Trigo", 150, "g" ],
       [ "Açúcar Refinado", 130, "g" ],
       [ "Óleo de Soja", 120, "ml" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Cenoura", 150, "g" ]
     ],
-    faltam: [ "Cenoura — 1 média (~150 g)" ],
     trocas: [ "A fonte pede apenas \"óleo\"; foi usado o \"Óleo de Soja\"." ],
-    conversoes: [ "1/2 xícara de óleo = 120 ml", "1/2 colher de fermento ≈ 5 g" ],
+    conversoes: [ "1 cenoura média ≈ 150 g", "1/2 xícara de óleo = 120 ml", "1/2 colher de fermento ≈ 5 g" ],
     fonte: "1ª apostila fotografada, p. 15 (\"Pão de Ló de Cenoura\") — IMG_2101"
   },
   {
@@ -253,10 +253,12 @@ NOVA_APOSTILA_RECIPES = [
       [ "Farinha de Trigo", 130, "g" ],
       [ "Açúcar Refinado", 90, "g" ],
       [ "Emulsificante", 7, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Limão", 15, "g" ]
     ],
-    faltam: [ "Limão — suco de 1/2 limão", "Limão siciliano — raspas de 1 limão" ],
-    conversoes: [ "1/2 c. sopa de emulsificante ≈ 7 g", "1/2 colher de fermento ≈ 5 g" ],
+    faltam: [ "Limão siciliano — raspas de 1 limão" ],
+    conversoes: [ "Suco de 1/2 limão ≈ 15 ml ≈ 15 g", "1/2 c. sopa de emulsificante ≈ 7 g",
+                  "1/2 colher de fermento ≈ 5 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 18 (\"Pão de Ló de Limão\") — IMG_2104"
   },
@@ -446,14 +448,16 @@ NOVA_APOSTILA_RECIPES = [
     items: [
       [ "Açúcar Cristal", 270, "g" ],
       [ "Amido de Milho", 72, "g" ],
-      [ "Ovo Branco Grande", 4, "unidade" ]
+      [ "Ovo Branco Grande", 4, "unidade" ],
+      [ "Limão", 90, "g" ]
     ],
-    faltam: [ "Casca de limão ralada bem fina — 2 c. sopa", "Suco de limão — 6 c. sopa (90 ml)",
-              "Manteiga sem sal — 6 c. sopa (~90 g)" ],
+    faltam: [ "Manteiga sem sal — 6 c. sopa (~90 g)" ],
     trocas: [ "A fonte pede apenas \"açúcar\"; foi usado o \"Açúcar Cristal\".",
               "4 gemas lançadas como 4 ovos." ],
-    conversoes: [ "1 e 1/2 xícara de açúcar ≈ 270 g", "6 c. sopa de amido de milho ≈ 72 g" ],
-    fora: [ "Água — 1 e 1/2 xícara (360 ml)" ],
+    conversoes: [ "1 e 1/2 xícara de açúcar ≈ 270 g", "6 c. sopa de amido de milho ≈ 72 g",
+                  "6 c. sopa de suco de limão = 90 ml ≈ 90 g" ],
+    fora: [ "Água — 1 e 1/2 xícara (360 ml)",
+            "Casca de limão ralada — 2 c. sopa (sai dos mesmos limões do suco, sem custo extra)" ],
     fonte: "1ª apostila fotografada, p. 36 (\"Recheio de Limão\") — IMG_2123"
   },
   {
@@ -633,10 +637,10 @@ NOVA_APOSTILA_RECIPES = [
       2. Deixe descansar por cerca de 10 minutos para que os morangos liberem seus sucos e o açúcar se dissolva;
       3. Use o recheio imediatamente ou guarde na geladeira até o momento de usar.
     TEXT
-    items: [ [ "Açúcar Cristal", 45, "g" ] ],
-    faltam: [ "Morangos picados — 2 xícaras", "Suco de limão — 1 c. sopa (15 ml)" ],
+    items: [ [ "Açúcar Cristal", 45, "g" ], [ "Limão", 15, "g" ] ],
+    faltam: [ "Morangos picados — 2 xícaras" ],
     trocas: [ "A fonte pede apenas \"açúcar\"; foi usado o \"Açúcar Cristal\"." ],
-    conversoes: [ "1/4 xícara de açúcar ≈ 45 g" ],
+    conversoes: [ "1/4 xícara de açúcar ≈ 45 g", "1 c. sopa de suco de limão = 15 ml ≈ 15 g" ],
     obs: [ "Na apostila o título é só \"Recheio de Morango\"; o nome ganhou \"Fresco\" para não " \
            "colidir com o Recheio de Morango da 1ª apostila (p. 40), que é outra receita." ],
     fonte: "2ª apostila fotografada (\"Recheio de Morango\") — IMG_2140"
@@ -950,11 +954,10 @@ NOVA_APOSTILA_RECIPES = [
       3. Adicione os morangos picados à mistura de iogurte e misture bem;
       4. Deixe na geladeira por pelo menos 30 minutos para que os sabores se misturem.
     TEXT
-    items: [ [ "Açúcar Cristal", 45, "g" ] ],
-    faltam: [ "Iogurte grego natural — 1 xícara", "Morangos frescos picados — 1/2 xícara",
-              "Suco de limão — 1 c. sopa (15 ml)" ],
+    items: [ [ "Açúcar Cristal", 45, "g" ], [ "Limão", 15, "g" ] ],
+    faltam: [ "Iogurte grego natural — 1 xícara", "Morangos frescos picados — 1/2 xícara" ],
     trocas: [ "A fonte aceita \"mel ou açúcar a gosto\"; foi lançado o açúcar (Açúcar Cristal)." ],
-    conversoes: [ "1/4 xícara de açúcar ≈ 45 g" ],
+    conversoes: [ "1/4 xícara de açúcar ≈ 45 g", "1 c. sopa de suco de limão = 15 ml ≈ 15 g" ],
     fora: [ "Essência de baunilha — 1 c. chá (opcional na fonte)" ],
     fonte: "2ª apostila fotografada (\"Recheio de Morango com Iogurte Grego\") — IMG_2161"
   },
@@ -1241,11 +1244,11 @@ NOVA_APOSTILA_RECIPES = [
     category: "Recheio",
     yield_quantity: 650, yield_unit: "g",
     instructions: PREPARO_CREAM_CHEESE,
-    items: [ [ "Essência de Baunilha", 5, "ml" ] ],
-    faltam: [ "Cream cheese — 225 g", "Manteiga sem sal — 115 g", "Açúcar de confeiteiro — 200 g",
-              "Purê de manga — 100 g" ],
+    items: [ [ "Essência de Baunilha", 5, "ml" ], [ "Manga", 100, "g" ] ],
+    faltam: [ "Cream cheese — 225 g", "Manteiga sem sal — 115 g", "Açúcar de confeiteiro — 200 g" ],
     trocas: [ "A fonte pede \"extrato de baunilha\"; foi usada a \"Essência de Baunilha\"." ],
-    conversoes: [ "1 c. chá de extrato de baunilha = 5 ml" ],
+    conversoes: [ "1 c. chá de extrato de baunilha = 5 ml",
+                  "Purê de manga — 100 g = polpa batida (a perda da Manga cobre casca e caroço)" ],
     obs: [ VALIDADE_CREME ],
     fonte: "3ª apostila fotografada (\"Creme de Manga\") — IMG_2181"
   },
@@ -1334,9 +1337,10 @@ NOVA_APOSTILA_RECIPES = [
     TEXT
     items: [
       [ "Creme de Leite", 100, "g" ],
-      [ "Creme de Chantilly", 150, "ml" ]
+      [ "Creme de Chantilly", 150, "ml" ],
+      [ "Limão", 20, "g" ]
     ],
-    faltam: [ "Chocolate branco — 500 g", "Suco de limão — 20 g" ],
+    faltam: [ "Chocolate branco — 500 g" ],
     trocas: [ CREME_FRESCO_OU_CHANTILLY ],
     obs: [ VALIDADE_CREME ],
     fonte: "3ª apostila fotografada (\"Mousse de Limão\") — IMG_2186"

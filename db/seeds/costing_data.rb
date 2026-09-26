@@ -1,5 +1,5 @@
 # Ingredientes, compras e receitas reais — extraídos do banco de desenvolvimento
-# (notas fiscais de 04–05/09/2026 e 25/09/2026) e da apostila impressa de confeitaria, cujas
+# (notas fiscais de 04–05/09/2026 e as NFC-e 7237 e 6745 de 25/09/2026) e da apostila impressa de confeitaria, cujas
 # páginas foram fotografadas. Substitui o conjunto fictício que existia antes,
 # para que um `db:seed` reproduza o estado de trabalho real do cadastro de custos.
 #
@@ -21,6 +21,8 @@
 puts "Seeding ingredients..."
 
 INGREDIENTS = [
+  { name: "Abacaxi", category: "Hortifruti", base_unit: "kg", waste_percentage: 50,
+    notes: "Perda estimada de casca, coroa e miolo." },
   { name: "Açúcar Cristal", category: "Mercearia", base_unit: "kg" },
   { name: "Açúcar Refinado", category: "Mercearia", base_unit: "kg" },
   { name: "Ameixa Seca", category: "Mercearia", base_unit: "kg", waste_percentage: 18 },
@@ -29,6 +31,8 @@ INGREDIENTS = [
     notes: "Usado só nas versões mescladas das massas base; as versões simples não levam chocolate." },
   { name: "Amido de Milho", category: "Mercearia", base_unit: "kg",
     notes: "Criado a partir da receita de Recheio de Ameixa com Coco. Sem compra lançada." },
+  { name: "Cenoura", category: "Hortifruti", base_unit: "kg", waste_percentage: 10,
+    notes: "Perda estimada de ponta e casca." },
   { name: "Chocolate em Tablete", category: "Confeitaria", base_unit: "unidade" },
   { name: "Coco Ralado", category: "Mercearia", base_unit: "kg",
     notes: "Criado a partir da receita de Recheio de Ameixa com Coco. Sem compra lançada." },
@@ -43,10 +47,16 @@ INGREDIENTS = [
   { name: "Fermento em Pó Químico", category: "Mercearia", base_unit: "kg" },
   { name: "Fita de Cetim", category: "Embalagem", base_unit: "unidade" },
   { name: "Fubá", category: "Mercearia", base_unit: "kg" },
+  { name: "Limão", category: "Hortifruti", base_unit: "kg", waste_percentage: 65,
+    notes: "Lançado nas receitas pela quantidade de SUCO (ml ≈ g); a perda de 65% converte " \
+           "para o peso do limão inteiro (~35% vira suco). A casca ralada sai dos mesmos " \
+           "limões e não tem custo extra." },
   { name: "Leite Condensado", category: "Laticínios", base_unit: "kg" },
   { name: "Leite em Pó Integral", category: "Laticínios", base_unit: "kg" },
   { name: "Leite Integral", category: "Laticínios", base_unit: "l" },
   { name: "Leite Pasteurizado Integral", category: "Laticínios", base_unit: "l" },
+  { name: "Manga", category: "Hortifruti", base_unit: "kg", waste_percentage: 35,
+    notes: "Lançada pela polpa; a perda cobre casca e caroço." },
   { name: "Margarina com Sal", category: "Laticínios", base_unit: "kg" },
   { name: "Óleo de Soja", category: "Mercearia", base_unit: "l" },
   { name: "Ovo Branco Grande", category: "Proteína", base_unit: "unidade" },
@@ -102,7 +112,15 @@ PURCHASES = [
   [ "Chocolate em Pó 50%", 0.2, "kg", 13.49, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
   [ "Essência de Baunilha", 0.03, "l", 6.29, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
   [ "Emulsificante", 0.2, "kg", 13.89, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
-  [ "Margarina com Sal", 0.25, "kg", 4.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ]
+  [ "Margarina com Sal", 0.25, "kg", 4.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  # NFC-e 6745, série 311. Só os itens que alguma receita usa; o resto da nota
+  # (laranja, banana, tomate, abacate, legumes, carnes, tapioca, luva) fica de fora.
+  [ "Abacaxi", 1.475, "kg", 8.78, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Cenoura", 0.88, "kg", 4.83, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Limão", 0.575, "kg", 5.74, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Manga", 1.375, "kg", 10.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Leite Integral", 1, "l", 6.79, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  [ "Ovo Branco Grande", 30, "unidade", 14.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ]
 ].freeze
 
 PURCHASES.each do |name, quantity, unit, amount_paid, supplier, purchased_on|
