@@ -4,12 +4,11 @@
 # para que um `db:seed` reproduza o estado de trabalho real do cadastro de custos.
 #
 # Parte das receitas entra como `incomplete`: ainda pede ingredientes que não
-# existem no cadastro (cacau, chocolate 70%, chocolate meio amargo, granulado),
-# que estão sem compra (coco ralado, amido) ou cuja quantidade a foto da apostila
-# corta. O custo dessas sai subestimado. O que falta em cada uma está descrito no
-# `notes` da própria receita, junto das conversões de medida caseira
-# (xícara/colher) para g e ml — o sistema de unidades só conhece massa, volume e
-# contagem.
+# existem no cadastro (cacau, chocolate meio amargo, granulado) ou cuja
+# quantidade a foto da apostila corta. O custo dessas sai subestimado. O que
+# falta em cada uma está descrito no `notes` da própria receita, junto das
+# conversões de medida caseira (xícara/colher) para g e ml — o sistema de
+# unidades só conhece massa, volume e contagem.
 #
 # As receitas das três apostilas novas (fotografadas em 25/09/2026) ficam em
 # db/seeds/nova_apostila_recipes.rb, carregado no fim deste arquivo.
@@ -28,14 +27,15 @@ INGREDIENTS = [
   { name: "Ameixa Seca", category: "Mercearia", base_unit: "kg", waste_percentage: 18 },
   { name: "Bicarbonato de Sódio", category: "Mercearia", base_unit: "kg" },
   { name: "Chocolate em Pó 50%", category: "Confeitaria", base_unit: "kg",
-    notes: "Usado só nas versões mescladas das massas base; as versões simples não levam chocolate." },
+    notes: "Usado nas versões mescladas das massas base e no lugar do chocolate 70% e do cacau " \
+           "das massas de chocolate e de prestígio; as versões simples não levam chocolate." },
   { name: "Amido de Milho", category: "Mercearia", base_unit: "kg",
-    notes: "Criado a partir da receita de Recheio de Ameixa com Coco. Sem compra lançada." },
+    notes: "Criado a partir da receita de Recheio de Ameixa com Coco." },
   { name: "Cenoura", category: "Hortifruti", base_unit: "kg", waste_percentage: 10,
     notes: "Perda estimada de ponta e casca." },
   { name: "Chocolate em Tablete", category: "Confeitaria", base_unit: "unidade" },
   { name: "Coco Ralado", category: "Mercearia", base_unit: "kg",
-    notes: "Criado a partir da receita de Recheio de Ameixa com Coco. Sem compra lançada." },
+    notes: "Criado a partir da receita de Recheio de Ameixa com Coco." },
   { name: "Corante em Gel", category: "Confeitaria", base_unit: "unidade" },
   { name: "Creme de Chantilly", category: "Laticínios", base_unit: "l" },
   { name: "Creme de Leite", category: "Laticínios", base_unit: "kg" },
@@ -120,7 +120,10 @@ PURCHASES = [
   [ "Limão", 0.575, "kg", 5.74, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
   [ "Manga", 1.375, "kg", 10.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
   [ "Leite Integral", 1, "l", 6.79, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
-  [ "Ovo Branco Grande", 30, "unidade", 14.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ]
+  [ "Ovo Branco Grande", 30, "unidade", 14.99, "N. BEVILACQUA JUNIOR LTDA", "2026-09-25" ],
+  # Compras do fornecedor Nilo, lançadas à mão no admin.
+  [ "Coco Ralado", 1, "kg", 55.81, "Nilo", "2026-09-25" ],
+  [ "Amido de Milho", 1, "kg", 34.20, "Nilo", "2026-09-26" ]
 ].freeze
 
 PURCHASES.each do |name, quantity, unit, amount_paid, supplier, purchased_on|
@@ -188,13 +191,6 @@ RECIPES = [
       3. Cubra com filme plástico e deixe descansar até esfriar.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes sem compra lançada, que entram na composição mas custam
-      R$ 0,00 até a primeira nota ser cadastrada:
-        • Coco Ralado — 200 g
-        • Amido de Milho — 2 colheres de sopa (~24 g)
-
       Não cadastrado por não ser item de estoque:
         • Água — 2 xícaras de chá (~480 ml)
 
@@ -321,16 +317,10 @@ RECIPES = [
       6. Asse em forno pré-aquecido a 180 °C por 40 a 50 minutos. Faça o teste do palito.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Chocolate em pó 70% cacau — 50 g. O "Chocolate em Pó 50%" do
-          cadastro NÃO foi usado no lugar: o teor de cacau muda o sabor e o
-          custo, então a troca fica a critério da produção.
-
-      Substituição aplicada:
+      Substituições aplicadas:
         • A fonte pede "margarina gelada"; foi usada a "Margarina com Sal".
+        • A fonte pede 50 g de chocolate em pó 70% cacau; a produção usa 100 g
+          do "Chocolate em Pó 50%" (item lançado à mão no admin).
 
       Conversões aplicadas:
         • 1/2 colher (sopa) de fermento químico ≈ 6 g
@@ -346,7 +336,8 @@ RECIPES = [
       [ "Açúcar Refinado", 200, "g" ],
       [ "Margarina com Sal", 100, "g" ],
       [ "Leite Integral", 100, "ml" ],
-      [ "Fermento em Pó Químico", 6, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ],
+      [ "Chocolate em Pó 50%", 100, "g" ]
     ]
   },
   {
@@ -400,18 +391,12 @@ RECIPES = [
       5. Asse em forno pré-aquecido. Esta é a massa "molhadinha", que vai com recheio bem cremoso.
     TEXT
     notes: <<~TEXT.strip,
-      ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingredientes da receita original que ainda NÃO existem no cadastro e,
-      por isso, não entram no custeio:
-        • Cacau em pó — 4 colheres (sopa) (~28 g). O "Chocolate em Pó 50%" do
-          cadastro NÃO foi usado no lugar: cacau puro e chocolate em pó não se
-          trocam sem mudar a receita.
-
       O óleo e o bicarbonato vêm da NFC-e 7237 de 25/09/2026.
 
-      Substituição aplicada:
+      Substituições aplicadas:
         • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
+        • A fonte pede 4 colheres (sopa) de cacau em pó (~28 g); a produção usa
+          90 g do "Chocolate em Pó 50%" (item lançado à mão no admin).
 
       Conversões aplicadas (a fonte usa medidas caseiras; xícara = 240 ml
       declarada na própria apostila):
@@ -432,7 +417,8 @@ RECIPES = [
       [ "Farinha de Trigo", 240, "g" ],
       [ "Fermento em Pó Químico", 12, "g" ],
       [ "Óleo de Soja", 120, "ml" ],
-      [ "Bicarbonato de Sódio", 3, "g" ]
+      [ "Bicarbonato de Sódio", 3, "g" ],
+      [ "Chocolate em Pó 50%", 90, "g" ]
     ]
   },
   {
@@ -448,10 +434,6 @@ RECIPES = [
     TEXT
     notes: <<~TEXT.strip,
       ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
-
-      Ingrediente SEM COMPRA lançada, que entra na composição mas custa R$ 0,00
-      até a primeira nota ser cadastrada:
-        • Coco Ralado — 160 g
 
       A CALDA e a COBERTURA da fonte NÃO foram cadastradas como itens, porque
       seus ingredientes não existem no cadastro:
@@ -677,6 +659,22 @@ RECIPES = [
       [ "Açúcar Cristal", 180, "g" ],
       [ "Leite Integral", 240, "ml" ]
     ]
+  },
+  # Cadastrada à mão no admin, para o Bolo de Abacaxi Belga.
+  {
+    name: "Recheio Creme Belga com Abacaxi",
+    category: "Recheio",
+    yield_quantity: 1,
+    yield_unit: "porcao",
+    items: [
+      [ "Abacaxi", 1.5, "kg" ],
+      [ "Amido de Milho", 90, "g" ],
+      [ "Leite Integral", 500, "ml" ],
+      [ "Leite Condensado", 395, "g" ],
+      [ "Creme de Leite", 200, "g" ],
+      [ "Ovo Branco Grande", 3, "unidade" ],
+      [ "Essência de Baunilha", 5, "ml" ]
+    ]
   }
 ].freeze
 
@@ -728,6 +726,50 @@ puts "  ✓ #{product.name}"
   puts "  ✓ composição: #{recipe_name}"
 end
 
+# Produtos cadastrados à mão no admin, sem foto. A composição de cada um entra
+# aqui, antes dos status, pelo mesmo motivo do produto acima. A Calda de Leite
+# Condensado do Bolo de Prestígio só existe na nova apostila e entra no fim do
+# arquivo, depois que ela é carregada.
+MANUAL_PRODUCTS = [
+  {
+    attrs: { name: "Bolo de Prestígio com Recheio de Coco", price: 80.38, unit: "unidade",
+             active: true, status: "complete" },
+    components: [ [ "Massa Base para Bolo de Prestígio", 1, "unidade" ],
+                  [ "Recheio de Prestígio", 1, "unidade" ] ]
+  },
+  {
+    attrs: { name: "Bolo de Morango", price: 90.00, unit: "unidade", active: false, status: "incomplete" },
+    components: [ [ "Massa Básica para 1 Bolo", 1, "unidade" ] ]
+  },
+  {
+    attrs: { name: "Bolo de Abacaxi Belga", price: 72.64, unit: "unidade", active: true, status: "complete" },
+    components: [ [ "Massa Básica para 1 Bolo", 1, "unidade" ],
+                  [ "Recheio Creme Belga com Abacaxi", 1, "porcao" ] ]
+  }
+].freeze
+
+def compose_product(product, components)
+  components.each do |recipe_name, quantity, unit|
+    recipe = Recipe.find_by!(name: recipe_name)
+    next if product.components.exists?(component: recipe)
+
+    product.components.create!(component: recipe, quantity: quantity, unit: unit,
+                               basis: "fixed", position: product.components.count)
+    puts "  ✓ composição de #{product.name}: #{recipe_name}"
+  end
+end
+
+MANUAL_PRODUCTS.each do |entry|
+  manual = Product.find_or_create_by!(name: entry[:attrs][:name]) do |record|
+    record.assign_attributes(entry[:attrs].except(:name))
+    record.category = Category.find_by!(slug: "doces")
+    record.min_quantity = 1
+    record.position = 0
+  end
+  compose_product(manual, entry[:components])
+  puts "  ✓ #{manual.name}"
+end
+
 # Só agora, com a composição já montada, os status são aplicados — na mesma ordem
 # em que isso aconteceu de verdade: as receitas foram cadastradas, o produto foi
 # montado a partir delas, e só depois se percebeu que faltavam ingredientes no
@@ -737,15 +779,16 @@ end
 # As `incomplete` ainda pedem ingredientes fora do cadastro, sem compra ou com
 # quantidade cortada na foto — cada `notes` lista os seus. As `complete` passaram
 # a ter tudo depois da NFC-e de 25/09/2026 (óleo, baunilha, paçoca, emulsificante,
-# açúcar refinado, bicarbonato).
+# açúcar refinado, bicarbonato), das compras de coco ralado e amido e da troca
+# do cacau pelo Chocolate em Pó 50% nas massas de chocolate e de prestígio.
 {
   "Pão de Ló Branco" => "complete",
-  "Recheio de Ameixa com Coco" => "incomplete",
+  "Recheio de Ameixa com Coco" => "complete",
   "Bolo Caseiro de Baunilha com Amendoim" => "complete",
   "Bolo Caseiro de Fubá" => "incomplete",
-  "Bolo Caseiro 2 Amores — Massa de Chocolate" => "incomplete",
+  "Bolo Caseiro 2 Amores — Massa de Chocolate" => "complete",
   "Bolo Caseiro 2 Amores — Massa Branca" => "complete",
-  "Massa Base para Bolo de Prestígio" => "incomplete",
+  "Massa Base para Bolo de Prestígio" => "complete",
   "Recheio de Prestígio" => "incomplete",
   "Massa Básica para 5 Bolos de 19 cm" => "complete",
   "Massa Base que Rende 4 Bolos de 16 cm" => "incomplete",
@@ -755,9 +798,9 @@ end
 }.each do |recipe_name, status|
   Recipe.find_by!(name: recipe_name).update!(status: status)
 end
-# O custeio do produto depende do Recheio de Ameixa com Coco, ainda incompleto,
-# então ele fica em revisão. Continua ativo e à venda: status é maturidade de
-# custeio, não vitrine.
+# O produto ficou em revisão enquanto o Recheio de Ameixa com Coco estava
+# incompleto, e segue assim até alguém revisar o custeio. Continua ativo e à
+# venda: status é maturidade de custeio, não vitrine.
 product.update!(status: "review")
 puts "  ✓ status: receitas aplicadas, produto em revisão"
 
@@ -828,3 +871,7 @@ end
 # Receitas das três apostilas novas. Vêm depois de tudo porque as Fatias usam o
 # Pão de Ló Branco e o Recheio de Ameixa com Coco cadastrados acima.
 load Rails.root.join("db/seeds/nova_apostila_recipes.rb")
+
+# A calda do Bolo de Prestígio, que só existe depois da nova apostila.
+compose_product(Product.find_by!(name: "Bolo de Prestígio com Recheio de Coco"),
+                [ [ "Calda de Leite Condensado", 1, "unidade" ] ])
