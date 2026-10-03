@@ -23,6 +23,11 @@ class ProductComponent < ApplicationRecord
     component&.name
   end
 
+  # The value the component select sends ("Recipe-12"), to fill it back in.
+  def component_key
+    "#{component_type}-#{component_id}" if component_type.present? && component_id.present?
+  end
+
   def per_person?
     basis == "per_person"
   end

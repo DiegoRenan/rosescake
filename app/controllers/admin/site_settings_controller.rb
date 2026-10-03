@@ -1,5 +1,7 @@
 module Admin
   class SiteSettingsController < BaseController
+    include MeasureConversionSettings
+
     before_action :set_site_setting
     before_action :set_measure_conversions
 
@@ -15,17 +17,6 @@ module Admin
     end
 
     private
-
-    def set_measure_conversions
-      MeasureConversion.ensure_defaults!
-      positions = KitchenMeasure::CODES.each_with_index.to_h
-      by_position = ->(row) { positions.fetch(row.measure, positions.size) }
-
-      @default_conversions = MeasureConversion.defaults.sort_by(&by_position)
-      @exception_conversions = MeasureConversion.exceptions.includes(:ingredient)
-                                                .sort_by { |row| [ row.ingredient.name, by_position.(row) ] }
-      @new_measure_conversion = MeasureConversion.new(measure: "colher_sopa", unit: "g")
-    end
 
     def set_site_setting
       @site_setting = SiteSetting.instance

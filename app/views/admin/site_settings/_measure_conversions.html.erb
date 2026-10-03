@@ -18,11 +18,15 @@
               class: "grid grid-cols-[1fr_6rem_6rem_auto] items-center gap-3 px-4 py-2" do |f| %>
           <span class="text-sm font-medium text-stone-800">1 <%= conversion.measure_label.downcase %></span>
           <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+                autofocus: conversion.errors.any?,
                 aria: { label: "Quantidade de #{conversion.measure_label}" } %>
           <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
                 aria: { label: "Unidade de #{conversion.measure_label}" } %>
           <%= f.submit "Salvar",
                 class: "text-sm font-semibold text-rose-600 hover:text-rose-700 cursor-pointer bg-transparent" %>
+          <% if conversion.errors.any? %>
+            <div class="col-span-full"><%= render "admin/shared/form_errors", record: conversion %></div>
+          <% end %>
         <% end %>
       <% end %>
     </div>
@@ -33,7 +37,7 @@
     <% if exceptions.any? %>
       <div class="divide-y divide-stone-100 border border-stone-100 rounded-xl">
         <% exceptions.each do |conversion| %>
-          <div class="flex items-center gap-3 px-4 py-2">
+          <div class="flex flex-wrap items-center gap-3 px-4 py-2">
             <%= form_with model: conversion, url: admin_measure_conversion_path(conversion), method: :patch,
                   class: "flex-1 grid grid-cols-[1fr_6rem_6rem_auto] items-center gap-3" do |f| %>
               <span class="text-sm text-stone-800">
@@ -41,6 +45,7 @@
                 <span class="font-medium"><%= conversion.ingredient.name %></span>
               </span>
               <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+                    autofocus: conversion.errors.any?,
                     aria: { label: "Quantidade de #{conversion.measure_label} de #{conversion.ingredient.name}" } %>
               <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
                     aria: { label: "Unidade de #{conversion.measure_label} de #{conversion.ingredient.name}" } %>
@@ -50,6 +55,9 @@
             <%= button_to "Remover", admin_measure_conversion_path(conversion), method: :delete,
                   form_class: "inline", class: "text-sm text-stone-400 hover:text-red-600 cursor-pointer",
                   data: { turbo_confirm: "Remover a conversão de #{conversion.measure_label.downcase} de #{conversion.ingredient.name}?" } %>
+            <% if conversion.errors.any? %>
+              <div class="basis-full"><%= render "admin/shared/form_errors", record: conversion %></div>
+            <% end %>
           </div>
         <% end %>
       </div>
@@ -61,11 +69,13 @@
   <%= form_with model: new_conversion, url: admin_measure_conversions_path,
         class: "bg-stone-50 rounded-xl p-4 space-y-3" do |f| %>
     <p class="text-sm font-semibold text-stone-700">Nova exceção</p>
+    <%= render "admin/shared/form_errors", record: new_conversion %>
     <div class="grid sm:grid-cols-4 gap-3">
       <div class="sm:col-span-2">
         <%= f.label :ingredient_id, "Ingrediente", class: "block text-xs font-medium text-stone-600 mb-1" %>
         <%= f.collection_select :ingredient_id, Ingredient.active.order(:name), :id, :name,
-              { include_blank: "Selecione…" }, class: input_class, required: true %>
+              { include_blank: "Selecione…" }, class: input_class, required: true,
+              autofocus: new_conversion.errors.any? %>
       </div>
       <div>
         <%= f.label :measure, "Medida", class: "block text-xs font-medium text-stone-600 mb-1" %>

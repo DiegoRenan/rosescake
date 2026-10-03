@@ -36,7 +36,7 @@
       <% if @conversion_prompt %>
         <%= render "admin/recipes/conversion_prompt", recipe: @recipe, item: @new_item, conversion: @conversion_prompt %>
       <% end %>
-      <%= render "admin/recipes/add_item_form", recipe: @recipe, item: @new_item %>
+      <%= render "admin/recipes/add_item_form", recipe: @recipe, item: @new_item, conversion_prompt: @conversion_prompt %>
     </div>
 
     <% if @recipe.instructions.present? %>

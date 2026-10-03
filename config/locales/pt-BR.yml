@@ -70,7 +70,13 @@ pt-BR:
       product_component: Item da composição
       indirect_cost: Custo indireto
       order_item: Item da encomenda
+      measure_conversion: Medida caseira
     attributes:
+      measure_conversion:
+        measure: Medida
+        ingredient: Ingrediente
+        quantity: Quantidade
+        unit: Unidade
       indirect_cost:
         name: Nome
         kind: Tipo

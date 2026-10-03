@@ -41,6 +41,35 @@ RSpec.describe "Admin::MeasureConversions" do
       expect(conversion.reload.quantity).to eq(250)
     end
 
+    it "keeps a new exception as typed when it does not save" do
+      flour = create(:ingredient, base_unit: "kg")
+
+      expect {
+        post admin_measure_conversions_path, params: {
+          measure_conversion: { ingredient_id: flour.id, measure: "xicara", quantity: "0", unit: "g" }
+        }
+      }.not_to change(MeasureConversion.exceptions, :count)
+
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_measure_conversions_path}']")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(form.text).to include("Quantidade deve ser maior que 0")
+      expect(form.at_css("select[name='measure_conversion[ingredient_id]'] option[selected]")["value"]).to eq(flour.id.to_s)
+      expect(form.at_css("select[name='measure_conversion[measure]'] option[selected]")["value"]).to eq("xicara")
+    end
+
+    it "keeps an edited row as typed when it does not save" do
+      MeasureConversion.ensure_defaults!
+      conversion = MeasureConversion.defaults.find_by!(measure: "xicara")
+
+      patch admin_measure_conversion_path(conversion), params: { measure_conversion: { quantity: "-5", unit: "ml" } }
+
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_measure_conversion_path(conversion)}']")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(form.at_css("input[name='measure_conversion[quantity]']")["value"]).to eq("-5")
+      expect(form.text).to include("Quantidade deve ser maior que 0")
+      expect(conversion.reload.quantity).to be_positive
+    end
+
     it "explains why a default cannot be removed" do
       conversion = create(:measure_conversion)
 

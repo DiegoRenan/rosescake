@@ -29,7 +29,7 @@
       <% end %>
     </div>
 
-    <%= render "admin/orders/items", order: @order %>
+    <%= render "admin/orders/items", order: @order, new_item: @new_item || OrderItem.new(quantity: 1) %>
 
     <% if @order.cost_calculated? %>
       <%= render "admin/orders/cost_breakdown", order: @order %>

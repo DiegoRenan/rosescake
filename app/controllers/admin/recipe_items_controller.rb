@@ -12,10 +12,8 @@ module Admin
 
       if save_item
         redirect_to admin_recipe_path(@recipe), notice: created_notice
-      elsif @conversion&.errors&.any? || @item.needs_conversion?
-        render_conversion_prompt
       else
-        redirect_to admin_recipe_path(@recipe), alert: @item.errors.full_messages.to_sentence
+        render_recipe_screen
       end
     end
 
@@ -55,9 +53,12 @@ module Admin
         "#{helpers.quantity_with_unit(@conversion.quantity, @conversion.unit)}, salvo para as próximas receitas."
     end
 
-    # The same screen as RecipesController#show, with the line kept as typed.
-    def render_conversion_prompt
-      @conversion_prompt = @conversion || @item.missing_conversion
+    # The same screen as RecipesController#show, with the line kept as typed:
+    # either asking for the missing conversion or showing what is wrong with it.
+    def render_recipe_screen
+      if @conversion&.errors&.any? || @item.needs_conversion?
+        @conversion_prompt = @conversion || @item.missing_conversion
+      end
       @new_item = @item
       @recipe.items.reset
       @items = @recipe.items.includes(:component)
