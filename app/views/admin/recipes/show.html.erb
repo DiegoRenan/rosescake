@@ -1,7 +1,10 @@
 <% content_for :title, "#{@recipe.name} — Admin" %>
 <%= link_to "← Voltar", admin_recipes_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
-<div class="flex items-center justify-between mt-2 mb-6">
-  <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
+<div class="flex flex-wrap items-center justify-between gap-3 mt-2 mb-6">
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
+    <%= status_badge(@recipe) %>
+  </div>
   <%= link_to "Editar receita", edit_admin_recipe_path(@recipe),
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>

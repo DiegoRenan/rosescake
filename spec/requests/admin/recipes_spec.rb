@@ -31,6 +31,7 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include("Arroz")
       expect(response.body).to include("R$ 0,64")
       expect(response.body).to include("Custo por porção", "10 porções")
+      expect(response.body).to include("Completa")
     end
 
     it "shows a line in a household measure with its equivalent and cost" do
