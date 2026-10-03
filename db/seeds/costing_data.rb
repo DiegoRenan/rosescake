@@ -74,6 +74,39 @@ INGREDIENTS.each do |attrs|
   puts "  ✓ #{attrs[:name]}"
 end
 
+puts "Seeding household measure conversions..."
+
+# Tabela de medidas caseiras (Admin → Configurações). Os padrões são os volumes
+# da tabela de medidas da apostila (p. 8–9) e já vêm da migration; as exceções
+# são o peso de cada medida para os ingredientes secos, as mesmas usadas nas
+# conversões descritas nas notas das receitas abaixo.
+MeasureConversion.ensure_defaults!
+
+MEASURE_EXCEPTIONS = {
+  "Açúcar Cristal" => { "xicara" => 180, "colher_sopa" => 12, "colher_cha" => 4 },
+  "Açúcar Refinado" => { "xicara" => 180, "colher_sopa" => 12, "colher_cha" => 4 },
+  "Farinha de Trigo" => { "xicara" => 120, "colher_sopa" => 7.5 },
+  "Chocolate em Pó 50%" => { "colher_sopa" => 6 },
+  "Fermento em Pó Químico" => { "colher_sopa" => 12 },
+  "Amido de Milho" => { "colher_sopa" => 12 },
+  "Emulsificante" => { "colher_sopa" => 14 },
+  "Leite em Pó Integral" => { "xicara" => 100, "colher_sopa" => 6 },
+  "Bicarbonato de Sódio" => { "colher_cafe" => 3 },
+  "Margarina com Sal" => { "colher_sopa" => 15 },
+  "Limão" => { "colher_sopa" => 15 } # suco: 15 ml ≈ 15 g
+}.freeze
+
+MEASURE_EXCEPTIONS.each do |ingredient_name, measures|
+  ingredient = Ingredient.find_by!(name: ingredient_name)
+  measures.each do |measure, grams|
+    MeasureConversion.find_or_create_by!(ingredient: ingredient, measure: measure) do |conversion|
+      conversion.quantity = grams
+      conversion.unit = "g"
+    end
+  end
+  puts "  ✓ #{ingredient_name}"
+end
+
 puts "Seeding purchases..."
 
 # [ ingrediente, quantidade, unidade, valor pago, fornecedor, data ]
@@ -164,6 +197,8 @@ RECIPES = [
         • 1/2 colher de essência de baunilha — lida como colher de sopa, a
           mesma do emulsificante na linha de baixo: ≈ 7,5 ml
         • 1/2 colher de sopa de emulsificante (Sorvetina) ≈ 7 g
+        • 1/2 colher de fermento — também lida como colher de sopa (12 g,
+          como nas demais massas): ≈ 6 g
 
       Baunilha, emulsificante e açúcar refinado vêm da NFC-e 7237 de
       25/09/2026.
@@ -174,7 +209,7 @@ RECIPES = [
       [ "Ovo Branco Grande", 3, "unidade" ],
       [ "Farinha de Trigo", 130, "g" ],
       [ "Açúcar Refinado", 90, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Fermento em Pó Químico", 6, "g" ],
       [ "Essência de Baunilha", 7.5, "ml" ],
       [ "Emulsificante", 7, "g" ]
     ]
@@ -218,10 +253,11 @@ RECIPES = [
   # ingredientes que a fonte pede entram como `incomplete`.
   #
   # Conversão das medidas caseiras (a apostila declara "*Xícara 240ml" na página
-  # do Prestígio, que é a âncora do resto):
+  # do Prestígio, que é a âncora do resto). São os valores de MEASURE_EXCEPTIONS
+  # acima, a tabela de Admin → Configurações:
   #   1 xícara de farinha ≈ 120 g   1 xícara de açúcar ≈ 180 g
   #   1 xícara de óleo/leite = 240 ml
-  #   1 colher (sopa) de fermento ≈ 12 g   de cacau ≈ 7 g   de margarina ≈ 23 g
+  #   1 colher (sopa) de fermento ≈ 12 g   de cacau ≈ 6 g   de margarina ≈ 15 g
   #   1 colher (café) de bicarbonato ≈ 3 g   1 lata de leite condensado = 395 g
   # ---------------------------------------------------------------------------
   {
@@ -395,7 +431,7 @@ RECIPES = [
 
       Substituições aplicadas:
         • A fonte pede apenas "açúcar"; foi usado o "Açúcar Cristal" do cadastro.
-        • A fonte pede 4 colheres (sopa) de cacau em pó (~28 g); a produção usa
+        • A fonte pede 4 colheres (sopa) de cacau em pó (~24 g); a produção usa
           90 g do "Chocolate em Pó 50%" (item lançado à mão no admin).
 
       Conversões aplicadas (a fonte usa medidas caseiras; xícara = 240 ml

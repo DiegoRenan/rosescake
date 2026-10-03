@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_19_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -108,6 +108,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_120000) do
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_inquiries_on_created_at"
     t.index ["status"], name: "index_inquiries_on_status"
+  end
+
+  create_table "measure_conversions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "ingredient_id"
+    t.string "measure", null: false
+    t.decimal "quantity", precision: 12, scale: 4, null: false
+    t.string "unit", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id"], name: "index_measure_conversions_on_ingredient_id"
+    t.index ["measure", "ingredient_id"], name: "index_measure_conversions_on_measure_and_ingredient_id", unique: true
+    t.index ["measure"], name: "index_measure_conversions_on_default_measure", unique: true, where: "(ingredient_id IS NULL)"
+    t.check_constraint "quantity > 0::numeric", name: "measure_conversions_quantity_positive"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -261,6 +274,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "measure_conversions", "ingredients"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products", on_delete: :nullify
   add_foreign_key "orders", "users"

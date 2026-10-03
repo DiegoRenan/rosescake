@@ -98,6 +98,19 @@ RSpec.describe Ingredient do
       expect(ingredient.errors[:base_unit].join).to include("não pode mudar")
     end
 
+    it "counts a recipe line in a household measure by the unit it resolves to" do
+      ingredient = create(:ingredient, base_unit: "kg")
+      create(:measure_conversion, :for_ingredient, ingredient: ingredient, measure: "colher_sopa", quantity: 12)
+      create(:recipe_item, component: ingredient, quantity: 2, unit: "colher_sopa")
+
+      ingredient.base_unit = "g"
+      expect(ingredient).to be_valid
+
+      ingredient.base_unit = "unidade"
+      expect(ingredient).not_to be_valid
+      expect(ingredient.errors[:base_unit].join).to include("não pode mudar")
+    end
+
     it "is allowed on an ingredient with no dependent rows" do
       ingredient = create(:ingredient, base_unit: "kg")
       ingredient.base_unit = "unidade"

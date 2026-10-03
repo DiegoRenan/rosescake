@@ -8,6 +8,9 @@ class Ingredient < ApplicationRecord
   # cost — when that ingredient is deleted.
   has_many :recipe_items, as: :component, dependent: :restrict_with_error
   has_many :product_components, as: :component, dependent: :restrict_with_error
+  # How much a spoon or cup of THIS ingredient weighs, when it differs from the
+  # default volume of the measure.
+  has_many :measure_conversions, dependent: :destroy
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :base_unit, presence: true, inclusion: { in: MeasurementUnit::CODES }
@@ -62,7 +65,14 @@ class Ingredient < ApplicationRecord
                "não pode mudar para #{unit_label}: existem registros em #{incompatible.to_sentence}")
   end
 
+  # Recipe lines written in a household measure count in the unit the measure
+  # resolves to for this ingredient (a spoon of sugar is grams, of milk ml).
   def dependent_units
-    purchases.pluck(:unit) + recipe_items.pluck(:unit) + product_components.pluck(:unit)
+    conversions = MeasureConversion::Table.load
+    recipe_units = recipe_items.pluck(:unit).map do |unit|
+      KitchenMeasure.exists?(unit) ? conversions.resolved_unit(unit, self) : unit
+    end
+
+    purchases.pluck(:unit) + recipe_units + product_components.pluck(:unit)
   end
 end

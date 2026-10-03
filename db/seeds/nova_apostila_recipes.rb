@@ -12,10 +12,13 @@
 #   • tem outra pendência de custeio (`pendencias`, ex.: as Fatias, cuja apostila
 #     não diz quanto de massa e de recheio vai em cada uma).
 #
-# Mapeamento, conforme a tabela de medidas da própria apostila (p. 8–9):
+# Mapeamento, conforme a tabela de medidas da própria apostila (p. 8–9) — os
+# mesmos valores da tabela de medidas caseiras em Admin → Configurações
+# (MEASURE_EXCEPTIONS em costing_data.rb):
 #   xícara = 240 ml   c. sopa = 15 ml   c. chá = 5 ml
 #   açúcar: xícara = 180 g, c. sopa = 12 g, c. chá ≈ 4 g
 #   chocolate/cacau em pó: c. sopa = 6 g        farinha: c. sopa = 7,5 g
+#   fermento: c. sopa = 12 g ("1/2 colher" sem tipo é lida como c. sopa)
 #   lata de leite condensado = 395 g   lata de creme de leite = 300 g
 #   lata de doce de leite = 395 g      gema = 1 ovo
 # "Creme de leite 17%" é o de caixinha (Creme de Leite do cadastro). "Creme de
@@ -130,10 +133,10 @@ NOVA_APOSTILA_RECIPES = [
       [ "Farinha de Trigo", 130, "g" ],
       [ "Açúcar Refinado", 90, "g" ],
       [ "Emulsificante", 7, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ]
     ],
     faltam: [ "Cacau em pó Black — 2 colheres (~12 g)" ],
-    conversoes: [ "1/2 c. sopa de emulsificante ≈ 7 g", "1/2 colher de fermento ≈ 5 g" ],
+    conversoes: [ "1/2 c. sopa de emulsificante ≈ 7 g", "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 12 (\"Pão de Ló Black\") — IMG_2099"
   },
@@ -155,7 +158,7 @@ NOVA_APOSTILA_RECIPES = [
       [ "Essência de Baunilha", 7.5, "ml" ],
       [ "Emulsificante", 7, "g" ],
       [ "Chocolate em Pó 50%", 15, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ]
     ],
     faltam: [
       "Corante vermelho — quantidade não informada. O \"Corante em Gel\" do cadastro não tem cor " \
@@ -163,7 +166,7 @@ NOVA_APOSTILA_RECIPES = [
     ],
     trocas: [ "A fonte pede \"cacau em pó 50%\"; foi usado o \"Chocolate em Pó 50%\" do cadastro." ],
     conversoes: [ "1/2 colher de essência de baunilha ≈ 7,5 ml", "1/2 c. sopa de emulsificante ≈ 7 g",
-                  "1/2 colher de fermento ≈ 5 g" ],
+                  "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 14 (\"Pão de Ló Red Velvet\") — IMG_2100"
   },
@@ -182,11 +185,11 @@ NOVA_APOSTILA_RECIPES = [
       [ "Farinha de Trigo", 150, "g" ],
       [ "Açúcar Refinado", 130, "g" ],
       [ "Óleo de Soja", 120, "ml" ],
-      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Fermento em Pó Químico", 6, "g" ],
       [ "Cenoura", 150, "g" ]
     ],
     trocas: [ "A fonte pede apenas \"óleo\"; foi usado o \"Óleo de Soja\"." ],
-    conversoes: [ "1 cenoura média ≈ 150 g", "1/2 xícara de óleo = 120 ml", "1/2 colher de fermento ≈ 5 g" ],
+    conversoes: [ "1 cenoura média ≈ 150 g", "1/2 xícara de óleo = 120 ml", "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fonte: "1ª apostila fotografada, p. 15 (\"Pão de Ló de Cenoura\") — IMG_2101"
   },
   {
@@ -206,11 +209,11 @@ NOVA_APOSTILA_RECIPES = [
       [ "Açúcar Refinado", 90, "g" ],
       [ "Chocolate em Pó 50%", 9, "g" ],
       [ "Emulsificante", 7, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ]
     ],
     trocas: [ "A fonte aceita \"cacau em pó 35% ou 50%\"; foi usado o \"Chocolate em Pó 50%\"." ],
     conversoes: [ "1 e 1/2 c. sopa de cacau em pó ≈ 9 g", "1/2 c. sopa de emulsificante ≈ 7 g",
-                  "1/2 colher de fermento ≈ 5 g" ],
+                  "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 16 (\"Pão de Ló de Chocolate\") — IMG_2102"
   },
@@ -231,10 +234,10 @@ NOVA_APOSTILA_RECIPES = [
       [ "Açúcar Refinado", 200, "g" ],
       [ "Leite Integral", 100, "ml" ],
       [ "Essência de Baunilha", 7.5, "ml" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ]
     ],
     faltam: [ "Manteiga sem sal — 100 g", "Canela em pó — 1/2 colher (~3 g)" ],
-    conversoes: [ "1/2 c. sopa de essência de baunilha = 7,5 ml", "1/2 colher de fermento ≈ 5 g" ],
+    conversoes: [ "1/2 c. sopa de essência de baunilha = 7,5 ml", "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fonte: "1ª apostila fotografada, p. 17 (\"Pão de Ló de Churros\") — IMG_2103"
   },
   {
@@ -253,12 +256,12 @@ NOVA_APOSTILA_RECIPES = [
       [ "Farinha de Trigo", 130, "g" ],
       [ "Açúcar Refinado", 90, "g" ],
       [ "Emulsificante", 7, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ],
+      [ "Fermento em Pó Químico", 6, "g" ],
       [ "Limão", 15, "g" ]
     ],
     faltam: [ "Limão siciliano — raspas de 1 limão" ],
     conversoes: [ "Suco de 1/2 limão ≈ 15 ml ≈ 15 g", "1/2 c. sopa de emulsificante ≈ 7 g",
-                  "1/2 colher de fermento ≈ 5 g" ],
+                  "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 18 (\"Pão de Ló de Limão\") — IMG_2104"
   },
@@ -279,11 +282,11 @@ NOVA_APOSTILA_RECIPES = [
       [ "Açúcar Refinado", 90, "g" ],
       [ "Leite em Pó Integral", 50, "g" ],
       [ "Emulsificante", 7, "g" ],
-      [ "Fermento em Pó Químico", 5, "g" ]
+      [ "Fermento em Pó Químico", 6, "g" ]
     ],
     trocas: [ "A fonte pede \"leite Ninho em pó\"; foi usado o \"Leite em Pó Integral\" do cadastro." ],
     conversoes: [ "1/2 xícara de leite Ninho = 50 g (a própria fonte dá o peso)",
-                  "1/2 c. sopa de emulsificante ≈ 7 g", "1/2 colher de fermento ≈ 5 g" ],
+                  "1/2 c. sopa de emulsificante ≈ 7 g", "1/2 colher (sopa) de fermento ≈ 6 g" ],
     fora: [ "Água — 45 ml" ],
     fonte: "1ª apostila fotografada, p. 19 (\"Pão de Ló de Ninho\") — IMG_2105"
   },

@@ -62,6 +62,23 @@ module CostingHelper
   def quantity_with_unit(quantity, unit)
     return "—" if quantity.nil?
 
-    "#{number_with_precision(quantity, precision: 4, strip_insignificant_zeros: true)} #{unit}"
+    label = KitchenMeasure.exists?(unit) ? KitchenMeasure.fetch(unit).label.downcase : unit
+    "#{number_with_precision(quantity, precision: 4, strip_insignificant_zeros: true)} #{label}"
+  end
+
+  # What a line written in a household measure stands for, from the conversion
+  # table ("≈ 24 g"); nil for a line already in a standard unit.
+  def measure_equivalent(item, conversions = MeasureConversion::Table.load)
+    return unless KitchenMeasure.exists?(item.unit) && item.component.is_a?(Ingredient)
+
+    quantity, unit = conversions.resolve(item.quantity, measure: item.unit, ingredient: item.component)
+    "≈ #{quantity_with_unit(quantity, unit)}"
+  end
+
+  # Units a recipe line can be written in: the standard ones and, for
+  # ingredients, the household measures from the conversion table.
+  def recipe_item_unit_options(selected = nil)
+    grouped_options_for_select({ "Unidades" => MeasurementUnit.options_for_select,
+                                 "Medidas caseiras" => KitchenMeasure.options_for_select }, selected)
   end
 end

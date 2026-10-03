@@ -5,7 +5,9 @@ class RecipeItem < ApplicationRecord
   belongs_to :component, polymorphic: true
 
   validates :quantity, numericality: { greater_than: 0 }
-  validates :unit, presence: true, inclusion: { in: MeasurementUnit::CODES }
+  # Besides the standard units, a line can be written in a household measure
+  # ("2 colheres de sopa"); MeasureConversion says what that is in g or ml.
+  validates :unit, presence: true, inclusion: { in: MeasurementUnit::CODES + KitchenMeasure::CODES }
   # A polymorphic reference has no foreign key, so this inclusion is the only
   # thing keeping an arbitrary class out of the composition tree.
   validates :component_type, inclusion: { in: COMPONENT_TYPES }
@@ -33,12 +35,27 @@ class RecipeItem < ApplicationRecord
 
   def unit_must_match_component
     return if component.blank? || unit.blank?
+    return kitchen_measure_must_convert if KitchenMeasure.exists?(unit)
     return unless MeasurementUnit.exists?(unit)
 
     native_unit = self.class.native_unit_for(component)
     return if native_unit.blank? || MeasurementUnit.compatible?(unit, native_unit)
 
     errors.add(:unit, "não é compatível com a unidade de #{component_name} (#{native_unit})")
+  end
+
+  def kitchen_measure_must_convert
+    measure = KitchenMeasure.fetch(unit).label.downcase
+
+    unless component.is_a?(Ingredient)
+      errors.add(:unit, "#{measure} só vale para ingredientes; use a unidade de rendimento de #{component_name}")
+      return
+    end
+
+    return if MeasureConversion::Table.load.convertible?(unit, component)
+
+    errors.add(:unit, "#{measure} não tem conversão para #{component.unit_label}: cadastre em Configurações " \
+                      "quanto pesa 1 #{measure} de #{component_name}")
   end
 
   def must_not_create_cycle

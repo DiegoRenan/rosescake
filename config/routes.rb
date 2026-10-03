@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     end
     resources :inquiries, only: [ :index, :show, :update ]
     resource :site_settings, only: [ :edit, :update ]
+    resources :measure_conversions, only: %i[create update destroy]
 
     resources :ingredients
     resources :purchases, except: [ :show ]

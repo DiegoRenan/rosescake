@@ -21,8 +21,9 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-100">
+            <% conversions = MeasureConversion::Table.load %>
             <% @items.each do |item| %>
-              <%= render "item_row", recipe: @recipe, item: item, price_book: @price_book %>
+              <%= render "item_row", recipe: @recipe, item: item, price_book: @price_book, conversions: conversions %>
             <% end %>
           </tbody>
         </table>

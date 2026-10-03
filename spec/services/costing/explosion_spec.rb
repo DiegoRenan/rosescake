@@ -20,6 +20,22 @@ RSpec.describe Costing::Explosion do
       expect(lines.first.cost).to eq(BigDecimal("6.40"))
     end
 
+    it "converts household measures through the conversion table" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "unidade")
+      sugar = priced_ingredient(quantity: 1, amount: "5.00")
+      milk = priced_ingredient(base_unit: "l", quantity: 1, amount: "4.00")
+      create(:measure_conversion, :for_ingredient, ingredient: sugar, measure: "colher_sopa", quantity: 12)
+      create(:recipe_item, recipe: recipe, component: sugar, quantity: 2, unit: "colher_sopa")
+      create(:recipe_item, recipe: recipe, component: milk, quantity: 1, unit: "xicara")
+
+      lines = described_class.for_recipe(recipe).index_by(&:ingredient_id)
+
+      # 2 × 12 g of sugar; 1 cup of milk by the default 240 ml.
+      expect(lines[sugar.id].gross_quantity).to eq(BigDecimal("0.024"))
+      expect(lines[sugar.id].cost).to eq(BigDecimal("0.12"))
+      expect(lines[milk.id].gross_quantity).to eq(BigDecimal("0.24"))
+    end
+
     it "scales linearly with the number of batches" do
       recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
       rice = priced_ingredient(quantity: 5, amount: "32.00")

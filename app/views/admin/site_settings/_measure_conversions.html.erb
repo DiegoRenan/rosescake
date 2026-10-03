@@ -1,0 +1,88 @@
+<%# Tabela de medidas caseiras: o padrão de cada medida e as exceções por
+    ingrediente. É o que converte os itens de receita lançados em colher/xícara. %>
+<% input_class = "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+<section id="medidas-caseiras" class="bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-6 mt-8">
+  <div>
+    <h2 class="text-xl font-bold text-stone-800">Medidas caseiras</h2>
+    <p class="text-sm text-stone-500 mt-1">
+      Quanto vale cada colher ou xícara usada nas receitas. O padrão vale para todo ingrediente;
+      a exceção por ingrediente tem prioridade (1 colher de sopa de açúcar pesa 12 g, a de farinha 7,5 g).
+    </p>
+  </div>
+
+  <div>
+    <h3 class="text-sm font-semibold text-stone-700 mb-2">Conversão padrão</h3>
+    <div class="divide-y divide-stone-100 border border-stone-100 rounded-xl">
+      <% defaults.each do |conversion| %>
+        <%= form_with model: conversion, url: admin_measure_conversion_path(conversion), method: :patch,
+              class: "grid grid-cols-[1fr_6rem_6rem_auto] items-center gap-3 px-4 py-2" do |f| %>
+          <span class="text-sm font-medium text-stone-800">1 <%= conversion.measure_label.downcase %></span>
+          <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+                aria: { label: "Quantidade de #{conversion.measure_label}" } %>
+          <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
+                aria: { label: "Unidade de #{conversion.measure_label}" } %>
+          <%= f.submit "Salvar",
+                class: "text-sm font-semibold text-rose-600 hover:text-rose-700 cursor-pointer bg-transparent" %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div>
+    <h3 class="text-sm font-semibold text-stone-700 mb-2">Exceções por ingrediente</h3>
+    <% if exceptions.any? %>
+      <div class="divide-y divide-stone-100 border border-stone-100 rounded-xl">
+        <% exceptions.each do |conversion| %>
+          <div class="flex items-center gap-3 px-4 py-2">
+            <%= form_with model: conversion, url: admin_measure_conversion_path(conversion), method: :patch,
+                  class: "flex-1 grid grid-cols-[1fr_6rem_6rem_auto] items-center gap-3" do |f| %>
+              <span class="text-sm text-stone-800">
+                1 <%= conversion.measure_label.downcase %> de
+                <span class="font-medium"><%= conversion.ingredient.name %></span>
+              </span>
+              <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+                    aria: { label: "Quantidade de #{conversion.measure_label} de #{conversion.ingredient.name}" } %>
+              <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
+                    aria: { label: "Unidade de #{conversion.measure_label} de #{conversion.ingredient.name}" } %>
+              <%= f.submit "Salvar",
+                    class: "text-sm font-semibold text-rose-600 hover:text-rose-700 cursor-pointer bg-transparent" %>
+            <% end %>
+            <%= button_to "Remover", admin_measure_conversion_path(conversion), method: :delete,
+                  form_class: "inline", class: "text-sm text-stone-400 hover:text-red-600 cursor-pointer",
+                  data: { turbo_confirm: "Remover a conversão de #{conversion.measure_label.downcase} de #{conversion.ingredient.name}?" } %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-stone-500">Nenhuma exceção cadastrada: todos os ingredientes usam o padrão.</p>
+    <% end %>
+  </div>
+
+  <%= form_with model: new_conversion, url: admin_measure_conversions_path,
+        class: "bg-stone-50 rounded-xl p-4 space-y-3" do |f| %>
+    <p class="text-sm font-semibold text-stone-700">Nova exceção</p>
+    <div class="grid sm:grid-cols-4 gap-3">
+      <div class="sm:col-span-2">
+        <%= f.label :ingredient_id, "Ingrediente", class: "block text-xs font-medium text-stone-600 mb-1" %>
+        <%= f.collection_select :ingredient_id, Ingredient.active.order(:name), :id, :name,
+              { include_blank: "Selecione…" }, class: input_class, required: true %>
+      </div>
+      <div>
+        <%= f.label :measure, "Medida", class: "block text-xs font-medium text-stone-600 mb-1" %>
+        <%= f.select :measure, KitchenMeasure.options_for_select, {}, class: input_class %>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <%= f.label :quantity, "Vale", class: "block text-xs font-medium text-stone-600 mb-1" %>
+          <%= f.number_field :quantity, step: "0.0001", min: 0.0001, required: true, class: input_class %>
+        </div>
+        <div>
+          <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+          <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class %>
+        </div>
+      </div>
+    </div>
+    <%= f.submit "Adicionar exceção",
+          class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+  <% end %>
+</section>

@@ -86,5 +86,8 @@
       <%= f.submit "Salvar custos",
             class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
     <% end %>
+
+    <%= render "measure_conversions", defaults: @default_conversions, exceptions: @exception_conversions,
+          new_conversion: @new_measure_conversion %>
   </div>
 </div>
