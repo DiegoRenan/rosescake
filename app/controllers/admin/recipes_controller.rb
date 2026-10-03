@@ -34,7 +34,7 @@ module Admin
     def show
       @price_book = Costing::PriceBook.new
       @items = @recipe.items.includes(:component)
-      @new_item = @recipe.items.build(unit: "kg")
+      @new_item = @recipe.items.build
     end
 
     def new

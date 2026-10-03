@@ -33,6 +33,12 @@ class KitchenMeasure < Data.define(:code, :label, :default_quantity, :default_un
     ALL.map { |measure| [ measure.label, measure.code ] }
   end
 
+  # Whether a measure can ever be converted to `code`: only an ingredient in
+  # mass or volume can hold "1 colher" — there is no spoon of a box.
+  def self.convertible_to?(code)
+    TARGET_UNITS.any? { |target| MeasurementUnit.compatible?(code, target) }
+  end
+
   def self.target_unit_options
     MeasurementUnit.options_for_select.select { |_label, code| code.in?(TARGET_UNITS) }
   end

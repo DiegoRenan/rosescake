@@ -5,14 +5,18 @@ module CostingHelper
   # `usable_only` hides recipes that cannot be added to a product's composition.
   # The validation on ProductComponent is the real guard; this just keeps the
   # picker from offering something that would be rejected.
+  #
+  # Each option carries the unit its item is measured in (and, for an
+  # ingredient in mass or volume, that household measures apply), which the
+  # unit-select controller uses to narrow the unit select next to it.
   def component_options(selected: nil, include_recipes: true, except_recipe: nil, usable_only: false)
-    groups = { "Ingredientes" => Ingredient.active.ordered.map { |i| [ i.name, "Ingredient-#{i.id}" ] } }
+    groups = { "Ingredientes" => Ingredient.active.ordered.map { |i| [ i.name, "Ingredient-#{i.id}", unit_data(i) ] } }
 
     if include_recipes
       recipes = Recipe.active.ordered
       recipes = recipes.usable if usable_only
       recipes = recipes.reject { |recipe| recipe == except_recipe }
-      groups["Receitas"] = recipes.map { |recipe| [ "#{recipe.name} (receita)", "Recipe-#{recipe.id}" ] }
+      groups["Receitas"] = recipes.map { |recipe| [ "#{recipe.name} (receita)", "Recipe-#{recipe.id}", unit_data(recipe) ] }
     end
 
     grouped_options_for_select(groups, selected)
@@ -77,8 +81,22 @@ module CostingHelper
 
   # Units a recipe line can be written in: the standard ones and, for
   # ingredients, the household measures from the conversion table.
-  def recipe_item_unit_options(selected = nil)
-    grouped_options_for_select({ "Unidades" => MeasurementUnit.options_for_select,
-                                 "Medidas caseiras" => KitchenMeasure.options_for_select }, selected)
+  # Every unit, each tagged with its dimension, so the unit-select controller
+  # can keep only the ones that fit the chosen item. Without JavaScript the
+  # whole list shows and the model validation still rejects a wrong pick.
+  # `measures` adds the household measures, which only recipe items accept.
+  def unit_options(selected = nil, measures: false)
+    units = MeasurementUnit::ALL.map { |unit| [ unit.label, unit.code, { data: { dimension: unit.dimension } } ] }
+    return options_for_select(units, selected) unless measures
+
+    kitchen = KitchenMeasure::ALL.map { |measure| [ measure.label, measure.code, { data: { dimension: "kitchen" } } ] }
+    grouped_options_for_select({ "Unidades" => units, "Medidas caseiras" => kitchen }, selected)
+  end
+
+  # The data an item's option needs for the unit-select controller: its native
+  # unit, and whether a household measure can be converted for it.
+  def unit_data(component)
+    unit = RecipeItem.native_unit_for(component)
+    { data: { unit: unit, measures: component.is_a?(Ingredient) && KitchenMeasure.convertible_to?(unit) } }
   end
 end

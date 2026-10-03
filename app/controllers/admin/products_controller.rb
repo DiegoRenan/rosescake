@@ -15,7 +15,7 @@ module Admin
     def show
       @price_book = Costing::PriceBook.new
       @components = @product.components.includes(:component)
-      @new_component = @product.components.build(unit: "kg", basis: "fixed")
+      @new_component = @product.components.build(basis: "fixed")
       @people_count = params[:people_count].presence&.to_i
     end
 

@@ -2,7 +2,8 @@
     um botão mostra a escolha atual e abre um painel com a busca no topo e as
     opções filtradas embaixo. O <select> escondido continua sendo o que o form
     envia ("Recipe-12"/"Ingredient-3"); o combobox_controller só filtra as
-    opções dele e grava a escolhida. %>
+    opções dele e grava a escolhida. `select_data` acrescenta data attributes ao
+    <select> (o form de item usa para o unit-select ouvir a troca). %>
 <% base_id = "#{f.object_name}_component" %>
 <div class="relative" data-controller="combobox">
   <%= label_tag "#{base_id}_button", label, class: "block text-xs font-medium text-stone-600 mb-1" %>
@@ -16,7 +17,8 @@
     </svg>
   </button>
 
-  <%= f.select :component, options, { include_blank: "" }, class: "hidden", data: { combobox_target: "select" } %>
+  <%= f.select :component, options, { include_blank: "" }, class: "hidden",
+      data: { combobox_target: "select", **local_assigns.fetch(:select_data, {}) } %>
 
   <div id="<%= base_id %>_panel" hidden data-combobox-target="panel"
        class="absolute z-20 mt-2 w-full bg-white border border-stone-200 rounded-xl shadow-lg p-2">
