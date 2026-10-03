@@ -17,16 +17,22 @@
        ["Custos indiretos", admin_indirect_costs_path]
      ]],
      [nil, [
-       ["Configurações", edit_admin_site_settings_path]
+       # Its form posts to /admin/site_settings and conversions live under
+       # /admin/measure_conversions: light it on both.
+       ["Configurações", edit_admin_site_settings_path, [ admin_site_settings_path, admin_measure_conversions_path ]]
      ]]
    ] %>
 <% nav_groups.each do |group_label, entries| %>
   <% if group_label %>
     <p class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-stone-400"><%= group_label %></p>
   <% end %>
-  <% entries.each do |label, path| %>
+  <% entries.each do |label, path, sections = [ path ]| %>
+    <%# Lit on the section's inner screens too (/admin/products/3/edit), by path
+        prefix. The dashboard is the prefix of everything, so it only matches
+        itself. %>
+    <% active = path == admin_root_path ? current_page?(path) : sections.any? { |section| request.path == section || request.path.start_with?("#{section}/") } %>
     <%= link_to label, path,
-          aria: { current: current_page?(path) ? "page" : nil },
-          class: "block px-3 #{link_class} rounded-lg transition-colors #{current_page?(path) ? 'bg-rose-600 text-white' : 'hover:bg-stone-800'}" %>
+          aria: { current: active ? "page" : nil },
+          class: "block px-3 #{link_class} rounded-lg transition-colors #{active ? 'bg-rose-600 text-white' : 'hover:bg-stone-800'}" %>
   <% end %>
 <% end %>

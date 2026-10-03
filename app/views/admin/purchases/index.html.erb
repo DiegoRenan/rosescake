@@ -3,7 +3,7 @@
   <h1 class="text-2xl font-bold text-stone-800">
     Compras
     <% if @ingredient %>
-      <span class="text-stone-400 font-normal">— <%= @ingredient.name %></span>
+      <span class="text-stone-500 font-normal">— <%= @ingredient.name %></span>
     <% end %>
   </h1>
   <div class="flex items-center gap-3">
@@ -41,7 +41,7 @@
               <td class="px-5 py-3"><%= brl(purchase.amount_paid) %></td>
               <td class="px-5 py-3 font-medium">
                 <%= brl(purchase.unit_price) %>
-                <span class="text-stone-400">/ <%= MeasurementUnit.name_for(purchase.ingredient.base_unit) %></span>
+                <span class="text-stone-500">/ <%= MeasurementUnit.name_for(purchase.ingredient.base_unit) %></span>
               </td>
               <td class="px-5 py-3 text-stone-500"><%= purchase.supplier.presence || "—" %></td>
               <td class="px-5 py-3 text-right whitespace-nowrap">

@@ -2,7 +2,7 @@
   <td class="px-5 py-3 font-medium text-stone-800">
     <% if item.component.is_a?(Recipe) %>
       <%= link_to item.component_name, admin_recipe_path(item.component), class: "hover:text-rose-600" %>
-      <span class="ml-1 text-xs text-stone-400">receita</span>
+      <span class="ml-1 text-xs text-stone-500">receita</span>
     <% else %>
       <%= item.component_name %>
     <% end %>
@@ -13,7 +13,7 @@
   <td class="px-5 py-3 text-stone-500">
     <%= quantity_with_unit(item.quantity, item.unit) %>
     <% if (equivalent = measure_equivalent(item, conversions)) %>
-      <span class="block text-xs text-stone-400"><%= equivalent %></span>
+      <span class="block text-xs text-stone-500"><%= equivalent %></span>
     <% end %>
   </td>
   <td class="px-5 py-3">

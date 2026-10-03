@@ -1,0 +1,8 @@
+<%# Shown above a list filtered by `?status=` (encomendas, pedidos de orçamento):
+    says which status is showing and how to get back to the whole list. %>
+<% if status %>
+  <p class="mb-4 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+    Mostrando só <%= render "admin/orders/status_badge", status: status %>
+    <%= link_to "Ver todos", all_path, class: "inline-flex items-center min-h-11 font-medium text-rose-600 hover:text-rose-700" %>
+  </p>
+<% end %>
