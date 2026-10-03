@@ -10,7 +10,7 @@ RSpec.describe RecipeItem do
     subject { build(:recipe_item) }
 
     it { is_expected.to validate_numericality_of(:quantity).is_greater_than(0) }
-    it { is_expected.to validate_inclusion_of(:unit).in_array(MeasurementUnit::CODES) }
+    it { is_expected.to validate_inclusion_of(:unit).in_array(MeasurementUnit::CODES + KitchenMeasure::CODES) }
     it { is_expected.to validate_inclusion_of(:component_type).in_array(described_class::COMPONENT_TYPES) }
 
     it "rejects a second line for the same component" do
@@ -55,6 +55,36 @@ RSpec.describe RecipeItem do
 
       expect(item).not_to be_valid
       expect(item.errors[:unit].join).to include("não é compatível")
+    end
+  end
+
+  describe "household measures" do
+    it "accepts a measure that converts to the ingredient's base unit" do
+      sugar = create(:ingredient, base_unit: "kg")
+      create(:measure_conversion, :for_ingredient, ingredient: sugar, measure: "colher_sopa", quantity: 12)
+
+      expect(build(:recipe_item, component: sugar, quantity: 2, unit: "colher_sopa")).to be_valid
+    end
+
+    it "accepts the default volume for a liquid" do
+      milk = create(:ingredient, base_unit: "l")
+      expect(build(:recipe_item, component: milk, quantity: 1, unit: "xicara")).to be_valid
+    end
+
+    it "rejects a measure the table cannot convert, pointing to the settings" do
+      flour = create(:ingredient, base_unit: "kg")
+      item = build(:recipe_item, component: flour, quantity: 2, unit: "colher_sopa")
+
+      expect(item).not_to be_valid
+      expect(item.errors[:unit].join).to include("Configurações")
+    end
+
+    it "rejects a measure on a sub-recipe" do
+      sub_recipe = create(:recipe, yield_unit: "porcao")
+      item = build(:recipe_item, component: sub_recipe, unit: "xicara")
+
+      expect(item).not_to be_valid
+      expect(item.errors[:unit].join).to include("só vale para ingredientes")
     end
   end
 

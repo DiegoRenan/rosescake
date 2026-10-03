@@ -32,6 +32,20 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include("R$ 0,64")
     end
 
+    it "shows a line in a household measure with its equivalent and cost" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "unidade")
+      sugar = create(:ingredient, name: "Açúcar", base_unit: "kg")
+      create(:purchase, ingredient: sugar, quantity: 1, unit: "kg", amount_paid: "5.00")
+      create(:measure_conversion, :for_ingredient, ingredient: sugar, measure: "colher_sopa", quantity: 12)
+      create(:recipe_item, recipe: recipe, component: sugar, quantity: 2, unit: "colher_sopa")
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).to include("2 colher de sopa")
+      expect(response.body).to include("≈ 24 g")
+      expect(response.body).to include("R$ 0,12")
+    end
+
     it "warns about ingredients with no purchases" do
       recipe = create(:recipe)
       create(:recipe_item, recipe: recipe, component: create(:ingredient, name: "Sal"))

@@ -12,7 +12,7 @@
       </div>
       <div>
         <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
-        <%= f.select :unit, MeasurementUnit.options_for_select, {},
+        <%= f.select :unit, recipe_item_unit_options(f.object.unit), {},
               class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
       </div>
     </div>
@@ -29,6 +29,7 @@
     <p class="text-xs text-stone-500">
       A unidade precisa ser da mesma grandeza do item escolhido: kg/g para um ingrediente em quilos,
       litro/ml para líquidos, e a unidade de rendimento quando o item for outra receita.
+      Medidas caseiras (colher, xícara…) valem só para ingredientes e são convertidas pela tabela de Configurações.
     </p>
   <% end %>
 </div>

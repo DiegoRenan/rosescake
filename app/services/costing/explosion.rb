@@ -52,8 +52,11 @@ module Costing
       end
     end
 
-    def initialize(price_book = PriceBook.new)
+    # `conversions` is loaded on the first household measure met, so a tree
+    # written only in g/ml never queries it.
+    def initialize(price_book = PriceBook.new, conversions: nil)
       @price_book = price_book
+      @conversions = conversions
     end
 
     def product_lines(product, product_quantity = 1, people_count = nil)
@@ -93,6 +96,10 @@ module Costing
     end
 
     def ingredient_line(ingredient, quantity, unit, measured_cooked, path)
+      if KitchenMeasure.exists?(unit)
+        quantity, unit = conversions.resolve(quantity, measure: unit, ingredient: ingredient)
+      end
+
       net = MeasurementUnit.convert(quantity, from: unit, to: ingredient.base_unit)
 
       # Cooking factor first, and only when the quantity was written as the
@@ -114,6 +121,10 @@ module Costing
         cost: cost,
         path: path
       )
+    end
+
+    def conversions
+      @conversions ||= MeasureConversion::Table.load
     end
 
     def recipe_lines(recipe, quantity, unit, stack, path)

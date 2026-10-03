@@ -10,10 +10,15 @@
       <span class="ml-1 text-xs text-amber-600">já pronto</span>
     <% end %>
   </td>
-  <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(item.quantity, item.unit) %></td>
+  <td class="px-5 py-3 text-stone-500">
+    <%= quantity_with_unit(item.quantity, item.unit) %>
+    <% if (equivalent = measure_equivalent(item, conversions)) %>
+      <span class="block text-xs text-stone-400"><%= equivalent %></span>
+    <% end %>
+  </td>
   <td class="px-5 py-3">
-    <% lines = Costing::Explosion.new(price_book).call(item.component, item.quantity, item.unit,
-                                                       measured_cooked: item.measured_cooked) %>
+    <% lines = Costing::Explosion.new(price_book, conversions: conversions).call(item.component, item.quantity, item.unit,
+                                                                                   measured_cooked: item.measured_cooked) %>
     <%= brl(lines.sum(BigDecimal(0), &:cost)) %>
   </td>
   <td class="px-5 py-3 text-right whitespace-nowrap">
