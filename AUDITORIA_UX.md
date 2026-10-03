@@ -19,6 +19,43 @@ parcialmente mitigada, ver achado 11); status de custeio — vale e é pior que 
 
 ---
 
+## Andamento (atualizado em 03/10/2026)
+
+Os `arquivo:linha` dos achados abaixo são de quando a auditoria foi feita; os já
+corrigidos mudaram o código em volta, então confira antes de usar como referência.
+
+**Feito**
+
+| Achado | O que foi feito | PR |
+|---|---|---|
+| 1. Menu no celular | Botão de menu no header abre os mesmos grupos do aside | #27 |
+| 2. Tabelas cortadas | Cada tabela do admin num `overflow-x-auto` próprio (o card mantém `overflow-hidden` por causa do combobox) | #30 |
+| 3. Status de custeio | Selo ao lado do título da receita e do produto; aviso acima de "Usar como preço de venda" quando o produto não está completo | #32 |
+| 4. Unidade crua e "Inquéritos" | `MeasurementUnit.name_for` (singular/plural) no `quantity_with_unit` e nos pontos que mostravam o código; "Pedidos de orçamento" em todo o admin | #32 |
+| 5. Compra de nota fiscal — parcial | "Salvar e lançar outra" com data e fornecedor preservados (#32); unidade filtrada pelo ingrediente (#31) | #31, #32 |
+| 8. Medida caseira sem conversão | Pergunta "Quanto pesa 1 colher de sopa de Farinha?" na própria receita; salva a exceção e o item juntos | #28 |
+| 9. Erro de composição apaga o digitado | Itens de receita, componentes de produto, itens de encomenda e medidas caseiras re-renderizam com 422, valores preservados e erro junto do form | #29 |
+| 10. Unidade sempre "kg" | `unit_select_controller.js` deixa só as unidades compatíveis com o item e marca a nativa (receita, produto, compra) | #31 |
+
+**Falta**
+
+- **5 (resto):** combobox com busca no ingrediente da compra (generalizar `_component_combobox`).
+- **6.** Dashboard com pedidos de orçamento pendentes, encomendas pendentes com link e atalhos.
+- **7.** `text-stone-400` → `text-stone-500` em texto informativo.
+- **11.** Entrada numérica aceitando "1/2", "1 1/2" e vírgula.
+- **12.** Tabela de medidas caseiras empilhada abaixo de `sm`.
+- **13.** Aviso de custo da encomenda desatualizado após mudar itens.
+- **14 a 17 (Talvez):** destaque do menu por prefixo, `tel:`/`mailto:`/WhatsApp nos
+  pedidos de orçamento, identidade da página de Configurações, alvos de toque maiores.
+- **Medidas caseiras no plural:** ainda aparece "2 colher de sopa" (o #32 só tratou as
+  unidades).
+- **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
+
+Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
+principalmente no filtro de unidades (#31) e nas tabelas (#30).
+
+---
+
 ## Fazer agora
 
 ### 1. [Navegação] Painel admin sem menu no celular
