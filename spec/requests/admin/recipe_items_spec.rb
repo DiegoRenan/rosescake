@@ -57,6 +57,55 @@ RSpec.describe "Admin::RecipeItems" do
       expect(flash[:alert]).to include("circular")
     end
 
+    context "with a household measure the ingredient has no conversion for" do
+      let(:flour) { create(:ingredient, name: "Farinha", base_unit: "kg") }
+      let(:item_params) { { component: "Ingredient-#{flour.id}", quantity: "2", unit: "colher_sopa" } }
+
+      it "asks how much one measure weighs, keeping the line as typed" do
+        expect {
+          post admin_recipe_items_path(recipe), params: { recipe_item: item_params }
+        }.not_to change(RecipeItem, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Quanto pesa 1 colher de sopa de Farinha?")
+        expect(response.body).to include(%(value="Ingredient-#{flour.id}"))
+      end
+
+      it "saves the answer as an exception for the ingredient and adds the line" do
+        expect {
+          post admin_recipe_items_path(recipe), params: {
+            recipe_item: item_params, measure_conversion: { quantity: "7.5", unit: "g" }
+          }
+        }.to change(RecipeItem, :count).by(1).and change(MeasureConversion.exceptions, :count).by(1)
+
+        expect(response).to redirect_to(admin_recipe_path(recipe))
+        expect(flash[:notice]).to include("1 colher de sopa de Farinha = 7,5 g")
+        expect(MeasureConversion.exceptions.last).to have_attributes(measure: "colher_sopa", ingredient: flour)
+      end
+
+      it "takes the measure and the ingredient from the line, not the request" do
+        other = create(:ingredient, base_unit: "kg")
+
+        post admin_recipe_items_path(recipe), params: {
+          recipe_item: item_params,
+          measure_conversion: { quantity: "7.5", unit: "g", measure: "xicara", ingredient_id: other.id }
+        }
+
+        expect(MeasureConversion.exceptions.last).to have_attributes(measure: "colher_sopa", ingredient: flour)
+      end
+
+      it "saves nothing when the answer does not fit the ingredient" do
+        expect {
+          post admin_recipe_items_path(recipe), params: {
+            recipe_item: item_params, measure_conversion: { quantity: "15", unit: "ml" }
+          }
+        }.not_to change { [ RecipeItem.count, MeasureConversion.count ] }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("não é compatível")
+      end
+    end
+
     it "refuses a component type outside the whitelist" do
       product = create(:product)
 

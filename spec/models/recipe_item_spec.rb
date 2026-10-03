@@ -79,6 +79,31 @@ RSpec.describe RecipeItem do
       expect(item.errors[:unit].join).to include("Configurações")
     end
 
+    it "flags a missing conversion as the only thing to fix" do
+      flour = create(:ingredient, base_unit: "kg")
+      item = build(:recipe_item, component: flour, quantity: 2, unit: "colher_sopa")
+
+      item.validate
+      expect(item.needs_conversion?).to be(true)
+    end
+
+    it "does not offer the conversion when something else is wrong too" do
+      flour = create(:ingredient, base_unit: "kg")
+      item = build(:recipe_item, component: flour, quantity: 0, unit: "colher_sopa")
+
+      item.validate
+      expect(item.needs_conversion?).to be(false)
+    end
+
+    it "suggests the missing exception in the ingredient's own dimension" do
+      flour = create(:ingredient, base_unit: "kg")
+      oil = create(:ingredient, base_unit: "l")
+
+      flour_conversion = build(:recipe_item, component: flour, unit: "colher_sopa").missing_conversion
+      expect(flour_conversion).to have_attributes(measure: "colher_sopa", ingredient: flour, unit: "g")
+      expect(build(:recipe_item, component: oil, unit: "pitada").missing_conversion.unit).to eq("ml")
+    end
+
     it "rejects a measure on a sub-recipe" do
       sub_recipe = create(:recipe, yield_unit: "porcao")
       item = build(:recipe_item, component: sub_recipe, unit: "xicara")
