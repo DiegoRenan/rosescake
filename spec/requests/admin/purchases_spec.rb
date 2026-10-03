@@ -54,6 +54,28 @@ RSpec.describe "Admin::Purchases" do
       expect(response).to redirect_to(admin_purchases_path)
     end
 
+    it "goes back to a new purchase with the receipt's date and supplier when asked" do
+      ingredient = create(:ingredient, name: "Picanha", base_unit: "kg")
+      date = Date.new(2026, 9, 30)
+
+      post admin_purchases_path, params: {
+        another: "Salvar e lançar outra",
+        purchase: {
+          ingredient_id: ingredient.id, quantity: "12", unit: "kg",
+          amount_paid: "720.00", supplier: "Açougue", purchased_on: date.to_s
+        }
+      }
+
+      expect(response).to redirect_to(new_admin_purchase_path(purchased_on: date, supplier: "Açougue"))
+      expect(flash[:notice]).to eq("Compra registrada: 12 kg de Picanha. Lance a próxima.")
+
+      follow_redirect!
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("input[name='purchase[purchased_on]']")["value"]).to eq("2026-09-30")
+      expect(form.at_css("input[name='purchase[supplier]']")["value"]).to eq("Açougue")
+      expect(form.at_css("select[name='purchase[ingredient_id]'] option[selected]")).to be_nil
+    end
+
     it "rejects a unit from another dimension" do
       ingredient = create(:ingredient, base_unit: "kg")
 
