@@ -9,7 +9,7 @@ module Admin
       if @component.save
         redirect_to admin_product_path(@product), notice: "Item adicionado à composição."
       else
-        redirect_to admin_product_path(@product), alert: @component.errors.full_messages.to_sentence
+        render_product_screen
       end
     end
 
@@ -22,6 +22,15 @@ module Admin
     end
 
     private
+
+    # The same screen as ProductsController#show, with the line kept as typed.
+    def render_product_screen
+      @new_component = @component
+      @product.components.reset
+      @components = @product.components.includes(:component)
+      @price_book = Costing::PriceBook.new
+      render "admin/products/show", status: :unprocessable_entity
+    end
 
     def set_product
       @product = Product.find(params[:product_id])

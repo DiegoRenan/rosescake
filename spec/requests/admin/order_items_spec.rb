@@ -42,7 +42,19 @@ RSpec.describe "Admin::OrderItems" do
         post admin_order_items_path(order), params: { order_item: { product_id: "", quantity: 1 } }
       }.not_to change(OrderItem, :count)
 
-      expect(flash[:alert]).to be_present
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Produto não pode ficar em branco")
+    end
+
+    it "keeps what was typed when the line does not save" do
+      product = create(:product)
+
+      post admin_order_items_path(order), params: { order_item: { product_id: product.id, quantity: 0 } }
+
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_order_items_path(order)}']")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(form.at_css("select[name='order_item[product_id]'] option[selected]")["value"]).to eq(product.id.to_s)
+      expect(form.at_css("input[name='order_item[quantity]']")["value"]).to eq("0")
     end
   end
 

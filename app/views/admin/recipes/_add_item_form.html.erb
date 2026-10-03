@@ -1,5 +1,7 @@
 <div class="border-t border-stone-100 bg-stone-50 rounded-b-2xl px-5 py-4">
   <%= form_with model: item, url: admin_recipe_items_path(recipe), class: "space-y-3" do |f| %>
+    <%# The conversion prompt above already explains a line that only lacks one. %>
+    <%= render "admin/shared/form_errors", record: item unless local_assigns[:conversion_prompt] %>
     <div class="grid md:grid-cols-4 gap-3">
       <div class="md:col-span-2">
         <%= render "admin/shared/component_combobox", f: f, label: "Ingrediente ou receita",

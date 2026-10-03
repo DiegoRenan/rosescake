@@ -60,10 +60,11 @@
 
       <div class="border-t border-stone-100 bg-stone-50 rounded-b-2xl px-5 py-4">
         <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3" do |f| %>
+          <%= render "admin/shared/form_errors", record: @new_component %>
           <div class="grid md:grid-cols-4 gap-3">
             <div class="md:col-span-2">
               <%= render "admin/shared/component_combobox", f: f, label: "Receita ou ingrediente",
-                    options: component_options(usable_only: true) %>
+                    options: component_options(selected: @new_component.component_key, usable_only: true) %>
             </div>
             <div>
               <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>

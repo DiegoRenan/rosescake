@@ -65,7 +65,24 @@ RSpec.describe "Admin::ProductComponents" do
         }
       }.not_to change(ProductComponent, :count)
 
-      expect(flash[:alert]).to include("não é compatível")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("não é compatível")
+    end
+
+    it "keeps what was typed when the line does not save" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      post admin_product_components_path(product), params: {
+        product_component: {
+          component: "Ingredient-#{ingredient.id}", quantity: "0.3", unit: "l", basis: "per_person"
+        }
+      }
+
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_product_components_path(product)}']")
+      expect(form.at_css("option[selected][value='Ingredient-#{ingredient.id}']")).to be_present
+      expect(form.at_css("input[name='product_component[quantity]']")["value"]).to eq("0.3")
+      expect(form.at_css("select[name='product_component[unit]'] option[selected]")["value"]).to eq("l")
+      expect(form.at_css("select[name='product_component[basis]'] option[selected]")["value"]).to eq("per_person")
     end
 
     it "refuses to add an incomplete recipe" do
@@ -79,7 +96,8 @@ RSpec.describe "Admin::ProductComponents" do
         }
       }.not_to change(ProductComponent, :count)
 
-      expect(flash[:alert]).to include("está incompleta")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("está incompleta")
     end
 
     it "does not offer an incomplete recipe in the picker" do

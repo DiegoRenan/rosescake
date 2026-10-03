@@ -2,6 +2,8 @@ module Admin
   # The household measure table lives on the settings page; every action here
   # goes back to it.
   class MeasureConversionsController < BaseController
+    include MeasureConversionSettings
+
     before_action :set_measure_conversion, only: %i[update destroy]
 
     def create
@@ -11,7 +13,7 @@ module Admin
       if @measure_conversion.save
         redirect_to settings_path, notice: "Conversão de #{@measure_conversion.measure_label} cadastrada."
       else
-        redirect_to settings_path, alert: @measure_conversion.errors.full_messages.to_sentence
+        render_settings(new_conversion: @measure_conversion)
       end
     end
 
@@ -19,7 +21,7 @@ module Admin
       if @measure_conversion.update(update_params)
         redirect_to settings_path, notice: "Conversão de #{@measure_conversion.measure_label} atualizada."
       else
-        redirect_to settings_path, alert: @measure_conversion.errors.full_messages.to_sentence
+        render_settings(edited: @measure_conversion)
       end
     end
 
@@ -36,6 +38,14 @@ module Admin
     def set_measure_conversion
       @measure_conversion = MeasureConversion.find(params[:id])
       authorize @measure_conversion
+    end
+
+    # The settings page, with the row that did not save kept as typed. Nothing
+    # was typed into a removal, so destroy still redirects with the reason.
+    def render_settings(**rows)
+      @site_setting = SiteSetting.instance
+      set_measure_conversions(**rows)
+      render "admin/site_settings/edit", status: :unprocessable_entity
     end
 
     def settings_path

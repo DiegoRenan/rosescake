@@ -40,8 +40,21 @@ RSpec.describe "Admin::RecipeItems" do
         }
       }.not_to change(RecipeItem, :count)
 
-      expect(response).to redirect_to(admin_recipe_path(recipe))
-      expect(flash[:alert]).to include("não é compatível")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("não é compatível")
+    end
+
+    it "keeps what was typed when the line does not save" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      post admin_recipe_items_path(recipe), params: {
+        recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "1.25", unit: "l" }
+      }
+
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_recipe_items_path(recipe)}']")
+      expect(form.at_css("option[selected][value='Ingredient-#{ingredient.id}']")).to be_present
+      expect(form.at_css("input[name='recipe_item[quantity]']")["value"]).to eq("1.25")
+      expect(form.at_css("select[name='recipe_item[unit]'] option[selected]")["value"]).to eq("l")
     end
 
     it "rejects a component that would create a cycle" do
@@ -54,7 +67,8 @@ RSpec.describe "Admin::RecipeItems" do
         }
       }.not_to change(RecipeItem, :count)
 
-      expect(flash[:alert]).to include("circular")
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("circular")
     end
 
     context "with a household measure the ingredient has no conversion for" do

@@ -20,7 +20,7 @@ module Admin
       if @item.save
         redirect_to admin_order_path(@order), notice: "Item adicionado à encomenda."
       else
-        redirect_to admin_order_path(@order), alert: @item.errors.full_messages.to_sentence
+        render_order_screen
       end
     end
 
@@ -33,6 +33,13 @@ module Admin
     end
 
     private
+
+    # The same screen as OrdersController#show, with the line kept as typed.
+    def render_order_screen
+      @new_item = @item
+      @order.items.reset
+      render "admin/orders/show", status: :unprocessable_entity
+    end
 
     def set_order
       @order = Order.find(params[:order_id])
