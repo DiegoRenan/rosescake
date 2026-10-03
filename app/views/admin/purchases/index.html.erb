@@ -17,43 +17,45 @@
 
 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
   <% if @purchases.any? %>
-    <table class="w-full text-sm">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Data</th>
-          <th class="px-5 py-2 font-medium">Ingrediente</th>
-          <th class="px-5 py-2 font-medium">Quantidade</th>
-          <th class="px-5 py-2 font-medium">Valor pago</th>
-          <th class="px-5 py-2 font-medium">Preço unitário</th>
-          <th class="px-5 py-2 font-medium">Fornecedor</th>
-          <th class="px-5 py-2 font-medium"></th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% @purchases.each do |purchase| %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
-            <td class="px-5 py-3 whitespace-nowrap"><%= l(purchase.purchased_on) %></td>
-            <td class="px-5 py-3 font-medium text-stone-800"><%= purchase.ingredient.name %></td>
-            <td class="px-5 py-3 text-stone-500">
-              <%= number_with_precision(purchase.quantity, precision: 4, strip_insignificant_zeros: true) %>
-              <%= purchase.unit %>
-            </td>
-            <td class="px-5 py-3"><%= brl(purchase.amount_paid) %></td>
-            <td class="px-5 py-3 font-medium">
-              <%= brl(purchase.unit_price) %>
-              <span class="text-stone-400">/ <%= purchase.ingredient.base_unit %></span>
-            </td>
-            <td class="px-5 py-3 text-stone-500"><%= purchase.supplier.presence || "—" %></td>
-            <td class="px-5 py-3 text-right whitespace-nowrap">
-              <%= link_to "Editar", edit_admin_purchase_path(purchase), class: "text-rose-600 hover:text-rose-700 font-medium" %>
-              <%= button_to "Remover", admin_purchase_path(purchase), method: :delete,
-                    form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
-                    data: { turbo_confirm: "Remover esta compra?" } %>
-            </td>
+            <th class="px-5 py-2 font-medium">Data</th>
+            <th class="px-5 py-2 font-medium">Ingrediente</th>
+            <th class="px-5 py-2 font-medium">Quantidade</th>
+            <th class="px-5 py-2 font-medium">Valor pago</th>
+            <th class="px-5 py-2 font-medium">Preço unitário</th>
+            <th class="px-5 py-2 font-medium">Fornecedor</th>
+            <th class="px-5 py-2 font-medium"></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          <% @purchases.each do |purchase| %>
+            <tr>
+              <td class="px-5 py-3 whitespace-nowrap"><%= l(purchase.purchased_on) %></td>
+              <td class="px-5 py-3 font-medium text-stone-800"><%= purchase.ingredient.name %></td>
+              <td class="px-5 py-3 text-stone-500">
+                <%= number_with_precision(purchase.quantity, precision: 4, strip_insignificant_zeros: true) %>
+                <%= purchase.unit %>
+              </td>
+              <td class="px-5 py-3"><%= brl(purchase.amount_paid) %></td>
+              <td class="px-5 py-3 font-medium">
+                <%= brl(purchase.unit_price) %>
+                <span class="text-stone-400">/ <%= purchase.ingredient.base_unit %></span>
+              </td>
+              <td class="px-5 py-3 text-stone-500"><%= purchase.supplier.presence || "—" %></td>
+              <td class="px-5 py-3 text-right whitespace-nowrap">
+                <%= link_to "Editar", edit_admin_purchase_path(purchase), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= button_to "Remover", admin_purchase_path(purchase), method: :delete,
+                      form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                      data: { turbo_confirm: "Remover esta compra?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="px-5 py-6 text-stone-500 text-sm">Nenhuma compra registrada.</p>
   <% end %>

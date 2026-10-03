@@ -12,45 +12,47 @@
 
 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
   <% if @indirect_costs.any? %>
-    <table class="w-full text-sm">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Nome</th>
-          <th class="px-5 py-2 font-medium">Tipo</th>
-          <th class="px-5 py-2 font-medium">Valor</th>
-          <th class="px-5 py-2 font-medium">Ativo</th>
-          <th class="px-5 py-2 font-medium"></th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% @indirect_costs.each do |indirect_cost| %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
-            <td class="px-5 py-3 font-medium text-stone-800"><%= indirect_cost.name %></td>
-            <td class="px-5 py-3 text-stone-500"><%= indirect_cost.kind_label %></td>
-            <td class="px-5 py-3">
-              <% if indirect_cost.percentage? %>
-                <%= number_to_percentage(indirect_cost.value, precision: 2) %>
-              <% else %>
-                <%= brl(indirect_cost.value) %>
-              <% end %>
-            </td>
-            <td class="px-5 py-3">
-              <% if indirect_cost.active? %>
-                <span class="text-green-600">Sim</span>
-              <% else %>
-                <span class="text-stone-400">Não</span>
-              <% end %>
-            </td>
-            <td class="px-5 py-3 text-right whitespace-nowrap">
-              <%= link_to "Editar", edit_admin_indirect_cost_path(indirect_cost), class: "text-rose-600 hover:text-rose-700 font-medium" %>
-              <%= button_to "Remover", admin_indirect_cost_path(indirect_cost), method: :delete,
-                    form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
-                    data: { turbo_confirm: "Remover #{indirect_cost.name}?" } %>
-            </td>
+            <th class="px-5 py-2 font-medium">Nome</th>
+            <th class="px-5 py-2 font-medium">Tipo</th>
+            <th class="px-5 py-2 font-medium">Valor</th>
+            <th class="px-5 py-2 font-medium">Ativo</th>
+            <th class="px-5 py-2 font-medium"></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          <% @indirect_costs.each do |indirect_cost| %>
+            <tr>
+              <td class="px-5 py-3 font-medium text-stone-800"><%= indirect_cost.name %></td>
+              <td class="px-5 py-3 text-stone-500"><%= indirect_cost.kind_label %></td>
+              <td class="px-5 py-3">
+                <% if indirect_cost.percentage? %>
+                  <%= number_to_percentage(indirect_cost.value, precision: 2) %>
+                <% else %>
+                  <%= brl(indirect_cost.value) %>
+                <% end %>
+              </td>
+              <td class="px-5 py-3">
+                <% if indirect_cost.active? %>
+                  <span class="text-green-600">Sim</span>
+                <% else %>
+                  <span class="text-stone-400">Não</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3 text-right whitespace-nowrap">
+                <%= link_to "Editar", edit_admin_indirect_cost_path(indirect_cost), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= button_to "Remover", admin_indirect_cost_path(indirect_cost), method: :delete,
+                      form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                      data: { turbo_confirm: "Remover #{indirect_cost.name}?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="px-5 py-6 text-stone-500 text-sm">Nenhum custo indireto cadastrado.</p>
   <% end %>

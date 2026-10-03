@@ -4,30 +4,32 @@
 
 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
   <% if @inquiries.any? %>
-    <table class="w-full text-sm">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Nome</th>
-          <th class="px-5 py-2 font-medium">Contato</th>
-          <th class="px-5 py-2 font-medium">Data do evento</th>
-          <th class="px-5 py-2 font-medium">Status</th>
-          <th class="px-5 py-2 font-medium"></th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% @inquiries.each do |inquiry| %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
-            <td class="px-5 py-3 text-stone-800"><%= inquiry.name %></td>
-            <td class="px-5 py-3 text-stone-500"><%= inquiry.email %><br><%= inquiry.phone %></td>
-            <td class="px-5 py-3 text-stone-500"><%= inquiry.event_date ? l(inquiry.event_date) : "—" %></td>
-            <td class="px-5 py-3"><%= render "admin/orders/status_badge", status: inquiry.status %></td>
-            <td class="px-5 py-3 text-right">
-              <%= link_to "Ver", admin_inquiry_path(inquiry), class: "text-rose-600 hover:text-rose-700 font-medium" %>
-            </td>
+            <th class="px-5 py-2 font-medium">Nome</th>
+            <th class="px-5 py-2 font-medium">Contato</th>
+            <th class="px-5 py-2 font-medium">Data do evento</th>
+            <th class="px-5 py-2 font-medium">Status</th>
+            <th class="px-5 py-2 font-medium"></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          <% @inquiries.each do |inquiry| %>
+            <tr>
+              <td class="px-5 py-3 text-stone-800"><%= inquiry.name %></td>
+              <td class="px-5 py-3 text-stone-500"><%= inquiry.email %><br><%= inquiry.phone %></td>
+              <td class="px-5 py-3 text-stone-500"><%= inquiry.event_date ? l(inquiry.event_date) : "—" %></td>
+              <td class="px-5 py-3"><%= render "admin/orders/status_badge", status: inquiry.status %></td>
+              <td class="px-5 py-3 text-right">
+                <%= link_to "Ver", admin_inquiry_path(inquiry), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="px-5 py-6 text-stone-500 text-sm">Nenhum inquérito recebido.</p>
   <% end %>

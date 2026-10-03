@@ -40,43 +40,47 @@
 
   <% indirect = Array(breakdown["indirect"]).reject { |row| money.(row["amount"]).to_d.zero? } %>
   <% if indirect.any? %>
-    <table class="w-full text-sm">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Custo indireto</th>
-          <th class="px-5 py-2 font-medium">Valor</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% indirect.each do |row| %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
-            <td class="px-5 py-3 text-stone-700"><%= t("costs.indirect_cost.kind.#{row['kind']}") %></td>
-            <td class="px-5 py-3"><%= brl(money.(row["amount"])) %></td>
+            <th class="px-5 py-2 font-medium">Custo indireto</th>
+            <th class="px-5 py-2 font-medium">Valor</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          <% indirect.each do |row| %>
+            <tr>
+              <td class="px-5 py-3 text-stone-700"><%= t("costs.indirect_cost.kind.#{row['kind']}") %></td>
+              <td class="px-5 py-3"><%= brl(money.(row["amount"])) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% end %>
 
   <% ingredients = Array(breakdown["ingredients"]) %>
   <% if ingredients.any? %>
-    <table class="w-full text-sm border-t border-stone-100">
-      <thead class="text-left text-stone-500 bg-stone-50">
-        <tr>
-          <th class="px-5 py-2 font-medium">Ingrediente</th>
-          <th class="px-5 py-2 font-medium">Quantidade a comprar</th>
-          <th class="px-5 py-2 font-medium">Custo</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-stone-100">
-        <% ingredients.each do |row| %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-t border-stone-100">
+        <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
-            <td class="px-5 py-3 font-medium text-stone-800"><%= row["name"] %></td>
-            <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(money.(row["quantity"]), row["unit"]) %></td>
-            <td class="px-5 py-3"><%= brl(money.(row["cost"])) %></td>
+            <th class="px-5 py-2 font-medium">Ingrediente</th>
+            <th class="px-5 py-2 font-medium">Quantidade a comprar</th>
+            <th class="px-5 py-2 font-medium">Custo</th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          <% ingredients.each do |row| %>
+            <tr>
+              <td class="px-5 py-3 font-medium text-stone-800"><%= row["name"] %></td>
+              <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(money.(row["quantity"]), row["unit"]) %></td>
+              <td class="px-5 py-3"><%= brl(money.(row["cost"])) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% end %>
 </div>
