@@ -9,7 +9,7 @@
   <div>
     <h3 class="text-sm font-semibold text-amber-900">Quanto pesa 1 <%= measure %> de <%= ingredient.name %>?</h3>
     <p class="text-sm text-amber-800 mt-1">
-      <%= ingredient.name %> é medido em <%= ingredient.base_unit %>, e 1 <%= measure %> padrão é
+      <%= ingredient.name %> é medido em <%= MeasurementUnit.name_for(ingredient.base_unit) %>, e 1 <%= measure %> padrão é
       <%= quantity_with_unit(default_quantity, default_unit) %>. Informe uma vez e vale para todas as receitas.
     </p>
   </div>

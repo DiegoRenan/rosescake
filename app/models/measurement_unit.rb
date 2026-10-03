@@ -1,4 +1,4 @@
-class MeasurementUnit < Data.define(:code, :label, :dimension, :factor)
+class MeasurementUnit < Data.define(:code, :label, :dimension, :factor, :singular, :plural)
   # Units the costing engine understands.
   #
   # Mass and volume convert freely inside their own dimension (1 kg = 1000 g,
@@ -11,16 +11,17 @@ class MeasurementUnit < Data.define(:code, :label, :dimension, :factor)
   class IncompatibleUnitsError < Error; end
 
   # factor = how many canonical units fit in one of me
+  # singular/plural = how the unit reads next to a number ("2 pacotes", "1 kg")
   ALL = [
-    new(code: "kg",      label: "Quilograma (kg)", dimension: :mass,    factor: 1000),
-    new(code: "g",       label: "Grama (g)",       dimension: :mass,    factor: 1),
-    new(code: "l",       label: "Litro (l)",       dimension: :volume,  factor: 1000),
-    new(code: "ml",      label: "Mililitro (ml)",  dimension: :volume,  factor: 1),
-    new(code: "unidade", label: "Unidade",         dimension: :unidade, factor: 1),
-    new(code: "caixa",   label: "Caixa",           dimension: :caixa,   factor: 1),
-    new(code: "pacote",  label: "Pacote",          dimension: :pacote,  factor: 1),
-    new(code: "lata",    label: "Lata",            dimension: :lata,    factor: 1),
-    new(code: "porcao",  label: "Porção",          dimension: :porcao,  factor: 1)
+    new(code: "kg",      label: "Quilograma (kg)", dimension: :mass,    factor: 1000, singular: "kg",      plural: "kg"),
+    new(code: "g",       label: "Grama (g)",       dimension: :mass,    factor: 1,    singular: "g",       plural: "g"),
+    new(code: "l",       label: "Litro (l)",       dimension: :volume,  factor: 1000, singular: "l",       plural: "l"),
+    new(code: "ml",      label: "Mililitro (ml)",  dimension: :volume,  factor: 1,    singular: "ml",      plural: "ml"),
+    new(code: "unidade", label: "Unidade",         dimension: :unidade, factor: 1,    singular: "unidade", plural: "unidades"),
+    new(code: "caixa",   label: "Caixa",           dimension: :caixa,   factor: 1,    singular: "caixa",   plural: "caixas"),
+    new(code: "pacote",  label: "Pacote",          dimension: :pacote,  factor: 1,    singular: "pacote",  plural: "pacotes"),
+    new(code: "lata",    label: "Lata",            dimension: :lata,    factor: 1,    singular: "lata",    plural: "latas"),
+    new(code: "porcao",  label: "Porção",          dimension: :porcao,  factor: 1,    singular: "porção",  plural: "porções")
   ].freeze
 
   BY_CODE = ALL.index_by(&:code).freeze
@@ -32,6 +33,16 @@ class MeasurementUnit < Data.define(:code, :label, :dimension, :factor)
 
   def self.exists?(code)
     BY_CODE.key?(code.to_s)
+  end
+
+  # How `code` reads next to `quantity`: "porção" for 1 and 1,5, "porções" from
+  # 2 up, as in Portuguese. A code outside the registry (a product's free-text
+  # unit) comes back as it is.
+  def self.name_for(code, quantity = 1)
+    return code.to_s unless exists?(code)
+
+    unit = fetch(code)
+    BigDecimal(quantity.to_s).abs >= 2 ? unit.plural : unit.singular
   end
 
   def self.compatible?(from, to)

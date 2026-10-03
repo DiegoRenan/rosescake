@@ -67,7 +67,7 @@
         <p class="font-medium text-stone-800"><%= quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit) %></p>
       </div>
       <div>
-        <p class="text-sm text-stone-500">Custo por <%= @recipe.yield_unit %></p>
+        <p class="text-sm text-stone-500">Custo por <%= MeasurementUnit.name_for(@recipe.yield_unit) %></p>
         <p class="font-semibold text-rose-600"><%= brl(@recipe.cost_per_yield(@price_book)) %></p>
       </div>
       <% if @recipe.prep_time_minutes.present? %>

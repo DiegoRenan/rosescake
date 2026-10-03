@@ -11,6 +11,20 @@ RSpec.describe MeasurementUnit do
     end
   end
 
+  describe ".name_for" do
+    it "reads a unit the way it is written next to a number" do
+      expect(described_class.name_for("porcao")).to eq("porção")
+      expect(described_class.name_for("porcao", BigDecimal("1.5"))).to eq("porção")
+      expect(described_class.name_for("porcao", 2)).to eq("porções")
+      expect(described_class.name_for("pacote", 3)).to eq("pacotes")
+      expect(described_class.name_for("kg", 5)).to eq("kg")
+    end
+
+    it "keeps a code outside the registry as it is" do
+      expect(described_class.name_for("bandeja", 2)).to eq("bandeja")
+    end
+  end
+
   describe ".compatible?" do
     it "is true inside the same dimension" do
       expect(described_class.compatible?("kg", "g")).to be(true)

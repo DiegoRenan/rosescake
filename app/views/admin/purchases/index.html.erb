@@ -36,13 +36,12 @@
               <td class="px-5 py-3 whitespace-nowrap"><%= l(purchase.purchased_on) %></td>
               <td class="px-5 py-3 font-medium text-stone-800"><%= purchase.ingredient.name %></td>
               <td class="px-5 py-3 text-stone-500">
-                <%= number_with_precision(purchase.quantity, precision: 4, strip_insignificant_zeros: true) %>
-                <%= purchase.unit %>
+                <%= quantity_with_unit(purchase.quantity, purchase.unit) %>
               </td>
               <td class="px-5 py-3"><%= brl(purchase.amount_paid) %></td>
               <td class="px-5 py-3 font-medium">
                 <%= brl(purchase.unit_price) %>
-                <span class="text-stone-400">/ <%= purchase.ingredient.base_unit %></span>
+                <span class="text-stone-400">/ <%= MeasurementUnit.name_for(purchase.ingredient.base_unit) %></span>
               </td>
               <td class="px-5 py-3 text-stone-500"><%= purchase.supplier.presence || "—" %></td>
               <td class="px-5 py-3 text-right whitespace-nowrap">

@@ -52,6 +52,6 @@ class ProductComponent < ApplicationRecord
     native_unit = RecipeItem.native_unit_for(component)
     return if native_unit.blank? || MeasurementUnit.compatible?(unit, native_unit)
 
-    errors.add(:unit, "não é compatível com a unidade de #{component_name} (#{native_unit})")
+    errors.add(:unit, "não é compatível com a unidade de #{component_name} (#{MeasurementUnit.name_for(native_unit)})")
   end
 end

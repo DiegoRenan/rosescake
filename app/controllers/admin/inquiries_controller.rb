@@ -11,7 +11,7 @@ module Admin
 
     def update
       if @inquiry.update(inquiry_params)
-        redirect_to admin_inquiry_path(@inquiry), notice: "Status do inquérito atualizado."
+        redirect_to admin_inquiry_path(@inquiry), notice: "Status do pedido de orçamento atualizado."
       else
         render :show, status: :unprocessable_entity
       end
