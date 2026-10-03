@@ -1,0 +1,34 @@
+require "rails_helper"
+
+RSpec.describe "Admin navigation" do
+  before { sign_in create(:admin_user) }
+
+  def links_in(html, selector)
+    Nokogiri::HTML(html).css("#{selector} a").map { |link| link["href"] }
+  end
+
+  it "offers on the phone menu every link the sidebar has" do
+    get admin_root_path
+
+    mobile = links_in(response.body, "#admin-mobile-nav nav")
+    sidebar = links_in(response.body, "aside:not(#admin-mobile-nav) nav")
+
+    expect(mobile).to include(admin_purchases_path, admin_recipes_path, edit_admin_site_settings_path)
+    expect(mobile).to eq(sidebar)
+  end
+
+  it "wires the menu button to the drawer it opens" do
+    get admin_recipes_path
+
+    button = Nokogiri::HTML(response.body).at_css("button[aria-controls='admin-mobile-nav']")
+    expect(button["aria-expanded"]).to eq("false")
+    expect(button["aria-label"]).to eq("Abrir menu")
+  end
+
+  it "marks the current page in the menu" do
+    get admin_purchases_path
+
+    current = Nokogiri::HTML(response.body).css("#admin-mobile-nav a[aria-current='page']")
+    expect(current.map { |link| link["href"] }).to eq([ admin_purchases_path ])
+  end
+end

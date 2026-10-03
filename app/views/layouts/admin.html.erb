@@ -28,52 +28,53 @@
           <p class="text-xs text-stone-500 mt-1">Painel administrativo</p>
         </div>
 
-        <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
-          <% nav_groups = [
-               [nil, [
-                 ["Dashboard", admin_root_path],
-                 ["Produtos", admin_products_path],
-                 ["Categorias", admin_categories_path],
-                 ["Encomendas", admin_orders_path],
-                 ["Inquéritos", admin_inquiries_path]
-               ]],
-               ["Custos", [
-                 ["Ingredientes", admin_ingredients_path],
-                 ["Compras", admin_purchases_path],
-                 ["Receitas", admin_recipes_path],
-                 ["Custos indiretos", admin_indirect_costs_path]
-               ]],
-               [nil, [
-                 ["Configurações", edit_admin_site_settings_path]
-               ]]
-             ] %>
-          <% nav_groups.each do |group_label, entries| %>
-            <% if group_label %>
-              <p class="px-3 pt-4 pb-1 text-xs uppercase tracking-wide text-stone-500"><%= group_label %></p>
-            <% end %>
-            <% entries.each do |label, path| %>
-              <%= link_to label, path,
-                    class: "block px-3 py-2 rounded-lg transition-colors #{current_page?(path) ? 'bg-rose-600 text-white' : 'hover:bg-stone-800'}" %>
-            <% end %>
-          <% end %>
+        <nav class="flex-1 px-3 py-4 space-y-1 text-sm" aria-label="Painel">
+          <%= render "admin/shared/nav" %>
         </nav>
 
         <div class="px-3 py-4 border-t border-stone-700 text-sm">
-          <%= link_to "Ver site", root_path, class: "block px-3 py-2 rounded-lg hover:bg-stone-800 transition-colors" %>
-          <%= button_to "Sair", destroy_admin_user_session_path, method: :delete,
-                class: "w-full text-left px-3 py-2 rounded-lg hover:bg-stone-800 transition-colors cursor-pointer" %>
+          <%= render "admin/shared/account_links" %>
         </div>
       </aside>
 
       <%# Main content %>
       <div class="flex-1 flex flex-col">
-        <header class="md:hidden bg-stone-900 text-stone-200 px-4 py-3 flex items-center justify-between">
-          <%= link_to "Rosescake admin", admin_root_path, class: "font-bold text-rose-400" %>
-          <%= button_to "Sair", destroy_admin_user_session_path, method: :delete,
-                class: "text-sm px-3 py-1 rounded-lg hover:bg-stone-800 cursor-pointer" %>
-        </header>
+        <%# Abaixo de md o sidebar some; o mesmo menu abre num drawer pelo botão. %>
+        <div class="md:hidden" data-controller="admin-nav" data-action="keydown.esc@window->admin-nav#close">
+          <header class="bg-stone-900 text-stone-200 px-2 py-2 flex items-center gap-2">
+            <button type="button" data-admin-nav-target="button" data-action="admin-nav#open"
+                    aria-label="Abrir menu" aria-expanded="false" aria-controls="admin-mobile-nav"
+                    class="size-11 flex items-center justify-center rounded-lg hover:bg-stone-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <%= link_to "Rosescake admin", admin_root_path, class: "font-bold text-rose-400" %>
+          </header>
 
-        <main class="flex-1 p-6 lg:p-8">
+          <div data-admin-nav-target="backdrop" data-action="click->admin-nav#close"
+               class="hidden fixed inset-0 z-40 bg-black/50"></div>
+          <aside id="admin-mobile-nav" data-admin-nav-target="panel"
+                 class="hidden fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full transition-transform duration-200 bg-stone-900 text-stone-200 flex flex-col overflow-y-auto">
+            <div class="px-4 py-3 border-b border-stone-700 flex items-center justify-between">
+              <span class="font-bold text-rose-400">Rosescake</span>
+              <button type="button" data-action="admin-nav#close" aria-label="Fechar menu"
+                      class="size-11 flex items-center justify-center rounded-lg hover:bg-stone-800 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            <nav class="flex-1 px-3 py-2 space-y-1 text-base" aria-label="Painel">
+              <%= render "admin/shared/nav", link_class: "py-3" %>
+            </nav>
+            <div class="px-3 py-3 border-t border-stone-700 text-base">
+              <%= render "admin/shared/account_links", link_class: "py-3" %>
+            </div>
+          </aside>
+        </div>
+
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
           <% if notice.present? %>
             <div class="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-xl px-5 py-3 text-sm font-medium">
               <%= notice %>
