@@ -22,6 +22,25 @@ class RecipeItem < ApplicationRecord
     component&.name
   end
 
+  # The value the component select sends ("Ingredient-3"), to fill it back in.
+  def component_key
+    "#{component_type}-#{component_id}" if component_type.present? && component_id.present?
+  end
+
+  # True when the household measure has no conversion for this ingredient and
+  # nothing else is wrong: answering "how much is 1 spoon of it?" is enough to
+  # save the line.
+  def needs_conversion?
+    errors.of_kind?(:unit, :missing_conversion) && errors.size == 1
+  end
+
+  # The ingredient exception that would make this line convertible, in the
+  # finest unit of the ingredient's own dimension (a spoon of flour in g).
+  def missing_conversion
+    suggested = MeasurementUnit.compatible?(component.base_unit, "ml") ? "ml" : "g"
+    MeasureConversion.new(measure: unit, ingredient: component, unit: suggested)
+  end
+
   # The unit the component is measured in on its own: an ingredient's base unit,
   # or a recipe's yield unit.
   def self.native_unit_for(component)
@@ -54,8 +73,9 @@ class RecipeItem < ApplicationRecord
 
     return if MeasureConversion::Table.load.convertible?(unit, component)
 
-    errors.add(:unit, "#{measure} não tem conversão para #{component.unit_label}: cadastre em Configurações " \
-                      "quanto pesa 1 #{measure} de #{component_name}")
+    errors.add(:unit, :missing_conversion,
+               message: "#{measure} não tem conversão para #{component.unit_label}: cadastre em Configurações " \
+                        "quanto pesa 1 #{measure} de #{component_name}")
   end
 
   def must_not_create_cycle

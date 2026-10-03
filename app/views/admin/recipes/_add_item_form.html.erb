@@ -3,7 +3,7 @@
     <div class="grid md:grid-cols-4 gap-3">
       <div class="md:col-span-2">
         <%= render "admin/shared/component_combobox", f: f, label: "Ingrediente ou receita",
-              options: component_options(except_recipe: recipe) %>
+              options: component_options(selected: item.component_key, except_recipe: recipe) %>
       </div>
       <div>
         <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
