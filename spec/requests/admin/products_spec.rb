@@ -65,6 +65,28 @@ RSpec.describe "Admin::Products" do
       expect(response.body).to include("Usar como preço de venda")
     end
 
+    it "warns next to the suggested price when the costing is under review" do
+      flour = create(:ingredient, base_unit: "kg")
+      create(:purchase, ingredient: flour, quantity: 1, unit: "kg", amount_paid: "60.00")
+      product = create(:product, :review, price: 0)
+      create(:product_component, product: product, component: flour, quantity: 1, unit: "kg", basis: "fixed")
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Em revisão")
+      expect(response.body).to include("confira a composição")
+    end
+
+    it "does not warn when the costing is complete" do
+      product = create(:product)
+      create(:product_component, product: product)
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Completo")
+      expect(response.body).not_to include("confira a composição")
+    end
+
     it "offers the components through a searchable field backed by the real select" do
       product = create(:product)
       create(:ingredient, name: "Açúcar Cristal")

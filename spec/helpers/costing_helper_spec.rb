@@ -18,6 +18,14 @@ RSpec.describe CostingHelper do
     end
   end
 
+  describe "#quantity_with_unit" do
+    it "writes the unit name, not its code" do
+      expect(helper.quantity_with_unit(BigDecimal("12"), "porcao")).to eq("12 porções")
+      expect(helper.quantity_with_unit(BigDecimal("1.5"), "kg")).to eq("1,5 kg")
+      expect(helper.quantity_with_unit(2, "colher_sopa")).to eq("2 colher de sopa")
+    end
+  end
+
   describe "#unit_options" do
     it "tags each unit with its dimension" do
       html = Nokogiri::HTML.fragment(helper.unit_options("ml"))

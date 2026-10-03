@@ -31,4 +31,11 @@ RSpec.describe "Admin navigation" do
     current = Nokogiri::HTML(response.body).css("#admin-mobile-nav a[aria-current='page']")
     expect(current.map { |link| link["href"] }).to eq([ admin_purchases_path ])
   end
+
+  it "calls the contact requests by their name" do
+    get admin_root_path
+
+    link = Nokogiri::HTML(response.body).at_css("aside nav a[href='#{admin_inquiries_path}']")
+    expect(link.text.strip).to eq("Pedidos de orçamento")
+  end
 end

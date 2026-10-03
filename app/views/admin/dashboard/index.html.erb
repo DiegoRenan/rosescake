@@ -6,7 +6,7 @@
        ["Produtos", @products_count, admin_products_path],
        ["Categorias", @categories_count, admin_categories_path],
        ["Encomendas", @orders_count, admin_orders_path],
-       ["Inquéritos", @inquiries_count, admin_inquiries_path]
+       ["Pedidos de orçamento", @inquiries_count, admin_inquiries_path]
      ].each do |label, count, path| %>
     <%= link_to path, class: "bg-white rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
       <p class="text-sm text-stone-500"><%= label %></p>

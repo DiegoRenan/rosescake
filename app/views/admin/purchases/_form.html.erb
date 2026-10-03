@@ -16,6 +16,7 @@
     <%= f.select :ingredient_id, Ingredient.ordered.map { |i| [ i.name, i.id, unit_data(i) ] },
           { include_blank: "Selecione…" },
           data: { unit_select_target: "item", action: "change->unit-select#pick" },
+          autofocus: purchase.new_record?,
           class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
@@ -54,6 +55,12 @@
 
   <div class="flex items-center gap-3 pt-2">
     <%= f.submit "Salvar", class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <%# Para a nota fiscal com vários itens: salva e volta ao form com a data e o
+        fornecedor dela. %>
+    <% if purchase.new_record? %>
+      <%= f.submit "Salvar e lançar outra", name: "another",
+            class: "border border-rose-600 text-rose-600 hover:bg-rose-50 font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <% end %>
     <%= link_to "Cancelar", admin_purchases_path, class: "text-stone-500 hover:text-stone-700" %>
   </div>
 <% end %>
