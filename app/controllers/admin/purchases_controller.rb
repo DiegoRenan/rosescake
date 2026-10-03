@@ -10,6 +10,8 @@ module Admin
 
     def new
       @purchase = Purchase.new(ingredient_id: params[:ingredient_id], purchased_on: Date.current)
+      # Coming from an ingredient's page, start at the unit it is measured in.
+      @purchase.unit = @purchase.ingredient&.base_unit
       authorize @purchase
     end
 

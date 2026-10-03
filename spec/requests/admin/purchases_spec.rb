@@ -27,6 +27,17 @@ RSpec.describe "Admin::Purchases" do
     end
   end
 
+  describe "GET /admin/purchases/new" do
+    it "starts at the unit the chosen ingredient is measured in" do
+      milk = create(:ingredient, base_unit: "l")
+
+      get new_admin_purchase_path(ingredient_id: milk.id)
+
+      expect(Nokogiri::HTML(response.body).at_css("select[name='purchase[unit]'] option[selected]")["value"])
+        .to eq("l")
+    end
+  end
+
   describe "POST /admin/purchases" do
     it "records a purchase" do
       ingredient = create(:ingredient, base_unit: "kg")
