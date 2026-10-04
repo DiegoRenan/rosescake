@@ -18,6 +18,16 @@ RSpec.describe "Admin::SiteSettings" do
         expect(response).to have_http_status(:success)
         expect(response.body).to include('name="site_setting[hero_banner]"')
       end
+
+      it "titles the page Configurações and links each section" do
+        get edit_admin_site_settings_path
+
+        expect(response.body).to include("<title>Configurações — Admin</title>")
+        expect(response.body).to match(%r{<h1[^>]*>Configurações</h1>})
+        %w[banner custos medidas-caseiras].each do |anchor|
+          expect(response.body).to include(%(href="##{anchor}"), %(id="#{anchor}"))
+        end
+      end
     end
 
     describe "PATCH /admin/site_settings" do
