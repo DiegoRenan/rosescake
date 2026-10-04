@@ -50,6 +50,12 @@ class Order < ApplicationRecord
     cost_calculated_at.present?
   end
 
+  # The cost, suggested price and shopping list are a snapshot of the items at
+  # calculation time; this says the items have moved on since.
+  def cost_stale?
+    cost_calculated? && items_changed_at.present? && items_changed_at > cost_calculated_at
+  end
+
   # Created before orders carried structured items: there is nothing to cost
   # until an admin adds the lines by hand.
   def legacy?

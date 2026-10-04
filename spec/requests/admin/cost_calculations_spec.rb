@@ -31,6 +31,21 @@ RSpec.describe "Admin::CostCalculations" do
       expect(order.cost_breakdown["ingredients"]).to be_present
     end
 
+    it "clears the stale-cost notice left by an item added after the last calculation" do
+      order = costed_order
+      order.update!(cost_calculated_at: 1.hour.ago)
+      create(:order_item, order: order, product: order.items.first.product, quantity: 2)
+
+      post admin_order_cost_calculation_path(order), params: {
+        order: { pricing_mode: "margin", pricing_value: "40" }
+      }
+      follow_redirect!
+
+      expect(order.reload).not_to be_cost_stale
+      expect(order.ingredient_cost).to eq(BigDecimal("180"))
+      expect(response.body).not_to include("Itens alterados desde o último cálculo")
+    end
+
     it "renders the breakdown on the order page" do
       order = costed_order
       post admin_order_cost_calculation_path(order), params: {

@@ -1,0 +1,15 @@
+<%# The cost is frozen on purpose; this only says the items moved on since. %>
+<div role="status" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800 <%= local_assigns[:class] %>">
+  <p class="font-semibold">Itens alterados desde o último cálculo</p>
+  <p class="mt-1">
+    Custo, preço sugerido e lista de compras ainda são do cálculo de
+    <%= l(order.cost_calculated_at, format: :default) %>.
+    <% if local_assigns[:link] %>
+      <%= link_to "Recalcule os custos", admin_order_path(order, anchor: "calculo-de-custos"),
+            class: "font-semibold underline hover:text-amber-900" %>
+      para incluir as mudanças.
+    <% else %>
+      Recalcule para incluir as mudanças.
+    <% end %>
+  </p>
+</div>

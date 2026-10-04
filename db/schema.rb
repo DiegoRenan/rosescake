@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -146,6 +146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_03_120000) do
     t.date "event_date"
     t.decimal "indirect_cost_total", precision: 10, scale: 2
     t.decimal "ingredient_cost", precision: 10, scale: 2
+    t.datetime "items_changed_at"
     t.text "message"
     t.integer "people_count"
     t.string "pricing_mode", default: "margin", null: false

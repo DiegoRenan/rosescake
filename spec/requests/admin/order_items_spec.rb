@@ -65,4 +65,38 @@ RSpec.describe "Admin::OrderItems" do
       expect { delete admin_order_item_path(order, item) }.to change(OrderItem, :count).by(-1)
     end
   end
+
+  describe "stale cost notice" do
+    let(:calculated_at) { 1.hour.ago }
+    let(:order) { create(:order, cost_calculated_at: calculated_at, items_changed_at: 2.hours.ago) }
+
+    it "is not shown while the items match the calculation" do
+      get admin_order_path(order)
+
+      expect(response.body).not_to include("Itens alterados desde o último cálculo")
+    end
+
+    it "is shown on the order after an item is added" do
+      product = create(:product)
+      post admin_order_items_path(order), params: { order_item: { product_id: product.id, quantity: 1 } }
+
+      get admin_order_path(order)
+
+      expect(response.body).to include("Itens alterados desde o último cálculo")
+      expect(response.body).to include(I18n.l(calculated_at, format: :default))
+    end
+
+    it "is shown on the order and the shopping list after an item is removed" do
+      item = create(:order_item, order: order)
+      order.update!(cost_calculated_at: Time.current, items_changed_at: 1.hour.ago)
+
+      delete admin_order_item_path(order, item)
+      get admin_order_path(order)
+      expect(response.body).to include("Itens alterados desde o último cálculo")
+
+      get admin_order_shopping_list_path(order)
+      expect(response.body).to include("Itens alterados desde o último cálculo")
+      expect(response.body).to include(%(href="#{admin_order_path(order, anchor: "calculo-de-custos")}"))
+    end
+  end
 end
