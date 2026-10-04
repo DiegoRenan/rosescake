@@ -92,7 +92,7 @@ require "open-uri"
 # Product.find_each do |product|
 #   url = product_images[product.name]
 #   next if url.blank? || product.image.attached?
-# 
+#
 #   begin
 #     file = URI.open(url)
 #     product.image.attach(io: file, filename: "#{product.id}.jpg", content_type: "image/jpeg")
