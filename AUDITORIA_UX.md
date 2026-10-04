@@ -45,11 +45,11 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 | 16. Identidade de Configurações | H1 "Configurações" no padrão das telas admin (sem o container da loja), atalhos para Banner, Custos e Medidas caseiras, cada um numa seção com âncora; erros do formulário no topo | #35 |
 | 17. Alvos de toque | Abaixo de `sm`, ações de tabela e de card (Composição, Editar, Remover, Compras) com `min-h-11` e mais espaço entre si; o toggle Ativo de Produtos vira pílula de 44px | #35 |
 | 13. Custo da encomenda desatualizado | Coluna `orders.items_changed_at`, preenchida por `belongs_to :order, touch: :items_changed_at` ao adicionar, mudar ou remover item (`updated_at` não serve: mudar o status também o altera). Quando é posterior a `cost_calculated_at`, aviso âmbar "Itens alterados desde o último cálculo" no painel de custos, no detalhamento e na lista de compras, com link para recalcular | #36 |
+| 11. Entrada numérica | Quantidades de item de receita, componente de produto, rendimento, compra e medidas caseiras aceitam "1/2", "1 1/2", "½", vírgula e ponto de milhar (`QuantityInput`, aplicado no setter pelo concern `FractionalQuantity`); campos de texto via `quantity_field`, que mostra o salvo como "0,5" e, se não der para ler, devolve o digitado com o erro. Teclado decimal (`inputmode="decimal"`, sem "/" no iOS) só na compra e nas medidas caseiras | #41 |
 
 **Falta**
 
 - **5 (resto):** combobox com busca no ingrediente da compra (generalizar `_component_combobox`).
-- **11.** Entrada numérica aceitando "1/2", "1 1/2" e vírgula.
 - **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
 
 Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
