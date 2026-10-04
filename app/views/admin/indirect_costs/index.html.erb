@@ -43,9 +43,9 @@
                 <% end %>
               </td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
-                <%= link_to "Editar", edit_admin_indirect_cost_path(indirect_cost), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= link_to "Editar", edit_admin_indirect_cost_path(indirect_cost), class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-rose-600 hover:text-rose-700 font-medium" %>
                 <%= button_to "Remover", admin_indirect_cost_path(indirect_cost), method: :delete,
-                      form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                      form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 ml-1 sm:ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
                       data: { turbo_confirm: "Remover #{indirect_cost.name}?" } %>
               </td>
             </tr>
