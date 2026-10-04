@@ -34,6 +34,53 @@ RSpec.describe Order do
     end
   end
 
+  describe "#cost_stale?" do
+    let(:order) { create(:order, cost_calculated_at: 1.hour.ago) }
+
+    it "is false before any calculation" do
+      order = create(:order)
+      create(:order_item, order: order)
+
+      expect(order.reload).not_to be_cost_stale
+    end
+
+    it "is false when the items have not changed since the calculation" do
+      order.update!(items_changed_at: 2.hours.ago)
+
+      expect(order).not_to be_cost_stale
+    end
+
+    it "is true once an item is added after the calculation" do
+      create(:order_item, order: order)
+
+      expect(order.reload).to be_cost_stale
+    end
+
+    it "is true once an item is changed after the calculation" do
+      item = create(:order_item, order: order)
+      order.update!(cost_calculated_at: Time.current, items_changed_at: 1.hour.ago)
+
+      item.update!(quantity: 3)
+
+      expect(order.reload).to be_cost_stale
+    end
+
+    it "is true once an item is removed after the calculation" do
+      item = create(:order_item, order: order)
+      order.update!(cost_calculated_at: Time.current, items_changed_at: 1.hour.ago)
+
+      item.destroy!
+
+      expect(order.reload).to be_cost_stale
+    end
+
+    it "does not count a status change" do
+      order.update!(status: "confirmed")
+
+      expect(order).not_to be_cost_stale
+    end
+  end
+
   describe "factory" do
     it "builds a valid order" do
       expect(build(:order)).to be_valid

@@ -1,5 +1,7 @@
 class OrderItem < ApplicationRecord
-  belongs_to :order
+  # Adding, changing or removing a line after the cost was calculated leaves
+  # that frozen cost stale; Order#cost_stale? compares the two timestamps.
+  belongs_to :order, touch: :items_changed_at
   # The product may be gone; product_name, unit_price and unit are the snapshot
   # that keeps the line readable and the revenue correct anyway.
   belongs_to :product, optional: true
