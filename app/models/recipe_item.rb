@@ -4,6 +4,9 @@ class RecipeItem < ApplicationRecord
   belongs_to :recipe
   belongs_to :component, polymorphic: true
 
+  include FractionalQuantity
+  fractional_quantity :quantity
+
   validates :quantity, numericality: { greater_than: 0 }
   # Besides the standard units, a line can be written in a household measure
   # ("2 colheres de sopa"); MeasureConversion says what that is in g or ml.
