@@ -38,17 +38,17 @@
                       method: :patch,
                       params: { product: { active: !product.active? } },
                       form_class: "inline",
-                      class: "px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer #{toggle_colors}",
+                      class: "inline-flex items-center min-h-11 px-4 text-sm sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs rounded-full font-medium transition-colors cursor-pointer #{toggle_colors}",
                       title: toggle_title,
                       aria: { label: toggle_label } do %>
                   <%= product.active? ? "Sim" : "Não" %>
                 <% end %>
               </td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
-                <%= link_to "Composição", admin_product_path(product), class: "text-stone-500 hover:text-stone-700 font-medium" %>
-                <%= link_to "Editar", edit_admin_product_path(product), class: "ml-3 text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= link_to "Composição", admin_product_path(product), class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-500 hover:text-stone-700 font-medium" %>
+                <%= link_to "Editar", edit_admin_product_path(product), class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 ml-1 sm:ml-3 text-rose-600 hover:text-rose-700 font-medium" %>
                 <%= button_to "Remover", admin_product_path(product), method: :delete,
-                      form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                      form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 ml-1 sm:ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
                       data: { turbo_confirm: "Remover #{product.name}?" } %>
               </td>
             </tr>

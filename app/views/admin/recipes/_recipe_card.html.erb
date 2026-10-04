@@ -32,7 +32,7 @@
       <h3 class="font-semibold text-stone-800 text-base mb-1">
         <%= link_to recipe.name, admin_recipe_path(recipe), class: "hover:text-rose-600 transition-colors" %>
         <% unless recipe.active? %>
-          <span class="ml-1 text-xs font-normal text-stone-400">(inativa)</span>
+          <span class="ml-1 text-xs font-normal text-stone-500">(inativa)</span>
         <% end %>
       </h3>
 
@@ -44,11 +44,11 @@
     <div class="mt-auto">
       <div class="flex items-baseline justify-between mb-3 pt-3 border-t border-stone-100">
         <div>
-          <p class="text-xs text-stone-400">Custo total</p>
+          <p class="text-xs text-stone-500">Custo total</p>
           <p class="text-lg font-bold text-rose-600"><%= brl(total) %></p>
         </div>
         <div class="text-right">
-          <p class="text-xs text-stone-400">Custo unitário</p>
+          <p class="text-xs text-stone-500">Custo unitário</p>
           <p class="text-sm font-medium text-stone-600">
             <%= brl(recipe.cost_per_yield(price_book, total: total)) %>
           </p>
@@ -57,11 +57,11 @@
 
       <div class="flex items-center gap-3 text-sm">
         <%= link_to "Composição", admin_recipe_path(recipe),
-              class: "text-stone-500 hover:text-stone-700 font-medium" %>
+              class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-500 hover:text-stone-700 font-medium" %>
         <%= link_to "Editar", edit_admin_recipe_path(recipe),
-              class: "text-rose-600 hover:text-rose-700 font-medium" %>
+              class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-rose-600 hover:text-rose-700 font-medium" %>
         <%= button_to "Remover", admin_recipe_path(recipe), method: :delete,
-              form_class: "inline ml-auto", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+              form_class: "inline ml-auto", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer",
               data: { turbo_confirm: "Remover #{recipe.name}?" } %>
       </div>
     </div>

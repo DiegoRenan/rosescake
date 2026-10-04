@@ -3,7 +3,7 @@
   <h1 class="text-2xl font-bold text-stone-800">
     Compras
     <% if @ingredient %>
-      <span class="text-stone-400 font-normal">— <%= @ingredient.name %></span>
+      <span class="text-stone-500 font-normal">— <%= @ingredient.name %></span>
     <% end %>
   </h1>
   <div class="flex items-center gap-3">
@@ -41,13 +41,13 @@
               <td class="px-5 py-3"><%= brl(purchase.amount_paid) %></td>
               <td class="px-5 py-3 font-medium">
                 <%= brl(purchase.unit_price) %>
-                <span class="text-stone-400">/ <%= MeasurementUnit.name_for(purchase.ingredient.base_unit) %></span>
+                <span class="text-stone-500">/ <%= MeasurementUnit.name_for(purchase.ingredient.base_unit) %></span>
               </td>
               <td class="px-5 py-3 text-stone-500"><%= purchase.supplier.presence || "—" %></td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
-                <%= link_to "Editar", edit_admin_purchase_path(purchase), class: "text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= link_to "Editar", edit_admin_purchase_path(purchase), class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-rose-600 hover:text-rose-700 font-medium" %>
                 <%= button_to "Remover", admin_purchase_path(purchase), method: :delete,
-                      form_class: "inline", class: "ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
+                      form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 ml-1 sm:ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
                       data: { turbo_confirm: "Remover esta compra?" } %>
               </td>
             </tr>

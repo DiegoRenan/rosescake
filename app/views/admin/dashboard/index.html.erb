@@ -1,12 +1,20 @@
 <% content_for :title, "Dashboard — Rosescake" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6">Dashboard</h1>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold text-stone-800">Dashboard</h1>
+  <div class="flex flex-wrap gap-2">
+    <% [ [ "Nova compra", new_admin_purchase_path ], [ "Nova receita", new_admin_recipe_path ] ].each do |label, path| %>
+      <%= link_to label, path,
+            class: "inline-flex items-center min-h-11 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 rounded-full text-sm transition-colors" %>
+    <% end %>
+  </div>
+</div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
   <% [
        ["Produtos", @products_count, admin_products_path],
        ["Categorias", @categories_count, admin_categories_path],
        ["Encomendas", @orders_count, admin_orders_path],
-       ["Pedidos de orçamento", @inquiries_count, admin_inquiries_path]
+       ["Pedidos de orçamento pendentes", @pending_inquiries, admin_inquiries_path(status: "pending")]
      ].each do |label, count, path| %>
     <%= link_to path, class: "bg-white rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
       <p class="text-sm text-stone-500"><%= label %></p>
@@ -16,9 +24,11 @@
 </div>
 
 <% if @pending_orders.positive? %>
-  <p class="mb-6 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3">
+  <%= link_to admin_orders_path(status: "pending"),
+        class: "block mb-6 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 hover:border-rose-300 transition-colors" do %>
     <%= pluralize(@pending_orders, "encomenda pendente", "encomendas pendentes") %> aguardando atendimento.
-  </p>
+    <span class="font-semibold underline">Ver encomendas pendentes</span>
+  <% end %>
 <% end %>
 
 <%= render "admin/dashboard/costing_attention", counts: @costing_counts %>

@@ -22,7 +22,9 @@ RSpec.describe CostingHelper do
     it "writes the unit name, not its code" do
       expect(helper.quantity_with_unit(BigDecimal("12"), "porcao")).to eq("12 porções")
       expect(helper.quantity_with_unit(BigDecimal("1.5"), "kg")).to eq("1,5 kg")
-      expect(helper.quantity_with_unit(2, "colher_sopa")).to eq("2 colher de sopa")
+      expect(helper.quantity_with_unit(2, "colher_sopa")).to eq("2 colheres de sopa")
+      expect(helper.quantity_with_unit(1, "xicara")).to eq("1 xícara")
+      expect(helper.quantity_with_unit(BigDecimal("0.5"), "colher_cha")).to eq("0,5 colher de chá")
     end
   end
 

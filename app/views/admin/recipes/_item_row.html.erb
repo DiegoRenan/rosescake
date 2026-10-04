@@ -2,7 +2,7 @@
   <td class="px-5 py-3 font-medium text-stone-800">
     <% if item.component.is_a?(Recipe) %>
       <%= link_to item.component_name, admin_recipe_path(item.component), class: "hover:text-rose-600" %>
-      <span class="ml-1 text-xs text-stone-400">receita</span>
+      <span class="ml-1 text-xs text-stone-500">receita</span>
     <% else %>
       <%= item.component_name %>
     <% end %>
@@ -13,7 +13,7 @@
   <td class="px-5 py-3 text-stone-500">
     <%= quantity_with_unit(item.quantity, item.unit) %>
     <% if (equivalent = measure_equivalent(item, conversions)) %>
-      <span class="block text-xs text-stone-400"><%= equivalent %></span>
+      <span class="block text-xs text-stone-500"><%= equivalent %></span>
     <% end %>
   </td>
   <td class="px-5 py-3">
@@ -23,7 +23,7 @@
   </td>
   <td class="px-5 py-3 text-right whitespace-nowrap">
     <%= button_to "Remover", admin_recipe_item_path(recipe, item), method: :delete,
-          form_class: "inline", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+          form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer",
           data: { turbo_confirm: "Remover #{item.component_name} da receita?" } %>
   </td>
 </tr>

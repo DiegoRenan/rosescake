@@ -43,7 +43,7 @@ RSpec.describe "Admin::Recipes" do
 
       get admin_recipe_path(recipe)
 
-      expect(response.body).to include("2 colher de sopa")
+      expect(response.body).to include("2 colheres de sopa")
       expect(response.body).to include("≈ 24 g")
       expect(response.body).to include("R$ 0,12")
     end

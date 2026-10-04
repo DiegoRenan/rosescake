@@ -38,4 +38,34 @@ RSpec.describe "Admin navigation" do
     link = Nokogiri::HTML(response.body).at_css("aside nav a[href='#{admin_inquiries_path}']")
     expect(link.text.strip).to eq("Pedidos de orçamento")
   end
+
+  describe "highlighting the section of an inner screen" do
+    def current_links
+      Nokogiri::HTML(response.body).css("#admin-mobile-nav a[aria-current='page']").map { |link| link["href"] }
+    end
+
+    it "lights Produtos on a product's own screen" do
+      get admin_product_path(create(:product))
+
+      expect(current_links).to eq([ admin_products_path ])
+    end
+
+    it "lights Receitas while editing a recipe" do
+      get edit_admin_recipe_path(create(:recipe))
+
+      expect(current_links).to eq([ admin_recipes_path ])
+    end
+
+    it "lights only the dashboard on the dashboard" do
+      get admin_root_path
+
+      expect(current_links).to eq([ admin_root_path ])
+    end
+
+    it "lights Configurações on the settings screen" do
+      get edit_admin_site_settings_path
+
+      expect(current_links).to eq([ edit_admin_site_settings_path ])
+    end
+  end
 end

@@ -66,7 +66,7 @@ module CostingHelper
   def quantity_with_unit(quantity, unit)
     return "—" if quantity.nil?
 
-    label = KitchenMeasure.exists?(unit) ? KitchenMeasure.fetch(unit).label.downcase : MeasurementUnit.name_for(unit, quantity)
+    label = KitchenMeasure.exists?(unit) ? KitchenMeasure.name_for(unit, quantity) : MeasurementUnit.name_for(unit, quantity)
     "#{number_with_precision(quantity, precision: 4, strip_insignificant_zeros: true)} #{label}"
   end
 

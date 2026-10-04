@@ -3,7 +3,11 @@ module Admin
     before_action :set_order, only: %i[show update]
 
     def index
+      # `?status=` comes from the dashboard ("pendentes"). An unrecognised value
+      # falls back to the full list.
+      @status_filter = params[:status].presence_in(Order::STATUSES)
       @orders = policy_scope(Order).includes(:user).recent
+      @orders = @orders.where(status: @status_filter) if @status_filter
     end
 
     def show

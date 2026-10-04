@@ -29,7 +29,7 @@
               <td class="px-5 py-3"><%= brl(item.subtotal) %></td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
                 <%= button_to "Remover", admin_order_item_path(order, item), method: :delete,
-                      form_class: "inline", class: "text-stone-400 hover:text-red-600 cursor-pointer",
+                      form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer",
                       data: { turbo_confirm: "Remover #{item.product_name} da encomenda?" } %>
               </td>
             </tr>

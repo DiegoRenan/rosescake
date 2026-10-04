@@ -9,7 +9,7 @@ module Admin
       @categories_count = Category.count
       @orders_count     = Order.count
       @pending_orders   = Order.where(status: "pending").count
-      @inquiries_count  = Inquiry.count
+      @pending_inquiries = Inquiry.where(status: "pending").count
       @recent_orders    = Order.includes(:user).recent.limit(5)
 
       # Costing maturity. The recipe cascade moves products to "review" in the

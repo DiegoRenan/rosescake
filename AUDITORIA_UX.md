@@ -36,23 +36,25 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 | 8. Medida caseira sem conversão | Pergunta "Quanto pesa 1 colher de sopa de Farinha?" na própria receita; salva a exceção e o item juntos | #28 |
 | 9. Erro de composição apaga o digitado | Itens de receita, componentes de produto, itens de encomenda e medidas caseiras re-renderizam com 422, valores preservados e erro junto do form | #29 |
 | 10. Unidade sempre "kg" | `unit_select_controller.js` deixa só as unidades compatíveis com o item e marca a nativa (receita, produto, compra) | #31 |
+| 6. Dashboard sem pendências | Card conta só pedidos de orçamento pendentes; ele e o aviso de encomendas pendentes linkam a lista filtrada (`?status=pending`, com "Ver todos"); atalhos "Nova compra" e "Nova receita" | #34 |
+| 7. Contraste | `text-stone-400` → `text-stone-500` em texto informativo; ficam em 400 ícones, placeholders, "Remover" e o rótulo do menu (fundo escuro) | #34 |
+| 12. Medidas caseiras no celular | Linhas em duas colunas abaixo de `sm` (rótulo em cima, quantidade e unidade lado a lado, "Salvar" largo); `p-4 sm:p-8` | #34 |
+| 14. Destaque do menu | Acende por prefixo do path (`/admin/products/3/edit` acende Produtos); Dashboard só nele mesmo; Configurações também em `/admin/site_settings` e `/admin/measure_conversions` | #34 |
+| 15. Contato do pedido de orçamento | `mailto:`, `tel:` e WhatsApp (`wa.me`, +55 quando falta) na lista e no detalhe (`ContactHelper`) | #34 |
+| Medidas caseiras no plural | `KitchenMeasure.name_for`: "2 colheres de sopa", "1 xícara" | #34 |
+| 16. Identidade de Configurações | H1 "Configurações" no padrão das telas admin (sem o container da loja), atalhos para Banner, Custos e Medidas caseiras, cada um numa seção com âncora; erros do formulário no topo | #35 |
+| 17. Alvos de toque | Abaixo de `sm`, ações de tabela e de card (Composição, Editar, Remover, Compras) com `min-h-11` e mais espaço entre si; o toggle Ativo de Produtos vira pílula de 44px | #35 |
 
 **Falta**
 
 - **5 (resto):** combobox com busca no ingrediente da compra (generalizar `_component_combobox`).
-- **6.** Dashboard com pedidos de orçamento pendentes, encomendas pendentes com link e atalhos.
-- **7.** `text-stone-400` → `text-stone-500` em texto informativo.
 - **11.** Entrada numérica aceitando "1/2", "1 1/2" e vírgula.
-- **12.** Tabela de medidas caseiras empilhada abaixo de `sm`.
 - **13.** Aviso de custo da encomenda desatualizado após mudar itens.
-- **14 a 17 (Talvez):** destaque do menu por prefixo, `tel:`/`mailto:`/WhatsApp nos
-  pedidos de orçamento, identidade da página de Configurações, alvos de toque maiores.
-- **Medidas caseiras no plural:** ainda aparece "2 colher de sopa" (o #32 só tratou as
-  unidades).
 - **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
 
 Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
-principalmente no filtro de unidades (#31) e nas tabelas (#30).
+principalmente no filtro de unidades (#31), nas tabelas (#30), nas medidas caseiras (#34) e
+nas ações de tabela com alvo de 44px (#35).
 
 ---
 
