@@ -42,18 +42,19 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 | 14. Destaque do menu | Acende por prefixo do path (`/admin/products/3/edit` acende Produtos); Dashboard só nele mesmo; Configurações também em `/admin/site_settings` e `/admin/measure_conversions` | #34 |
 | 15. Contato do pedido de orçamento | `mailto:`, `tel:` e WhatsApp (`wa.me`, +55 quando falta) na lista e no detalhe (`ContactHelper`) | #34 |
 | Medidas caseiras no plural | `KitchenMeasure.name_for`: "2 colheres de sopa", "1 xícara" | #34 |
+| 16. Identidade de Configurações | H1 "Configurações" no padrão das telas admin (sem o container da loja), atalhos para Banner, Custos e Medidas caseiras, cada um numa seção com âncora; erros do formulário no topo | #35 |
+| 17. Alvos de toque | Abaixo de `sm`, ações de tabela e de card (Composição, Editar, Remover, Compras) com `min-h-11` e mais espaço entre si; o toggle Ativo de Produtos vira pílula de 44px | #35 |
 
 **Falta**
 
 - **5 (resto):** combobox com busca no ingrediente da compra (generalizar `_component_combobox`).
 - **11.** Entrada numérica aceitando "1/2", "1 1/2" e vírgula.
 - **13.** Aviso de custo da encomenda desatualizado após mudar itens.
-- **16 e 17 (Talvez):** identidade da página de Configurações, alvos de toque maiores
-  (o #34 já deu `min-h-11` aos botões novos e às linhas de medidas caseiras no celular).
 - **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
 
 Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
-principalmente no filtro de unidades (#31), nas tabelas (#30) e nas medidas caseiras (#34).
+principalmente no filtro de unidades (#31), nas tabelas (#30), nas medidas caseiras (#34) e
+nas ações de tabela com alvo de 44px (#35).
 
 ---
 
