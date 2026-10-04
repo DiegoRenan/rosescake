@@ -40,7 +40,9 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
+# image_processing 2 no longer pulls a backend in; Active Storage uses vips
+gem "ruby-vips"
 
 gem "dotenv-rails"
 
@@ -91,5 +93,5 @@ group :test do
   gem "selenium-webdriver"
 
   # One-liner matchers for testing Rails models [https://github.com/thoughtbot/shoulda-matchers]
-  gem "shoulda-matchers", "~> 6.0"
+  gem "shoulda-matchers", "~> 8.0"
 end
