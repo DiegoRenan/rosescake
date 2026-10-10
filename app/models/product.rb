@@ -50,4 +50,34 @@ class Product < ApplicationRecord
       .for_product(self, people_count: people_count, price_book: price_book)
       .sum(BigDecimal(0), &:cost)
   end
+
+  # The ingredient lines each component contributes to ONE product sold — a
+  # per-person component for one person. The page shows a weight per row from
+  # these and passes them on to the totals below, so nothing explodes twice.
+  def component_lines(price_book = Costing::PriceBook.new)
+    explosion = Costing::Explosion.new(price_book)
+
+    components.includes(:component).index_with do |component|
+      explosion.call(component.component, BigDecimal(component.quantity.to_s), component.unit,
+                     measured_cooked: component.measured_cooked, path: [ name ])
+    end
+  end
+
+  # About how much one product weighs. The per-person components count only
+  # with a headcount; without one, `per_person_yield_estimate` gives them apart.
+  def yield_estimate(people_count: nil, price_book: Costing::PriceBook.new, lines: nil)
+    lines ||= component_lines(price_book)
+
+    Costing::YieldEstimate.new(lines.flat_map do |component, rows|
+      next rows unless component.per_person?
+      next [] if people_count.blank?
+
+      rows.map { |line| line.with(net_quantity: line.net_quantity * people_count.to_i) }
+    end)
+  end
+
+  def per_person_yield_estimate(price_book = Costing::PriceBook.new, lines: nil)
+    lines ||= component_lines(price_book)
+    Costing::YieldEstimate.new(lines.select { |component, _| component.per_person? }.values.flatten)
+  end
 end
