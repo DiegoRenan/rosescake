@@ -29,8 +29,12 @@ class Product < ApplicationRecord
     ActionController::Base.helpers.number_to_currency(price, unit: "R$", separator: ",", delimiter: ".")
   end
 
+  # The price is per unit and the minimum is only where the counter starts,
+  # so "por 25 unidade" read as the price of the pack. `unit` is free text in
+  # the singular ("unidade", "bolo"), hence no plural.
   def display_unit
-    "por #{min_quantity} #{unit}"
+    label = "por #{unit}"
+    min_quantity.to_i > 1 ? "#{label} · mínimo #{min_quantity}" : label
   end
 
   def composed?

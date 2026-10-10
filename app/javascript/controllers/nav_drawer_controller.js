@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Menu do painel no celular: abre o drawer com a mesma navegação do sidebar.
+// Menu no celular (painel admin e loja): abre o drawer com a mesma navegação
+// da versão desktop.
 // Fecha no Esc, no fundo escurecido e ao navegar (Turbo troca o body, mas o
 // cache de página guardaria o menu aberto).
 export default class extends Controller {

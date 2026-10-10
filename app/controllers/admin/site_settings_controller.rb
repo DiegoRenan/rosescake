@@ -25,7 +25,8 @@ module Admin
 
     def site_setting_params
       params.require(:site_setting).permit(:hero_banner, :costing_method, :costing_average_count,
-                                           :default_pricing_mode, :default_pricing_value)
+                                           :default_pricing_mode, :default_pricing_value,
+                                           :whatsapp, :instagram, :facebook_url)
     end
   end
 end

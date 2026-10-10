@@ -35,6 +35,16 @@ RSpec.describe Product do
     end
   end
 
+  describe "#display_unit" do
+    it "prices per unit and names the minimum when there is one" do
+      expect(build(:product, unit: "unidade", min_quantity: 25).display_unit).to eq("por unidade · mínimo 25")
+    end
+
+    it "leaves the minimum out when it is a single unit" do
+      expect(build(:product, unit: "bolo", min_quantity: 1).display_unit).to eq("por bolo")
+    end
+  end
+
   describe "status" do
     it "defaults to complete" do
       expect(described_class.new).to be_complete

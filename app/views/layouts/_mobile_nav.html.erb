@@ -1,0 +1,25 @@
+<%# Abaixo de md o topo só tem logo, menu e carrinho; este drawer traz a mesma
+    navegação do desktop. Fica fora do <nav>: o backdrop-blur dele prenderia o
+    `fixed` dentro da barra. %>
+<div data-nav-drawer-target="backdrop" data-action="click->nav-drawer#close"
+     class="hidden md:hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm"></div>
+<aside id="shop-mobile-nav" data-nav-drawer-target="panel" aria-label="Menu"
+       class="hidden md:hidden fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] -translate-x-full transition-transform duration-200 bg-white shadow-2xl flex flex-col overflow-y-auto">
+  <div class="px-4 py-3 border-b border-rose-100 flex items-center justify-between">
+    <span class="text-xl font-bold tracking-tight text-rose-600">Rosescake</span>
+    <button type="button" data-action="nav-drawer#close" aria-label="Fechar menu"
+            class="size-11 flex items-center justify-center rounded-lg text-stone-500 hover:bg-rose-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+  <% item_class = "flex items-center min-h-11 w-full text-left px-3 rounded-lg text-stone-700 hover:bg-rose-50 hover:text-rose-600 font-medium transition-colors" %>
+  <nav class="px-3 py-2 space-y-1 text-base" aria-label="Loja">
+    <%= render "layouts/shop_nav_links", link_class: item_class %>
+  </nav>
+  <div class="px-3 py-2 space-y-1 border-t border-rose-100 text-base">
+    <%= render "layouts/shop_account_links", link_class: item_class,
+          highlight_class: item_class.sub("text-stone-700", "text-rose-600") %>
+  </div>
+</aside>

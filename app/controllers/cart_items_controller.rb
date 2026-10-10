@@ -9,7 +9,8 @@ class CartItemsController < ApplicationController
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.update("cart_summary", partial: "shared/cart_summary", locals: { cart: current_cart }),
-          turbo_stream.update("cart_badge", html: current_cart.count.to_s)
+          turbo_stream.replace("cart_badge", partial: "shared/cart_badge", locals: { cart: current_cart }),
+          turbo_stream.replace("cart_total", partial: "shared/cart_total", locals: { cart: current_cart })
         ]
       end
       format.html { redirect_back fallback_location: products_path }
@@ -24,7 +25,8 @@ class CartItemsController < ApplicationController
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.update("cart_summary", partial: "shared/cart_summary", locals: { cart: current_cart }),
-          turbo_stream.update("cart_badge", html: current_cart.count.to_s)
+          turbo_stream.replace("cart_badge", partial: "shared/cart_badge", locals: { cart: current_cart }),
+          turbo_stream.replace("cart_total", partial: "shared/cart_total", locals: { cart: current_cart })
         ]
       end
       format.html { redirect_back fallback_location: new_order_path }
@@ -40,7 +42,8 @@ class CartItemsController < ApplicationController
         render turbo_stream: [
           turbo_stream.remove("cart_item_#{params[:id]}"),
           turbo_stream.update("cart_summary", partial: "shared/cart_summary", locals: { cart: current_cart }),
-          turbo_stream.update("cart_badge", html: current_cart.count.to_s)
+          turbo_stream.replace("cart_badge", partial: "shared/cart_badge", locals: { cart: current_cart }),
+          turbo_stream.replace("cart_total", partial: "shared/cart_total", locals: { cart: current_cart })
         ]
       end
       format.html { redirect_to new_order_path }

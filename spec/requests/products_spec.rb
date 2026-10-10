@@ -40,5 +40,29 @@ RSpec.describe "Products" do
       expect(response).to have_http_status(:success)
       expect(response.body).to include(product.name)
     end
+
+    it "titles the page and offers every category, marking the one shown" do
+      doces = create(:category, name: "Doces")
+      create(:category, name: "Salgados")
+
+      get products_path, params: { category_id: doces.id }
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("h1").text).to eq("Doces")
+      expect(page.at_css("title").text).to eq("Doces — Rosescake")
+      pills = page.css("nav[aria-label=Categorias] a")
+      expect(pills.map(&:text)).to eq([ "Todos", "Doces", "Salgados" ])
+      expect(pills.select { |pill| pill["aria-current"] == "page" }.map(&:text)).to eq([ "Doces" ])
+    end
+
+    it "calls the unfiltered page the menu and marks 'Todos'" do
+      create(:category, name: "Doces")
+
+      get products_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("h1").text).to eq("Cardápio")
+      expect(page.at_css("nav[aria-label=Categorias] a[aria-current=page]").text).to eq("Todos")
+    end
   end
 end

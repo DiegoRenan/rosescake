@@ -88,6 +88,9 @@ pt-BR:
         active: Ativo
         position: Posição
       site_setting:
+        whatsapp: WhatsApp
+        instagram: Instagram
+        facebook_url: Facebook
         costing_method: Preço do ingrediente
         costing_average_count: Quantas compras na média
         default_pricing_mode: Precificação padrão
