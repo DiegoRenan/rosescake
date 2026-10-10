@@ -128,6 +128,8 @@ pt-BR:
         supplier: Fornecedor
         purchased_on: Data da compra
       order:
+        customer_name: Nome
+        customer_phone: Telefone
         status: Status
         event_date: Data do evento
         message: Mensagem

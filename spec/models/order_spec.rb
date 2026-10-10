@@ -13,6 +13,18 @@ RSpec.describe Order do
       expect(build(:order, people_count: nil)).to be_valid
       expect(build(:order, people_count: 0)).not_to be_valid
     end
+
+    it "asks a new order for the customer's name but not for a phone" do
+      expect(build(:order, customer_name: "")).not_to be_valid
+      expect(build(:order, customer_phone: nil)).to be_valid
+    end
+
+    it "still lets an order placed before the name was asked change status" do
+      order = create(:order)
+      order.update_columns(customer_name: nil)
+
+      expect(order.update(status: "contacted")).to be(true)
+    end
   end
 
   describe "#legacy?" do
@@ -104,10 +116,13 @@ RSpec.describe Order do
       cart.add(product, product.min_quantity)
 
       order = Order.from_cart(cart, user, {
+        customer_name: "Ana Souza", customer_phone: "",
         message: "Para uma festa", event_date: "2026-07-01"
       })
 
       expect(order.user).to eq(user)
+      expect(order.customer_name).to eq("Ana Souza")
+      expect(order.customer_phone).to be_nil
       expect(order.message).to eq("Para uma festa")
       expect(order.cart_summary).to include(product.name)
       expect(order.total).to eq(cart.total)

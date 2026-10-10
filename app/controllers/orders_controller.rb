@@ -13,7 +13,9 @@ class OrdersController < ApplicationController
   def new
     drop_unavailable_items
     @cart = current_cart
-    @order = Order.new
+    # A returning customer does not retype who they are.
+    last = current_user.orders.recent.first
+    @order = Order.new(customer_name: last&.customer_name, customer_phone: last&.customer_phone)
   end
 
   def create
@@ -50,7 +52,7 @@ class OrdersController < ApplicationController
   end
 
   def order_params
-    params.require(:order).permit(:message, :event_date)
+    params.require(:order).permit(:customer_name, :customer_phone, :message, :event_date)
   end
 
   def require_confirmed_email

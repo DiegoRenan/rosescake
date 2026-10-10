@@ -11,6 +11,9 @@ class Order < ApplicationRecord
   validates :pricing_mode, inclusion: { in: PRICING_MODES }
   validates :pricing_value, numericality: { greater_than: 0 }
   validates :people_count, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  # Only on create: orders placed before checkout asked for a name have none,
+  # and the admin still has to move them through the statuses.
+  validates :customer_name, presence: true, on: :create
 
   scope :recent, -> { order(created_at: :desc) }
 
@@ -19,13 +22,15 @@ class Order < ApplicationRecord
     products = Product.where(id: cart.items.map(&:product_id)).index_by(&:id)
 
     order = new(
-      user:          user,
-      message:       params[:message],
-      event_date:    params[:event_date],
-      cart_summary:  cart.to_summary_text,
-      total:         cart.total,
-      pricing_mode:  settings.default_pricing_mode,
-      pricing_value: settings.default_pricing_value
+      user:           user,
+      customer_name:  params[:customer_name],
+      customer_phone: params[:customer_phone].presence,
+      message:        params[:message],
+      event_date:     params[:event_date],
+      cart_summary:   cart.to_summary_text,
+      total:          cart.total,
+      pricing_mode:   settings.default_pricing_mode,
+      pricing_value:  settings.default_pricing_value
     )
 
     cart.items.each_with_index do |item, index|

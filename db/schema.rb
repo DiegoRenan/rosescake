@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_10_120000) do
   # These are extensions that must be enabled in order to support this database
+ActiveRecord::Schema[8.1].define(version: 2026_10_10_130000) do
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
 
@@ -143,6 +143,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_120000) do
     t.jsonb "cost_breakdown", default: {}, null: false
     t.datetime "cost_calculated_at"
     t.datetime "created_at", null: false
+    t.string "customer_name"
+    t.string "customer_phone"
     t.date "event_date"
     t.decimal "indirect_cost_total", precision: 10, scale: 2
     t.decimal "ingredient_cost", precision: 10, scale: 2
