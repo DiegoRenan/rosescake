@@ -1,6 +1,18 @@
 require "rails_helper"
 
 RSpec.describe CostingHelper do
+  describe "#approximate_amount" do
+    it "stays in grams or millilitres under a thousand" do
+      expect(helper.approximate_amount(BigDecimal("849.6"), "g")).to eq("≈ 850 g")
+      expect(helper.approximate_amount(BigDecimal("530"), "ml")).to eq("≈ 530 ml")
+    end
+
+    it "moves to kg or litres from a thousand on" do
+      expect(helper.approximate_amount(BigDecimal("1584"), "g")).to eq("≈ 1,58 kg")
+      expect(helper.approximate_amount(BigDecimal("2000"), "ml")).to eq("≈ 2 l")
+    end
+  end
+
   describe "#component_options" do
     it "tags each item with its own unit and whether household measures apply" do
       flour = create(:ingredient, name: "Farinha", base_unit: "kg")
