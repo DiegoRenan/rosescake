@@ -24,7 +24,7 @@ RSpec.describe "Admin::SiteSettings" do
 
         expect(response.body).to include("<title>Configurações — Admin</title>")
         expect(response.body).to match(%r{<h1[^>]*>Configurações</h1>})
-        %w[banner custos medidas-caseiras].each do |anchor|
+        %w[banner contato custos medidas-caseiras].each do |anchor|
           expect(response.body).to include(%(href="##{anchor}"), %(id="#{anchor}"))
         end
       end
@@ -44,6 +44,23 @@ RSpec.describe "Admin::SiteSettings" do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(SiteSetting.instance.hero_banner).not_to be_attached
+      end
+
+      it "saves the shop's contact channels" do
+        patch admin_site_settings_path, params: {
+          site_setting: { whatsapp: "(11) 98765-4321", instagram: "@rosescake", facebook_url: "https://facebook.com/rosescake" }
+        }
+
+        expect(response).to redirect_to(edit_admin_site_settings_path)
+        expect(SiteSetting.instance).to have_attributes(whatsapp: "(11) 98765-4321", instagram: "@rosescake",
+                                                        facebook_url: "https://facebook.com/rosescake")
+      end
+
+      it "re-renders with the error for a WhatsApp without area code" do
+        patch admin_site_settings_path, params: { site_setting: { whatsapp: "98765-4321" } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("WhatsApp deve ter DDD e número")
       end
     end
   end

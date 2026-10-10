@@ -42,4 +42,38 @@ RSpec.describe SiteSetting do
       expect(setting.errors[:hero_banner].join).to include("10 MB")
     end
   end
+
+  describe "contact channels" do
+    let(:setting) { SiteSetting.instance }
+
+    it "leaves every channel optional" do
+      setting.assign_attributes(whatsapp: "", instagram: "", facebook_url: "")
+      expect(setting).to be_valid
+    end
+
+    it "wants a WhatsApp number with area code" do
+      setting.whatsapp = "98765-4321"
+      expect(setting).not_to be_valid
+
+      setting.whatsapp = "+55 (11) 98765-4321"
+      expect(setting).to be_valid
+    end
+
+    it "builds the Instagram link from a handle or keeps a link" do
+      setting.instagram = "@rosescake"
+      expect(setting.instagram_url).to eq("https://instagram.com/rosescake")
+
+      setting.instagram = "https://www.instagram.com/rosescake/"
+      expect(setting).to be_valid
+      expect(setting.instagram_url).to eq("https://www.instagram.com/rosescake/")
+
+      setting.instagram = "rosescake no insta"
+      expect(setting).not_to be_valid
+    end
+
+    it "wants the Facebook page as a link" do
+      setting.facebook_url = "facebook.com/rosescake"
+      expect(setting).not_to be_valid
+    end
+  end
 end

@@ -10,13 +10,33 @@ class SiteSetting < ApplicationRecord
   validates :costing_average_count, numericality: { only_integer: true, greater_than: 0 }
   validates :default_pricing_mode, inclusion: { in: Order::PRICING_MODES }
   validates :default_pricing_value, numericality: { greater_than: 0 }
+  # Contact channels for the shop footer, all optional. WhatsApp is checked on
+  # its digits so "(11) 98765-4321" and "+55 11 98765-4321" both pass.
+  validate :whatsapp_has_a_full_number
+  validates :instagram, format: { with: %r{\A(@?[\w.]+|https?://(www\.)?instagram\.com/[\w.]+/?)\z},
+                                  message: "deve ser o perfil (@rosescake) ou o link dele" }, allow_blank: true
+  validates :facebook_url, format: { with: %r{\Ahttps?://\S+\z}, message: "deve ser um link começando com https://" },
+                           allow_blank: true
 
   # Returns the singleton settings record, creating it on first access.
   def self.instance
     first || create!
   end
 
+  # "@rosescake", "rosescake" or the profile link, as the admin typed it.
+  def instagram_url
+    return if instagram.blank?
+
+    instagram.start_with?("http") ? instagram : "https://instagram.com/#{instagram.delete_prefix('@')}"
+  end
+
   private
+
+  def whatsapp_has_a_full_number
+    return if whatsapp.blank? || whatsapp.gsub(/\D/, "").length >= 10
+
+    errors.add(:whatsapp, "deve ter DDD e número, como (11) 98765-4321")
+  end
 
   def acceptable_hero_banner
     return unless hero_banner.attached?
