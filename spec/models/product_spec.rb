@@ -45,6 +45,42 @@ RSpec.describe Product do
     end
   end
 
+  describe "#yield_estimate" do
+    let(:product) { create(:product) }
+    let(:filling) do
+      create(:recipe, yield_quantity: 1, yield_unit: "unidade").tap do |recipe|
+        create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 800, unit: "g")
+      end
+    end
+
+    it "adds up what each component puts into one product" do
+      create(:product_component, product: product, component: filling, quantity: 2, unit: "unidade")
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "l"),
+                                 quantity: 200, unit: "ml")
+
+      expect(product.yield_estimate.total).to eq(BigDecimal("1800"))
+    end
+
+    it "multiplies the per-person components by the headcount" do
+      create(:product_component, product: product, component: filling, quantity: 1, unit: "unidade")
+      create(:product_component, :per_person, product: product, component: create(:ingredient, base_unit: "kg"),
+                                              quantity: 300, unit: "g")
+
+      expect(product.yield_estimate(people_count: 10).total).to eq(BigDecimal("3800"))
+    end
+
+    # Without a headcount the per-person part has no total; the page shows it
+    # apart, per person.
+    it "leaves the per-person components out when no headcount is given" do
+      create(:product_component, product: product, component: filling, quantity: 1, unit: "unidade")
+      create(:product_component, :per_person, product: product, component: create(:ingredient, base_unit: "kg"),
+                                              quantity: 300, unit: "g")
+
+      expect(product.yield_estimate.total).to eq(BigDecimal("800"))
+      expect(product.per_person_yield_estimate.total).to eq(BigDecimal("300"))
+    end
+  end
+
   describe "status" do
     it "defaults to complete" do
       expect(described_class.new).to be_complete
