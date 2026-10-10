@@ -23,6 +23,7 @@
           <% end %>
           <% if user_signed_in? %>
             <%= link_to "Minhas Encomendas", orders_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
+            <%= link_to "Minha conta", edit_user_registration_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
             <%= button_to "Sair", destroy_user_session_path, method: :delete,
                   class: "text-stone-500 hover:text-rose-600 font-medium transition-colors cursor-pointer" %>
           <% else %>
