@@ -24,6 +24,19 @@ RSpec.describe "User registrations" do
     end
   end
 
+  describe "GET /users/edit" do
+    it "shows the account form with the name and phone filled in" do
+      sign_in create(:user, name: "Ana Souza", phone: "(11) 98765-4321")
+
+      get edit_user_registration_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("h2").text).to eq("Minha conta")
+      expect(page.at_css("input[name='user[name]']")["value"]).to eq("Ana Souza")
+      expect(page.at_css("input[name='user[phone]']")["value"]).to eq("(11) 98765-4321")
+    end
+  end
+
   describe "PUT /users" do
     it "updates the name and phone" do
       user = create(:user, name: "Ana", phone: nil)
@@ -34,6 +47,14 @@ RSpec.describe "User registrations" do
       }
 
       expect(user.reload).to have_attributes(name: "Ana Souza", phone: "(11) 98765-4321")
+    end
+
+    it "shows the errors on the account form" do
+      sign_in create(:user)
+
+      put user_registration_path, params: { user: { name: "", current_password: "password123" } }
+
+      expect(Nokogiri::HTML(response.body).at_css("#error_explanation").text).to include("Nome não pode ficar em branco")
     end
   end
 end

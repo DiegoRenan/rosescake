@@ -1,52 +1,75 @@
-<h2><%= t('.title', resource: devise_i18n_fix_model_name_case(resource.model_name.human, i18n_key: 'registrations.edit.title')) %></h2>
+<% content_for :title, "Minha conta — Rosescake" %>
+<% field_class = "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400" %>
+<div class="container mx-auto px-4 py-12">
+  <div class="max-w-md mx-auto">
+    <h2 class="text-2xl font-bold text-stone-800 mb-2 text-center font-display">Minha conta</h2>
+    <p class="text-center text-sm text-stone-500 mb-6">Seu nome e telefone já vêm preenchidos nas próximas encomendas.</p>
 
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name),
+          html: { method: :put, class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-5" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
-  <div class="field">
-    <p><%= f.label :name %></p>
-    <p><%= f.text_field :name, autofocus: true, autocomplete: "name" %></p>
-  </div>
+      <div>
+        <%= f.label :name, class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+        <%= f.text_field :name, autofocus: true, required: true, autocomplete: "name", class: field_class %>
+      </div>
 
-  <div class="field">
-    <p><%= f.label :phone %> <i>(opcional)</i></p>
-    <p><%= f.telephone_field :phone, autocomplete: "tel" %></p>
-  </div>
+      <div>
+        <%= f.label :phone, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
+          Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
+        <% end %>
+        <%= f.telephone_field :phone, autocomplete: "tel", placeholder: "(11) 98765-4321", class: field_class %>
+      </div>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autocomplete: "email" %></p>
-  </div>
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+        <%= f.email_field :email, autocomplete: "email", class: field_class %>
+        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+          <p class="text-xs text-amber-700 mt-1.5">
+            <%= t('.currently_waiting_confirmation_for_email', email: resource.unconfirmed_email) %>
+          </p>
+        <% end %>
+      </div>
 
-  <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-    <div><%= t('.currently_waiting_confirmation_for_email', email: resource.unconfirmed_email) %></div>
-  <% end %>
+      <fieldset class="border-t border-stone-200 pt-5 space-y-5">
+        <legend class="sr-only">Trocar a senha</legend>
+        <div>
+          <%= f.label :password, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
+            Nova senha <span class="font-normal text-stone-500">(deixe em branco para manter a atual)</span>
+          <% end %>
+          <% if @minimum_password_length %>
+            <p class="text-xs text-stone-500 mb-1"><%= t('devise.shared.minimum_password_length', count: @minimum_password_length) %></p>
+          <% end %>
+          <%= f.password_field :password, autocomplete: "new-password", class: field_class %>
+        </div>
 
-  <div class="field">
-    <p><%= f.label :password %> <i>(<%= t('.leave_blank_if_you_don_t_want_to_change_it') %>)</i></p>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-    <% if @minimum_password_length %>
-      <p><em><%= t('devise.shared.minimum_password_length', count: @minimum_password_length) %></em></p>
+        <div>
+          <%= f.label :password_confirmation, "Confirme a nova senha", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: field_class %>
+        </div>
+      </fieldset>
+
+      <div class="border-t border-stone-200 pt-5">
+        <%= f.label :current_password, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
+          Senha atual <span class="font-normal text-stone-500">(para confirmar as alterações)</span>
+        <% end %>
+        <%= f.password_field :current_password, required: true, autocomplete: "current-password", class: field_class %>
+      </div>
+
+      <%= f.submit "Salvar alterações",
+            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer" %>
     <% end %>
+
+    <div class="mt-8 bg-white rounded-2xl border border-stone-200 p-6 text-sm">
+      <h3 class="font-semibold text-stone-800"><%= t('.cancel_my_account') %></h3>
+      <p class="text-stone-500 mt-1">Apaga a conta e o histórico de encomendas. Não dá para desfazer.</p>
+      <%= button_to t('.cancel_my_account'), registration_path(resource_name), method: :delete,
+            data: { turbo_confirm: t('.are_you_sure') },
+            class: "mt-3 min-h-11 text-red-600 hover:text-red-700 font-medium cursor-pointer" %>
+    </div>
+
+    <div class="mt-6 text-center text-sm">
+      <%= link_to "Voltar", root_path, class: "text-rose-600 hover:text-rose-700 font-medium" %>
+    </div>
   </div>
-
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :current_password %> <i>(<%= t('.we_need_your_current_password_to_confirm_your_changes') %>)</i></p>
-    <p><%= f.password_field :current_password, autocomplete: "current-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit t('.update') %>
-  </div>
-<% end %>
-
-<h3><%= t('.cancel_my_account') %></h3>
-
-<div><%= t('.unhappy') %> <%= button_to t('.cancel_my_account'), registration_path(resource_name), data: { confirm: t('.are_you_sure'), turbo_confirm: t('.are_you_sure') }, method: :delete %></div>
-
-<%= link_to t('devise.shared.links.back'), :back %>
+</div>
