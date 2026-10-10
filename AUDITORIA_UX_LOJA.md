@@ -36,12 +36,12 @@ corrigidos mudaram o código em volta.
 | Achado | O que foi feito | PR |
 |---|---|---|
 | — | Link "Minha conta" no menu da loja | #45 |
-| 1. Menu no celular | Botão de menu abre um drawer com os mesmos links do topo (parciais `_shop_nav_links` e `_shop_account_links`); o controller do admin virou `nav-drawer` e serve os dois | #? |
-| 2. Cardápio | `container`, `<h1>` e título da aba ("Cardápio" ou a categoria), pílulas de categoria com "Todos" e a atual marcada | #? |
-| 3. Conta no caminho da encomenda | "Como funciona" com o passo "Entre ou crie sua conta"; login e cadastro avisam que é para finalizar a encomenda quando o Devise guarda o form de pedido para a volta. O (c) não se aplica: com `:confirmable` sem acesso antes de confirmar, quem não confirmou nem chega logado | #? |
-| 4. Retorno ao adicionar | Selo e total do drawer trocados por parciais nos streams (o total não era atualizado); o drawer abre ao adicionar | #? |
-| 5. Rótulo do preço | "por unidade · mínimo 25" (ou só "por bolo" com mínimo 1), em `stone-500` | #? |
-| 6. Contatos | Seção "Contato" em Configurações (WhatsApp, Instagram, Facebook); o rodapé monta os links, abre em nova aba e omite o que estiver em branco | #? |
+| 1. Menu no celular | Botão de menu abre um drawer com os mesmos links do topo (parciais `_shop_nav_links` e `_shop_account_links`); o controller do admin virou `nav-drawer` e serve os dois | #46 |
+| 2. Cardápio | `container`, `<h1>` e título da aba ("Cardápio" ou a categoria), pílulas de categoria com "Todos" e a atual marcada | #46 |
+| 3. Conta no caminho da encomenda | "Como funciona" com o passo "Entre ou crie sua conta"; login e cadastro avisam que é para finalizar a encomenda quando o Devise guarda o form de pedido para a volta. O (c) não se aplica: com `:confirmable` sem acesso antes de confirmar, quem não confirmou nem chega logado | #46 |
+| 4. Retorno ao adicionar | Selo e total do drawer trocados por parciais nos streams (o total não era atualizado); o drawer abre ao adicionar | #46 |
+| 5. Rótulo do preço | "por unidade · mínimo 25" (ou só "por bolo" com mínimo 1), em `stone-500` | #46 |
+| 6. Contatos | Seção "Contato" em Configurações (WhatsApp, Instagram, Facebook); o rodapé monta os links, abre em nova aba e omite o que estiver em branco | #46 |
 
 **Falta**
 
