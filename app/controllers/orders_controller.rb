@@ -46,8 +46,8 @@ class OrdersController < ApplicationController
     unavailable = current_cart.unavailable_product_ids
     return nil if unavailable.empty?
 
-    names = current_cart.items.select { |i| unavailable.include?(i.product_id) }.map(&:name)
-    unavailable.each { |product_id| current_cart.remove(product_id) }
+    names = current_cart.items.select { |i| unavailable.include?(i.product_id) }.map(&:name).uniq
+    unavailable.each { |product_id| current_cart.remove_product(product_id) }
     save_cart
 
     verb = names.one? ? "não está mais disponível e foi removido" : "não estão mais disponíveis e foram removidos"

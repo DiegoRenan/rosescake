@@ -24,8 +24,13 @@
                   <span class="ml-1 text-xs text-amber-600">produto removido</span>
                 <% end %>
               </td>
-              <td class="px-5 py-3 text-stone-500"><%= item.quantity %> <%= MeasurementUnit.name_for(item.unit, item.quantity) %></td>
-              <td class="px-5 py-3 text-stone-500"><%= brl(item.unit_price) %></td>
+              <% if item.by_weight? %>
+                <td class="px-5 py-3 text-stone-500"><%= item.quantity %> × <%= Cart.format_kg(item.weight) %> kg</td>
+                <td class="px-5 py-3 text-stone-500"><%= brl(item.unit_price) %>/kg</td>
+              <% else %>
+                <td class="px-5 py-3 text-stone-500"><%= item.quantity %> <%= MeasurementUnit.name_for(item.unit, item.quantity) %></td>
+                <td class="px-5 py-3 text-stone-500"><%= brl(item.unit_price) %></td>
+              <% end %>
               <td class="px-5 py-3"><%= brl(item.subtotal) %></td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
                 <%= button_to "Remover", admin_order_item_path(order, item), method: :delete,
@@ -65,6 +70,11 @@
       <div class="w-32">
         <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
         <%= f.number_field :quantity, min: 1,
+              class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+      </div>
+      <div class="w-32">
+        <%= f.label :weight, "Peso (kg)", class: "block text-xs font-medium text-stone-600 mb-1" %>
+        <%= f.number_field :weight, min: 0, step: "0.001", placeholder: "só por kg",
               class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
       </div>
       <%= f.submit "Adicionar item",

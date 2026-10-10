@@ -37,6 +37,24 @@ RSpec.describe "Admin::OrderItems" do
       expect(response).to redirect_to(admin_order_path(order))
     end
 
+    it "records the weight of a product sold by the kg, priced per kg" do
+      cake = create(:product, :by_weight, price: "100.00")
+
+      post admin_order_items_path(order), params: { order_item: { product_id: cake.id, quantity: 1, weight: "2" } }
+
+      expect(order.items.sole).to have_attributes(weight: BigDecimal("2"), unit: "kg", subtotal: BigDecimal("200"))
+    end
+
+    it "requires the weight for a product sold by the kg" do
+      cake = create(:product, :by_weight)
+
+      expect {
+        post admin_order_items_path(order), params: { order_item: { product_id: cake.id, quantity: 1 } }
+      }.not_to change(OrderItem, :count)
+
+      expect(response.body).to include("o produto é vendido por kg")
+    end
+
     it "does not create a line without a product" do
       expect {
         post admin_order_items_path(order), params: { order_item: { product_id: "", quantity: 1 } }

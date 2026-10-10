@@ -37,4 +37,32 @@ RSpec.describe Costing::ProductPrice do
 
     expect(result.suggested_price).to eq(BigDecimal("120.00"))
   end
+
+  describe "for a product sold by weight" do
+    # 2,5 kg of ingredients for R$ 60,00: R$ 24,00 per kg.
+    let(:cake) do
+      flour = create(:ingredient, base_unit: "kg").tap do |ingredient|
+        create(:purchase, ingredient: ingredient, quantity: 1, unit: "kg", amount_paid: "24.00")
+      end
+      create(:product, sold_by: "weight", weight_min: 1, weight_max: 3, weight_step: "0.5").tap do |product|
+        create(:product_component, product: product, component: flour, quantity: "2.5", unit: "kg")
+      end
+    end
+
+    it "prices per kg, dividing by the composition weight" do
+      result = described_class.call(cake, settings: settings("margin", "40"))
+
+      expect(result.ingredient_cost).to eq(BigDecimal("24.00"))
+      expect(result.suggested_price).to eq(BigDecimal("40.00"))
+    end
+
+    it "refuses when the composition has no weight to divide by" do
+      product = create(:product, sold_by: "weight", weight_min: 1, weight_max: 3, weight_step: "0.5")
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "unidade"),
+                                 quantity: 1, unit: "unidade")
+
+      expect { described_class.call(product, settings: settings("margin", "40")) }
+        .to raise_error(Costing::InvalidPricingError, /por kg/)
+    end
+  end
 end

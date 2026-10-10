@@ -30,12 +30,15 @@
     <%= render "layouts/mobile_nav" %>
 
     <main class="min-h-screen pt-20">
-      <% if notice.present? %>
-        <%= render "shared/flash_notice", message: notice %>
-      <% end %>
-      <% if alert.present? %>
-        <%= render "shared/flash_alert", message: alert %>
-      <% end %>
+      <%# Alvo das mensagens que chegam por Turbo Stream (ex.: carrinho recusou o item). %>
+      <div id="flash">
+        <% if notice.present? %>
+          <%= render "shared/flash_notice", message: notice %>
+        <% end %>
+        <% if alert.present? %>
+          <%= render "shared/flash_alert", message: alert %>
+        <% end %>
+      </div>
       <%= yield %>
     </main>
 

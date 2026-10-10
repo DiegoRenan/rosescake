@@ -22,6 +22,7 @@ module Costing
 
     def call
       ingredient_cost = product.estimated_cost(people_count: people_count, price_book: price_book)
+      ingredient_cost = per_kg(ingredient_cost) if product.by_weight?
       of_cost_amount = (ingredient_cost * rate(costs.percentage_of_cost)).round(MONEY_SCALE, ROUNDING)
 
       suggested_price = PriceSolver.new(mode: settings.default_pricing_mode,
@@ -37,6 +38,18 @@ module Costing
     private
 
     attr_reader :product, :people_count, :price_book, :settings
+
+    # A product sold by weight keeps `price` per kg, so its suggestion is too:
+    # the composition is one cake, and its weight says how many kg that is.
+    def per_kg(cost)
+      kg = product.composition_weight_kg(price_book)
+      unless kg
+        raise InvalidPricingError,
+              "#{product.name} é vendido por kg, mas nada na composição tem peso para calcular o custo por kg."
+      end
+
+      (cost / kg).round(MONEY_SCALE, ROUNDING)
+    end
 
     def costs
       @costs ||= IndirectCost.active

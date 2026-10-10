@@ -26,6 +26,36 @@
     <%= f.text_area :description, rows: 3, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
+  <div class="space-y-4" data-controller="sold-by">
+  <div>
+    <%= f.label :sold_by, "Vendido por", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.select :sold_by, [ [ "Unidade", "unit" ], [ "Quilo (kg) — o cliente escolhe o peso", "weight" ] ], {},
+          data: { sold_by_target: "select", action: "change->sold-by#toggle" },
+          class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+  </div>
+
+  <div class="grid grid-cols-3 gap-4" data-sold-by-target="weight">
+    <div>
+      <%= f.label :weight_min, "Peso mínimo (kg)", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :weight_min, step: "0.001", min: 0, placeholder: "1",
+            class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    </div>
+    <div>
+      <%= f.label :weight_max, "Peso máximo (kg)", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :weight_max, step: "0.001", min: 0, placeholder: "4",
+            class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    </div>
+    <div>
+      <%= f.label :weight_step, "De quanto em quanto (kg)", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.number_field :weight_step, step: "0.001", min: 0, placeholder: "0,5",
+            class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    </div>
+    <p class="col-span-3 text-xs text-stone-500 -mt-2">
+      O cliente escolhe entre esses pesos (ex.: de 1 a 4 kg de 0,5 em 0,5 dá 1,0 / 1,5 / … / 4,0 kg) e o
+      <strong>preço abaixo é por kg</strong>. O custo por kg sai do peso da composição.
+    </p>
+  </div>
+
   <div class="grid grid-cols-2 gap-4">
     <div>
       <%= f.label :price, "Preço (R$)", class: "block text-sm font-medium text-stone-700 mb-1" %>
@@ -36,11 +66,11 @@
         </p>
       <% end %>
     </div>
-    <div>
+    <div data-sold-by-target="unit">
       <%= f.label :min_quantity, "Quantidade mínima", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.number_field :min_quantity, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
-    <div>
+    <div data-sold-by-target="unit">
       <%= f.label :unit, "Unidade", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.text_field :unit, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
@@ -48,6 +78,7 @@
       <%= f.label :position, "Posição", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.number_field :position, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
+  </div>
   </div>
 
   <div>

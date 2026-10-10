@@ -46,10 +46,29 @@ module Costing
           next []
         end
 
+        quantity = explosion.order_item_quantity(item)
+        next [] if quantity.nil?
+
         explosion
-          .product_lines(item.product, item.quantity, order.people_count)
+          .product_lines(item.product, quantity, order.people_count)
           .map { |line| line.with(order_item_id: item.id) }
       end
+    end
+
+    # How many times the product's composition the line stands for. By the
+    # unit, its quantity. By weight, the composition is one cake of known
+    # weight: two cakes of 1,5 kg from a 2,5 kg composition are 2 × 1,5 / 2,5.
+    # Nil, with a warning, when the composition has no weight to scale by.
+    def order_item_quantity(item)
+      return BigDecimal(item.quantity.to_s) unless item.by_weight?
+
+      kg = item.product.composition_weight_kg(price_book)
+      if kg.nil?
+        price_book.warn(:product_without_weight, order_item_id: item.id, product: item.product_name)
+        return nil
+      end
+
+      (BigDecimal(item.quantity.to_s) * BigDecimal(item.weight.to_s) / kg).round(RATE_SCALE, ROUNDING)
     end
 
     # `conversions` is loaded on the first household measure met, so a tree

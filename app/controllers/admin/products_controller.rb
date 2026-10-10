@@ -68,7 +68,8 @@ module Admin
     def product_params
       params.require(:product).permit(
         :name, :description, :price, :min_quantity, :unit,
-        :position, :active, :status, :category_id, :image
+        :position, :active, :status, :category_id, :image,
+        :sold_by, :weight_min, :weight_max, :weight_step
       )
     end
   end

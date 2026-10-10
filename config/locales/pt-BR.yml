@@ -153,6 +153,7 @@ pt-BR:
         quantity: Quantidade
         unit: Unidade
         unit_price: Preço unitário
+        weight: Peso
       product:
         name: Nome
         price: Preço
@@ -162,6 +163,10 @@ pt-BR:
         active: Ativo
         status: Status
         category: Categoria
+        sold_by: Vendido por
+        weight_min: Peso mínimo
+        weight_max: Peso máximo
+        weight_step: Passo do peso
       category:
         name: Nome
         slug: Slug

@@ -209,6 +209,41 @@ RSpec.describe Costing::OrderCost do
     end
   end
 
+  describe "a cake sold by weight" do
+    # A 2,5 kg composition costing R$ 100,00 of ingredients.
+    let(:cake) do
+      ingredient = create(:ingredient, base_unit: "kg")
+      create(:purchase, ingredient: ingredient, quantity: 1, unit: "kg", amount_paid: "40.00")
+      create(:product, :by_weight).tap do |product|
+        create(:product_component, product: product, component: ingredient, quantity: "2.5", unit: "kg")
+      end
+    end
+
+    it "scales the composition by the weight ordered" do
+      order = create(:order)
+      create(:order_item, order: order, product: cake, quantity: 2, unit: "kg", weight: "1.5")
+
+      result = described_class.call(order)
+
+      # 2 cakes × 1,5 kg = 3 kg of a R$ 40/kg composition.
+      expect(result.ingredient_cost).to eq(BigDecimal("120.00"))
+      expect(result.breakdown["items"].sole).to include("weight" => "1.5")
+    end
+
+    it "warns instead of guessing when the composition has no weight" do
+      product = create(:product, :by_weight)
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "unidade"),
+                                 quantity: 1, unit: "unidade")
+      order = create(:order)
+      create(:order_item, order: order, product: product, unit: "kg", weight: "1.5")
+
+      result = described_class.call(order)
+
+      expect(result.ingredient_cost).to eq(BigDecimal("0"))
+      expect(result.warnings).to include(hash_including("code" => "product_without_weight"))
+    end
+  end
+
   describe "problem cases" do
     it "warns and contributes nothing for a deleted product" do
       order = order_costing("100.00")

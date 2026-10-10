@@ -12,7 +12,10 @@
         <ul class="space-y-2 text-sm text-stone-600">
           <% @cart.items.each do |item| %>
             <li class="flex justify-between">
-              <span><%= item.quantity %>x <%= item.name %></span>
+              <span>
+                <%= item.quantity %>x <%= item.name %>
+                <% if item.by_weight? %><span class="text-stone-500">(<%= Cart.format_kg(item.weight) %> kg)</span><% end %>
+              </span>
               <span class="font-medium text-rose-600">
                 <%= brl(item.subtotal) %>
               </span>

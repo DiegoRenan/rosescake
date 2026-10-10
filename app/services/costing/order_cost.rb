@@ -130,6 +130,7 @@ module Costing
           "order_item_id" => item.id,
           "product_name" => item.product_name,
           "quantity" => item.quantity,
+          "weight" => item.weight&.to_s("F"),
           "per_person" => item.product&.requires_people_count? || false,
           "cost" => (costs_by_item[item.id] || BigDecimal(0)).to_s("F")
         }

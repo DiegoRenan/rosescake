@@ -11,7 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
   # These are extensions that must be enabled in order to support this database
-ActiveRecord::Schema[8.1].define(version: 2026_10_10_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
 
@@ -133,9 +133,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_150000) do
     t.string "unit", default: "unidade", null: false
     t.decimal "unit_price", precision: 10, scale: 2, default: "0.0", null: false
     t.datetime "updated_at", null: false
+    t.decimal "weight", precision: 6, scale: 3
     t.index ["order_id", "position"], name: "index_order_items_on_order_id_and_position"
     t.index ["product_id"], name: "index_order_items_on_product_id"
     t.check_constraint "quantity > 0", name: "order_items_quantity_positive"
+    t.check_constraint "weight IS NULL OR weight > 0::numeric", name: "order_items_weight_positive"
   end
 
   create_table "orders", force: :cascade do |t|
@@ -194,6 +196,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_150000) do
     t.string "status", default: "complete", null: false
     t.string "unit", default: "unidade", null: false
     t.datetime "updated_at", null: false
+    t.string "sold_by", default: "unit", null: false
+    t.decimal "weight_min", precision: 6, scale: 3
+    t.decimal "weight_max", precision: 6, scale: 3
+    t.decimal "weight_step", precision: 6, scale: 3
     t.index ["active"], name: "index_products_on_active"
     t.index ["category_id", "active"], name: "index_products_on_category_id_and_active"
     t.index ["category_id"], name: "index_products_on_category_id"

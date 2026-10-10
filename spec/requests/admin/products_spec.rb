@@ -20,6 +20,24 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "POST /admin/products sold by weight" do
+    it "saves the weight range and shows the price per kg" do
+      category = create(:category)
+
+      post admin_products_path, params: { product: {
+        name: "Bolo Chocomix", category_id: category.id, price: "85.36", unit: "unidade", min_quantity: 1,
+        sold_by: "weight", weight_min: "1", weight_max: "3", weight_step: "0.5"
+      } }
+
+      product = Product.find_by!(name: "Bolo Chocomix")
+      expect(product).to be_by_weight
+      expect(product.weight_options.size).to eq(5)
+
+      get admin_product_path(product)
+      expect(response.body).to include("por kg")
+    end
+  end
+
   describe "PATCH /admin/products/:id" do
     it "updates a product" do
       product = create(:product)
