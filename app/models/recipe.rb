@@ -100,6 +100,12 @@ class Recipe < ApplicationRecord
     (total / BigDecimal(yield_quantity.to_s)).round(Costing::MONEY_SCALE, Costing::ROUNDING)
   end
 
+  # About how many kg (or litres) the recipe makes, from its ingredients. `lines`
+  # lets a caller that already exploded the recipe for its cost reuse them.
+  def yield_estimate(price_book = Costing::PriceBook.new, lines: nil)
+    Costing::YieldEstimate.new(lines || ingredient_lines(price_book))
+  end
+
   def yield_label
     MeasurementUnit.exists?(yield_unit) ? MeasurementUnit.fetch(yield_unit).label : yield_unit
   end

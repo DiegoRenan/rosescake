@@ -70,6 +70,17 @@ module CostingHelper
     "#{number_with_precision(quantity, precision: 4, strip_insignificant_zeros: true)} #{label}"
   end
 
+  # "≈ 850 g" under a kilo (or litre), "≈ 1,58 kg" from there on.
+  def approximate_amount(quantity, unit)
+    big_unit = unit == "ml" ? "l" : "kg"
+    if quantity >= 1000
+      amount = number_with_precision(quantity / 1000, precision: 2, strip_insignificant_zeros: true)
+      "≈ #{amount} #{big_unit}"
+    else
+      "≈ #{number_with_precision(quantity, precision: 0)} #{unit}"
+    end
+  end
+
   # What a line written in a household measure stands for, from the conversion
   # table ("≈ 24 g"); nil for a line already in a standard unit.
   def measure_equivalent(item, conversions = MeasureConversion::Table.load)

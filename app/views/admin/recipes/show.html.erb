@@ -81,6 +81,26 @@
         <p class="text-sm text-stone-500">Rendimento</p>
         <p class="font-medium text-stone-800"><%= quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit) %></p>
       </div>
+      <%# Soma dos ingredientes, cru: o que evapora no fogo não sai daqui. %>
+      <% estimate = @recipe.yield_estimate(@price_book) %>
+      <% unless estimate.empty? %>
+        <div>
+          <p class="text-sm text-stone-500">Peso aproximado (<%= estimate.liquid? ? "líquido" : "sólido" %>)</p>
+          <p class="font-medium text-stone-800"><%= approximate_amount(estimate.total, estimate.unit) %></p>
+          <% unless MeasurementUnit.fetch(@recipe.yield_unit).dimension.in?(%i[mass volume]) || @recipe.yield_quantity == 1 %>
+            <p class="text-xs text-stone-500">
+              <%= approximate_amount(estimate.total / BigDecimal(@recipe.yield_quantity.to_s), estimate.unit) %>
+              por <%= MeasurementUnit.name_for(@recipe.yield_unit) %>
+            </p>
+          <% end %>
+          <% if estimate.uncounted.any? %>
+            <p class="text-xs text-stone-500 mt-1">
+              Não inclui <%= estimate.uncounted.map { |entry| "#{quantity_with_unit(entry[:quantity].round(2), entry[:unit])} de #{entry[:name]}" }.to_sentence %>.
+            </p>
+          <% end %>
+          <p class="text-xs text-stone-500 mt-1">Soma dos ingredientes crus, contando 1 ml como 1 g.</p>
+        </div>
+      <% end %>
       <div>
         <p class="text-sm text-stone-500">Custo por <%= MeasurementUnit.name_for(@recipe.yield_unit) %></p>
         <p class="font-semibold text-rose-600"><%= brl(@recipe.cost_per_yield(@price_book)) %></p>

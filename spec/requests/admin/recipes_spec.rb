@@ -16,6 +16,15 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include("Arroz Branco")
       expect(response.body).to include("R$ 6,40")
     end
+
+    it "shows each recipe's approximate weight next to its yield" do
+      recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
+      create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 750, unit: "g")
+
+      get admin_recipes_path
+
+      expect(response.body).to include("≈ 750 g")
+    end
   end
 
   describe "GET /admin/recipes/:id" do
@@ -32,6 +41,31 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include("R$ 0,64")
       expect(response.body).to include("Custo por porção", "10 porções")
       expect(response.body).to include("Completa")
+    end
+
+    it "shows the approximate weight from the ingredients, per unit, and what it leaves out" do
+      recipe = create(:recipe, yield_quantity: 20, yield_unit: "unidade")
+      condensed = create(:ingredient, name: "Leite Condensado", base_unit: "kg")
+      cream = create(:ingredient, name: "Creme de Leite", base_unit: "kg")
+      eggs = create(:ingredient, name: "Ovo", base_unit: "unidade")
+      create(:recipe_item, recipe: recipe, component: condensed, quantity: 790, unit: "g")
+      create(:recipe_item, recipe: recipe, component: cream, quantity: 400, unit: "g")
+      create(:recipe_item, recipe: recipe, component: eggs, quantity: 2, unit: "unidade")
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).to include("Peso aproximado (sólido)", "≈ 1,19 kg", "≈ 60 g", "por unidade")
+      expect(response.body).to include("Não inclui 2 unidades de Ovo")
+    end
+
+    it "calls a recipe that is mostly milk liquid, in litres" do
+      recipe = create(:recipe, yield_quantity: 500, yield_unit: "ml")
+      milk = create(:ingredient, name: "Leite", base_unit: "l")
+      create(:recipe_item, recipe: recipe, component: milk, quantity: 1.5, unit: "l")
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).to include("Peso aproximado (líquido)", "≈ 1,5 l")
     end
 
     it "shows a line in a household measure with its equivalent and cost" do
