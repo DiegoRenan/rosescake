@@ -5,6 +5,9 @@ class MeasureConversion < ApplicationRecord
   # flour 7.5 g, and only the default volume (15 ml) is the same for both.
   belongs_to :ingredient, optional: true
 
+  include FractionalQuantity
+  fractional_quantity :quantity
+
   validates :measure, inclusion: { in: KitchenMeasure::CODES }
   validates :unit, inclusion: { in: KitchenMeasure::TARGET_UNITS }
   validates :quantity, numericality: { greater_than: 0 }

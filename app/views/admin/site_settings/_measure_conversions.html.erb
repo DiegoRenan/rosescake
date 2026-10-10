@@ -17,7 +17,7 @@
         <%= form_with model: conversion, url: admin_measure_conversion_path(conversion), method: :patch,
               class: "grid grid-cols-2 sm:grid-cols-[1fr_6rem_6rem_auto] items-center gap-3 px-4 py-2" do |f| %>
           <span class="col-span-2 sm:col-span-1 text-sm font-medium text-stone-800">1 <%= conversion.measure_label.downcase %></span>
-          <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+          <%= quantity_field f, :quantity, fractions: false, class: input_class,
                 autofocus: conversion.errors.any?,
                 aria: { label: "Quantidade de #{conversion.measure_label}" } %>
           <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
@@ -44,7 +44,7 @@
                 1 <%= conversion.measure_label.downcase %> de
                 <span class="font-medium"><%= conversion.ingredient.name %></span>
               </span>
-              <%= f.number_field :quantity, step: "0.0001", min: 0.0001, class: input_class,
+              <%= quantity_field f, :quantity, fractions: false, class: input_class,
                     autofocus: conversion.errors.any?,
                     aria: { label: "Quantidade de #{conversion.measure_label} de #{conversion.ingredient.name}" } %>
               <%= f.select :unit, KitchenMeasure.target_unit_options, {}, class: input_class,
@@ -84,7 +84,7 @@
       <div class="grid grid-cols-2 gap-2">
         <div>
           <%= f.label :quantity, "Vale", class: "block text-xs font-medium text-stone-600 mb-1" %>
-          <%= f.number_field :quantity, step: "0.0001", min: 0.0001, required: true, class: input_class %>
+          <%= quantity_field f, :quantity, fractions: false, required: true, class: input_class %>
         </div>
         <div>
           <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>

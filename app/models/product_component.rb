@@ -7,6 +7,9 @@ class ProductComponent < ApplicationRecord
   belongs_to :product
   belongs_to :component, polymorphic: true
 
+  include FractionalQuantity
+  fractional_quantity :quantity
+
   validates :quantity, numericality: { greater_than: 0 }
   validates :unit, presence: true, inclusion: { in: MeasurementUnit::CODES }
   validates :component_type, inclusion: { in: COMPONENT_TYPES }

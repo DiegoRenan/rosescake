@@ -74,13 +74,13 @@ RSpec.describe "Admin::ProductComponents" do
 
       post admin_product_components_path(product), params: {
         product_component: {
-          component: "Ingredient-#{ingredient.id}", quantity: "0.3", unit: "l", basis: "per_person"
+          component: "Ingredient-#{ingredient.id}", quantity: "3/10", unit: "l", basis: "per_person"
         }
       }
 
       form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_product_components_path(product)}']")
       expect(form.at_css("option[selected][value='Ingredient-#{ingredient.id}']")).to be_present
-      expect(form.at_css("input[name='product_component[quantity]']")["value"]).to eq("0.3")
+      expect(form.at_css("input[name='product_component[quantity]']")["value"]).to eq("0,3")
       expect(form.at_css("select[name='product_component[unit]'] option[selected]")["value"]).to eq("l")
       expect(form.at_css("select[name='product_component[basis]'] option[selected]")["value"]).to eq("per_person")
     end

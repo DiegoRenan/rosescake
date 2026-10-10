@@ -54,6 +54,25 @@ RSpec.describe "Admin::Purchases" do
       expect(response).to redirect_to(admin_purchases_path)
     end
 
+    it "takes a comma decimal and shows it back with a comma on edit" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      post admin_purchases_path, params: {
+        purchase: {
+          ingredient_id: ingredient.id, quantity: "2,5", unit: "kg",
+          amount_paid: "100.00", purchased_on: Date.current.to_s
+        }
+      }
+
+      purchase = Purchase.last
+      expect(purchase.quantity).to eq(BigDecimal("2.5"))
+
+      get edit_admin_purchase_path(purchase)
+      input = Nokogiri::HTML(response.body).at_css("input[name='purchase[quantity]']")
+      expect(input["value"]).to eq("2,5")
+      expect(input["inputmode"]).to eq("decimal")
+    end
+
     it "goes back to a new purchase with the receipt's date and supplier when asked" do
       ingredient = create(:ingredient, name: "Picanha", base_unit: "kg")
       date = Date.new(2026, 9, 30)

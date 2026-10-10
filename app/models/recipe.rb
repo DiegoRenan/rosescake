@@ -4,6 +4,8 @@ class Recipe < ApplicationRecord
   include CostingStatus
   # Pills, "Sem categoria" e busca sem acento do índice admin.
   include SearchableByCategory
+  include FractionalQuantity
+  fractional_quantity :yield_quantity
 
   # An incomplete recipe cannot ENTER a new composition: its cost is known to be
   # understated. "review" still can — it is valid, it just wants a second look.

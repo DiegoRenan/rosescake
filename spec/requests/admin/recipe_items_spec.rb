@@ -19,6 +19,32 @@ RSpec.describe "Admin::RecipeItems" do
       expect(recipe.items.first.component).to eq(ingredient)
     end
 
+    it "reads a fraction as typed in a recipe booklet" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      post admin_recipe_items_path(recipe), params: {
+        recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "1 1/2", unit: "kg" }
+      }
+
+      expect(response).to redirect_to(admin_recipe_path(recipe))
+      expect(recipe.items.sole.quantity).to eq(BigDecimal("1.5"))
+    end
+
+    it "shows unreadable quantities back as typed, with the error" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      expect {
+        post admin_recipe_items_path(recipe), params: {
+          recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "meia", unit: "kg" }
+        }
+      }.not_to change(RecipeItem, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_recipe_items_path(recipe)}']")
+      expect(form.at_css("input[name='recipe_item[quantity]']")["value"]).to eq("meia")
+      expect(response.body).to include("não é um número")
+    end
+
     it "adds another recipe as a component" do
       sub_recipe = create(:recipe, yield_unit: "porcao")
 
@@ -48,12 +74,12 @@ RSpec.describe "Admin::RecipeItems" do
       ingredient = create(:ingredient, base_unit: "kg")
 
       post admin_recipe_items_path(recipe), params: {
-        recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "1.25", unit: "l" }
+        recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "1 1/4", unit: "l" }
       }
 
       form = Nokogiri::HTML(response.body).at_css("form[action='#{admin_recipe_items_path(recipe)}']")
       expect(form.at_css("option[selected][value='Ingredient-#{ingredient.id}']")).to be_present
-      expect(form.at_css("input[name='recipe_item[quantity]']")["value"]).to eq("1.25")
+      expect(form.at_css("input[name='recipe_item[quantity]']")["value"]).to eq("1,25")
       expect(form.at_css("select[name='recipe_item[unit]'] option[selected]")["value"]).to eq("l")
     end
 
