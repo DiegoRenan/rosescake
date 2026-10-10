@@ -12,7 +12,9 @@ module CostingStatus
   ATTENTION_STATUSES = %w[incomplete review].freeze
 
   included do
-    enum :status, STATUSES.index_by(&:itself), default: "complete", validate: true
+    # No `default:` here: each table's column default decides. A recipe starts
+    # `incomplete` (nothing behind its cost yet), a product `complete`.
+    enum :status, STATUSES.index_by(&:itself), validate: true
 
     # Anything whose costing the admin still has to deal with.
     scope :needs_attention, -> { where(status: ATTENTION_STATUSES) }

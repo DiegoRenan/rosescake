@@ -716,8 +716,11 @@ RECIPES = [
 
 RECIPES.each do |attrs|
   items = attrs[:items]
+  # Nasce `complete` para poder entrar nos produtos abaixo; o status real é
+  # aplicado depois da composição.
   recipe = Recipe.find_or_create_by!(name: attrs[:name]) do |record|
     record.assign_attributes(attrs.except(:name, :items))
+    record.status = "complete"
   end
 
   items.each_with_index do |(ingredient_name, quantity, unit), position|

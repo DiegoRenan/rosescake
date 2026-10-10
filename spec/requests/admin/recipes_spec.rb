@@ -67,6 +67,7 @@ RSpec.describe "Admin::Recipes" do
       }.to change(Recipe, :count).by(1)
 
       expect(response).to redirect_to(admin_recipe_path(Recipe.last))
+      expect(Recipe.last).to be_incomplete
     end
 
     it "re-renders with errors for a zero yield" do
