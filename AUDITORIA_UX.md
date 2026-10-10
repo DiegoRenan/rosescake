@@ -32,7 +32,7 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 | 2. Tabelas cortadas | Cada tabela do admin num `overflow-x-auto` próprio (o card mantém `overflow-hidden` por causa do combobox) | #30 |
 | 3. Status de custeio | Selo ao lado do título da receita e do produto; aviso acima de "Usar como preço de venda" quando o produto não está completo | #32 |
 | 4. Unidade crua e "Inquéritos" | `MeasurementUnit.name_for` (singular/plural) no `quantity_with_unit` e nos pontos que mostravam o código; "Pedidos de orçamento" em todo o admin | #32 |
-| 5. Compra de nota fiscal — parcial | "Salvar e lançar outra" com data e fornecedor preservados (#32); unidade filtrada pelo ingrediente (#31) | #31, #32 |
+| 5. Compra de nota fiscal | "Salvar e lançar outra" com data e fornecedor preservados (#32); unidade filtrada pelo ingrediente (#31); ingrediente escolhido no combobox com busca (`_component_combobox` ganhou `attribute:`, com foco no botão ao abrir o form) | #31, #32, #43 |
 | 8. Medida caseira sem conversão | Pergunta "Quanto pesa 1 colher de sopa de Farinha?" na própria receita; salva a exceção e o item juntos | #28 |
 | 9. Erro de composição apaga o digitado | Itens de receita, componentes de produto, itens de encomenda e medidas caseiras re-renderizam com 422, valores preservados e erro junto do form | #29 |
 | 10. Unidade sempre "kg" | `unit_select_controller.js` deixa só as unidades compatíveis com o item e marca a nativa (receita, produto, compra) | #31 |
@@ -49,12 +49,11 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 
 **Falta**
 
-- **5 (resto):** combobox com busca no ingrediente da compra (generalizar `_component_combobox`).
 - **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
 
 Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
 principalmente no filtro de unidades (#31), nas tabelas (#30), nas medidas caseiras (#34) e
-nas ações de tabela com alvo de 44px (#35).
+nas ações de tabela com alvo de 44px (#35) e no combobox da compra.
 
 ---
 
