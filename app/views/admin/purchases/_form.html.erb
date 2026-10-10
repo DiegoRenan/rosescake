@@ -12,12 +12,11 @@
   <% end %>
 
   <div>
-    <%= f.label :ingredient_id, "Ingrediente", class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.select :ingredient_id, Ingredient.ordered.map { |i| [ i.name, i.id, unit_data(i) ] },
-          { include_blank: "Selecione…" },
-          data: { unit_select_target: "item", action: "change->unit-select#pick" },
-          autofocus: purchase.new_record?,
-          class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    <%= render "admin/shared/component_combobox", f: f, attribute: :ingredient_id, label: "Ingrediente",
+          label_class: "block text-sm font-medium text-stone-700 mb-1",
+          options: options_for_select(Ingredient.ordered.map { |i| [ i.name, i.id, unit_data(i) ] }, purchase.ingredient_id),
+          select_data: { unit_select_target: "item", action: "change->unit-select#pick" },
+          autofocus: purchase.new_record? %>
   </div>
 
   <p class="text-xs text-stone-500">

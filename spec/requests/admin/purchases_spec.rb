@@ -36,6 +36,20 @@ RSpec.describe "Admin::Purchases" do
       expect(Nokogiri::HTML(response.body).at_css("select[name='purchase[unit]'] option[selected]")["value"])
         .to eq("l")
     end
+
+    it "offers the ingredients through a searchable field backed by the real select" do
+      create(:ingredient, name: "Açúcar Cristal")
+      milk = create(:ingredient, name: "Leite Integral", base_unit: "l")
+
+      get new_admin_purchase_path(ingredient_id: milk.id)
+
+      field = Nokogiri::HTML(response.body).at_css("[data-controller=combobox]")
+      expect(field.at_css("button[aria-haspopup=listbox][autofocus]")).to be_present
+      expect(field.at_css("input[role=combobox]")).to be_present
+      select = field.at_css("select[name='purchase[ingredient_id]'][data-unit-select-target=item]")
+      expect(select.css("option").map(&:text)).to include("Açúcar Cristal", "Leite Integral")
+      expect(select.at_css("option[selected]")["value"]).to eq(milk.id.to_s)
+    end
   end
 
   describe "POST /admin/purchases" do
