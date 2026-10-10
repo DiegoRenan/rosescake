@@ -15,6 +15,20 @@ RSpec.describe "Orders" do
       expect(response).to redirect_to(new_user_session_path)
     end
 
+    it "tells a visitor sent to sign in that it is to finish the order" do
+      get new_order_path
+      follow_redirect!
+      expect(response.body).to include("Entre para finalizar sua encomenda")
+
+      get new_user_registration_path
+      expect(response.body).to include("confirme o e-mail e entre para finalizar sua encomenda")
+    end
+
+    it "does not talk about an order on a plain sign in" do
+      get new_user_session_path
+      expect(response.body).not_to include("finalizar sua encomenda")
+    end
+
     it "does not let an unconfirmed user reach the order form" do
       sign_in create(:user, :unconfirmed)
       get new_order_path

@@ -92,11 +92,12 @@
     <p class="text-stone-500 mb-12 max-w-lg mx-auto">
       Fazer sua encomenda é simples e rápido
     </p>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
       <% [
         { icon: "🛒", step: "1", title: "Escolha seus produtos", desc: "Navegue pelo cardápio e adicione os itens ao carrinho" },
-        { icon: "📋", step: "2", title: "Preencha a encomenda", desc: "Informe seus dados e a data do evento" },
-        { icon: "💬", step: "3", title: "Confirmamos por contato", desc: "Entraremos em contato para confirmar os detalhes" }
+        { icon: "🔑", step: "2", title: "Entre ou crie sua conta", desc: "Na primeira vez, confirme o e-mail. Seu carrinho fica guardado neste aparelho" },
+        { icon: "📋", step: "3", title: "Preencha a encomenda", desc: "Informe seus dados e a data do evento" },
+        { icon: "💬", step: "4", title: "Confirmamos por contato", desc: "Entraremos em contato para confirmar os detalhes" }
       ].each do |item| %>
         <div class="flex flex-col items-center text-center p-6">
           <div class="text-4xl mb-4"><%= item[:icon] %></div>
