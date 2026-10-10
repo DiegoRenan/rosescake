@@ -37,7 +37,8 @@
 
       <%# Add to cart form with Stimulus quantity counter %>
       <%= form_with url: cart_items_path, method: :post,
-            data: { controller: "add-to-cart", turbo_stream: true } do |f| %>
+            data: { controller: "add-to-cart", turbo_stream: true,
+                    action: "turbo:submit-end->add-to-cart#added" } do |f| %>
         <%= f.hidden_field :product_id, value: product.id %>
         <div class="flex items-center gap-2">
           <div class="flex items-center border border-rose-200 rounded-full overflow-hidden">

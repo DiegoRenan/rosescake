@@ -3,6 +3,12 @@ require "rails_helper"
 RSpec.describe "CartItems" do
   let(:turbo_headers) { { "Accept" => "text/vnd.turbo-stream.html" } }
 
+  # The element a stream action replaces, parsed from its <template>.
+  def streamed(target)
+    stream = Nokogiri::HTML(response.body).at_css("turbo-stream[action=replace][target=#{target}]")
+    Nokogiri::HTML(stream.at_css("template").inner_html).at_css("##{target}")
+  end
+
   describe "POST /cart_items" do
     it "adds an active product to the cart and redirects (HTML)" do
       product = create(:product)
@@ -23,6 +29,16 @@ RSpec.describe "CartItems" do
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(response.body).to include("cart_summary")
       expect(response.body).to include("cart_badge")
+    end
+
+    it "shows the badge and the new total once the first item goes in" do
+      product = create(:product, price: "2.50", min_quantity: 25)
+
+      post cart_items_path, params: { product_id: product.id, quantity: 25 }, headers: turbo_headers
+
+      expect(streamed("cart_badge")["class"]).not_to include("hidden")
+      expect(streamed("cart_badge").text.strip).to eq("25")
+      expect(streamed("cart_total").text).to eq("R$ 62,50")
     end
 
     it "persists the added item in the session" do
@@ -86,6 +102,8 @@ RSpec.describe "CartItems" do
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include("cart_item_#{product.id}")
+      expect(streamed("cart_badge")["class"]).to include("hidden")
+      expect(streamed("cart_total").text).to eq("R$ 0,00")
     end
 
     it "redirects to the order form for an HTML request" do

@@ -37,10 +37,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 7H4l1-7z" />
           </svg>
           <span>Carrinho</span>
-          <span id="cart_badge"
-                class="<%= current_cart.empty? ? 'hidden' : '' %> absolute -top-1 -right-1 bg-amber-400 text-stone-800 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
-            <%= current_cart.count %>
-          </span>
+          <%= render "shared/cart_badge", cart: current_cart %>
         </button>
       </div>
     </div>
