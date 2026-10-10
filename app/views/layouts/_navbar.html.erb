@@ -9,28 +9,25 @@
       <% end %>
 
       <%# Desktop nav %>
-      <div class="hidden md:flex items-center gap-8">
-        <%= link_to "Início", root_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-        <%= link_to "Cardápio", products_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-        <%= link_to "Encomendas", new_order_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-      </div>
+      <nav class="hidden md:flex items-center gap-8" aria-label="Loja">
+        <%= render "layouts/shop_nav_links", link_class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
+      </nav>
 
       <div class="flex items-center gap-3">
         <%# Auth area %>
         <div class="hidden md:flex items-center gap-3 text-sm">
-          <% if admin_user_signed_in? %>
-            <%= link_to "Painel Admin", admin_root_path, class: "text-stone-500 hover:text-rose-600 font-medium transition-colors" %>
-          <% end %>
-          <% if user_signed_in? %>
-            <%= link_to "Minhas Encomendas", orders_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-            <%= link_to "Minha conta", edit_user_registration_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-            <%= button_to "Sair", destroy_user_session_path, method: :delete,
-                  class: "text-stone-500 hover:text-rose-600 font-medium transition-colors cursor-pointer" %>
-          <% else %>
-            <%= link_to "Entrar", new_user_session_path, class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
-            <%= link_to "Criar conta", new_user_registration_path, class: "text-rose-600 hover:text-rose-700 font-medium transition-colors" %>
-          <% end %>
+          <%= render "layouts/shop_account_links", link_class: "text-stone-600 hover:text-rose-600 font-medium transition-colors",
+                highlight_class: "text-rose-600 hover:text-rose-700 font-medium transition-colors" %>
         </div>
+
+        <%# Menu no celular (o drawer está em layouts/_mobile_nav) %>
+        <button type="button" data-nav-drawer-target="button" data-action="nav-drawer#open"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="shop-mobile-nav"
+                class="md:hidden size-11 flex items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
 
         <%# Cart button %>
         <button class="relative flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-medium px-4 py-2 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"

@@ -1,0 +1,13 @@
+<%# Links de conta da loja: no topo (desktop) e no menu do celular.
+    `highlight_class` destaca "Criar conta", o convite para quem ainda não tem. %>
+<% if admin_user_signed_in? %>
+  <%= link_to "Painel Admin", admin_root_path, class: link_class %>
+<% end %>
+<% if user_signed_in? %>
+  <%= link_to "Minhas Encomendas", orders_path, class: link_class %>
+  <%= link_to "Minha conta", edit_user_registration_path, class: link_class %>
+  <%= button_to "Sair", destroy_user_session_path, method: :delete, class: "#{link_class} cursor-pointer" %>
+<% else %>
+  <%= link_to "Entrar", new_user_session_path, class: link_class %>
+  <%= link_to "Criar conta", new_user_registration_path, class: local_assigns.fetch(:highlight_class, link_class) %>
+<% end %>
