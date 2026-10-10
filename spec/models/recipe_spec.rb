@@ -22,6 +22,12 @@ RSpec.describe Recipe do
     end
   end
 
+  describe "status" do
+    it "starts incomplete, since nothing backs its cost yet" do
+      expect(described_class.new).to be_incomplete
+    end
+  end
+
   describe "factory" do
     it "builds a valid recipe" do
       expect(build(:recipe)).to be_valid

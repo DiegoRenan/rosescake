@@ -49,9 +49,7 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 
 **Falta**
 
-- **Perguntas de regra de negócio 1 e 2** (fim do arquivo): ainda sem resposta.
-
-Nada do que foi feito acima foi conferido no navegador; vale uma passada a 375px,
+- **Conferência no navegador:** nada do que foi feito acima foi visto no navegador; vale uma passada a 375px,
 principalmente no filtro de unidades (#31), nas tabelas (#30), nas medidas caseiras (#34) e
 nas ações de tabela com alvo de 44px (#35) e no combobox da compra.
 
@@ -285,9 +283,19 @@ Remover (mitigado pelo `turbo_confirm`). `min-h-11` e mais espaço no mobile. Es
    (default de `CostingStatus`) mesmo sem itens ou com ingrediente sem compra; o card do
    ingrediente avisa "Sem compras" (`_ingredient_card.html.erb:15`) e a receita continua
    "Completa". Intencional? Se não, derivar o status ou ao menos avisar.
+   **Resposta (10/10/2026):** não. A receita nasce **incompleta** (default da coluna
+   `recipes.status`); o status continua manual, e a confeiteira marca "Completa" quando
+   os ingredientes tiverem compra. Produto continua nascendo completo.
 2. **Encomenda sem nome/telefone do cliente.** `orders` só liga a `users`, que tem só
    e-mail (`schema.rb:258-272`); `inquiries` tem `name` e `phone`. Coletar telefone no
    checkout?
+   **Resposta (10/10/2026):** sim. O checkout pede **nome (obrigatório)** e **telefone
+   (opcional)**, gravados na encomenda (`orders.customer_name`/`customer_phone`) e
+   preenchidos com os da última encomenda do cliente. No admin, lista e detalhe mostram o
+   nome com `mailto:`, `tel:` e WhatsApp (`ContactHelper`). Encomendas antigas ficam sem
+   nome e continuam editáveis (a presença só é exigida ao criar).
+   A conta do cliente também ganhou **nome (obrigatório no cadastro)** e **telefone
+   (opcional)**; o checkout preenche a partir da conta e completa o que a conta não tiver.
 
 ---
 

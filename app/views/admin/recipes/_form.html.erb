@@ -79,7 +79,9 @@
           Recipe.statuses.keys.map { |status| [ I18n.t("costs.recipe.status.#{status}"), status ] }, {},
           class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
     <p class="text-xs text-stone-500 mt-1">
-      Uma receita <strong>incompleta</strong> não pode ser adicionada a novos produtos.
+      Toda receita nova começa <strong>incompleta</strong>: marque <strong>Completa</strong> quando
+      todos os ingredientes estiverem na receita e com compra lançada.
+      Uma receita incompleta não pode ser adicionada a novos produtos.
       <strong>Em revisão</strong> continua podendo ser usada normalmente. Isto não tem relação
       com &ldquo;Ativa&rdquo;, que é só a disponibilidade da receita.
     </p>

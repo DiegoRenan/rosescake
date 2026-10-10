@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Orders" do
   let(:order_params) do
-    { order: { message: "Para uma festa", event_date: "2026-07-15" } }
+    { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", message: "Para uma festa", event_date: "2026-07-15" } }
   end
 
   def add_to_cart(product)
@@ -28,6 +28,29 @@ RSpec.describe "Orders" do
       get new_order_path
       expect(response).to have_http_status(:success)
     end
+
+    it "fills in the name and phone from the account" do
+      sign_in create(:user, name: "Ana Souza", phone: "(11) 98765-4321")
+
+      get new_order_path
+
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("input[name='order[customer_name]']")["value"]).to eq("Ana Souza")
+      expect(form.at_css("input[name='order[customer_phone]']")["value"]).to eq("(11) 98765-4321")
+    end
+
+    it "falls back to the last order for an account without a name or phone" do
+      user = create(:user)
+      user.update_columns(name: nil, phone: nil)
+      create(:order, user: user, customer_name: "Ana Souza", customer_phone: "(11) 98765-4321")
+      sign_in user
+
+      get new_order_path
+
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("input[name='order[customer_name]']")["value"]).to eq("Ana Souza")
+      expect(form.at_css("input[name='order[customer_phone]']")["value"]).to eq("(11) 98765-4321")
+    end
   end
 
   describe "POST /orders" do
@@ -44,6 +67,9 @@ RSpec.describe "Orders" do
 
         order = user.orders.last
         expect(order.cart_summary).to include(product.name)
+        expect(order.customer_name).to eq("Ana Souza")
+        expect(order.customer_phone).to eq("(11) 98765-4321")
+        expect(user.reload.phone).to eq("(11) 98765-4321")
         expect(response).to redirect_to(orders_path)
 
         follow_redirect!
@@ -155,6 +181,20 @@ RSpec.describe "Orders" do
         expect(response.body).to include("Sua encomenda foi enviada")
         expect(response.body).not_to include("não está mais disponível")
         expect(response.body).not_to include("não estão mais disponíveis")
+      end
+    end
+
+    context "without a name" do
+      it "re-renders the form with the error and keeps the cart" do
+        sign_in create(:user)
+        add_to_cart(create(:product))
+
+        expect {
+          post orders_path, params: { order: { customer_name: "", customer_phone: "" } }
+        }.not_to change(Order, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Nome não pode ficar em branco")
       end
     end
 
