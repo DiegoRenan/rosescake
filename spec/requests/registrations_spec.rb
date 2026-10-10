@@ -25,6 +25,16 @@ RSpec.describe "User registrations" do
   end
 
   describe "GET /users/edit" do
+    it "is linked from the menu once signed in" do
+      get root_path
+      expect(response.body).not_to include(edit_user_registration_path)
+
+      sign_in create(:user)
+      get root_path
+
+      expect(Nokogiri::HTML(response.body).at_css("nav a[href='#{edit_user_registration_path}']").text).to eq("Minha conta")
+    end
+
     it "shows the account form with the name and phone filled in" do
       sign_in create(:user, name: "Ana Souza", phone: "(11) 98765-4321")
 
