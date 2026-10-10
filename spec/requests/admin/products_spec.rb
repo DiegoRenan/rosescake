@@ -102,6 +102,38 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "GET /admin/products/:id approximate weight" do
+    let(:product) { create(:product) }
+    let(:filling) do
+      create(:recipe, name: "Recheio", yield_quantity: 1, yield_unit: "unidade").tap do |recipe|
+        create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 800, unit: "g")
+      end
+    end
+
+    it "shows each component's weight and the product's total" do
+      create(:product_component, product: product, component: filling, quantity: 2, unit: "unidade")
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "unidade"),
+                                 quantity: 1, unit: "unidade")
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Peso aprox.", "≈ 1,6 kg")
+      expect(response.body).to include("Peso aproximado do produto (sólido)")
+    end
+
+    it "shows the per-person part apart until a headcount is given" do
+      create(:product_component, product: product, component: filling, quantity: 1, unit: "unidade")
+      create(:product_component, :per_person, product: product, component: create(:ingredient, base_unit: "kg"),
+                                              quantity: 300, unit: "g")
+
+      get admin_product_path(product)
+      expect(response.body).to include("≈ 800 g", "+ 300 g por pessoa")
+
+      get admin_product_path(product, people_count: 10)
+      expect(response.body).to include("para 10 pessoas", "≈ 3,8 kg")
+    end
+  end
+
   describe "toggling active from the index" do
     it "deactivates an active product" do
       product = create(:product, active: true)

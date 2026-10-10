@@ -44,6 +44,9 @@
         <% unless estimate.empty? %>
           <span class="text-stone-400">· <%= approximate_amount(estimate.total, estimate.unit) %></span>
         <% end %>
+        <% if estimate.far_from?(recipe.yield_quantity, recipe.yield_unit) %>
+          <span class="block text-xs font-medium text-amber-700">⚠ Rendimento longe do peso dos ingredientes</span>
+        <% end %>
       </p>
     </div>
 

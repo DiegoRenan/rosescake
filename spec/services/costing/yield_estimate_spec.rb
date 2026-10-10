@@ -53,4 +53,36 @@ RSpec.describe Costing::YieldEstimate do
     expect(described_class.new([ line("Ovo", "2", "unidade") ])).to be_empty
     expect(described_class.new([])).to be_empty
   end
+
+  describe "#far_from?" do
+    let(:estimate) { described_class.new([ line("Leite Condensado", "0.395", "kg"), line("Creme de Leite", "0.2", "kg") ]) }
+
+    it "flags a declared yield far below what goes in" do
+      expect(estimate.far_from?(1, "g")).to be(true)
+    end
+
+    it "flags a declared yield far above what goes in" do
+      expect(estimate.far_from?(5, "kg")).to be(true)
+    end
+
+    it "accepts a yield in the same ballpark, in any unit of the dimension" do
+      expect(estimate.far_from?(500, "g")).to be(false)
+      expect(estimate.far_from?(BigDecimal("0.6"), "kg")).to be(false)
+    end
+
+    # 1 ml ≈ 1 g also holds here: a liquid recipe declared in ml compares fine.
+    it "compares a yield in volume the same way" do
+      expect(estimate.far_from?(550, "ml")).to be(false)
+      expect(estimate.far_from?(1, "ml")).to be(true)
+    end
+
+    it "has nothing to say about units or portions" do
+      expect(estimate.far_from?(1, "unidade")).to be(false)
+      expect(estimate.far_from?(20, "porcao")).to be(false)
+    end
+
+    it "has nothing to say when nothing has a weight" do
+      expect(described_class.new([]).far_from?(1, "g")).to be(false)
+    end
+  end
 end

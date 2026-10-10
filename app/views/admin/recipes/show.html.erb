@@ -100,6 +100,22 @@
           <% end %>
           <p class="text-xs text-stone-500 mt-1">Soma dos ingredientes crus, contando 1 ml como 1 g.</p>
         </div>
+        <%# Um rendimento de "1 g" para 633 g de ingredientes faz cada grama custar
+            a receita inteira em tudo que a usa. %>
+        <% if estimate.far_from?(@recipe.yield_quantity, @recipe.yield_unit) %>
+          <div role="alert" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+            <p class="font-medium mb-1">Confira o rendimento</p>
+            <p>
+              O rendimento cadastrado (<%= quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit) %>) está muito
+              longe da soma dos ingredientes (<%= approximate_amount(estimate.total, estimate.unit) %>). Como o custo é
+              dividido pelo rendimento, o custo desta receita fica errado onde ela for usada.
+            </p>
+            <p class="mt-1">
+              Ajuste em <%= link_to "Editar receita", edit_admin_recipe_path(@recipe), class: "font-medium underline hover:text-amber-900" %>
+              ou veja se falta algum ingrediente na composição.
+            </p>
+          </div>
+        <% end %>
       <% end %>
       <div>
         <p class="text-sm text-stone-500">Custo por <%= MeasurementUnit.name_for(@recipe.yield_unit) %></p>

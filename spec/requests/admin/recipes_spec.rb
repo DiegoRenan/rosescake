@@ -17,6 +17,15 @@ RSpec.describe "Admin::Recipes" do
       expect(response.body).to include("R$ 6,40")
     end
 
+    it "flags a card whose yield is far from the ingredients" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "g")
+      create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 633, unit: "g")
+
+      get admin_recipes_path
+
+      expect(response.body).to include("Rendimento longe do peso dos ingredientes")
+    end
+
     it "shows each recipe's approximate weight next to its yield" do
       recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
       create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 750, unit: "g")
@@ -56,6 +65,24 @@ RSpec.describe "Admin::Recipes" do
 
       expect(response.body).to include("Peso aproximado (sólido)", "≈ 1,19 kg", "≈ 60 g", "por unidade")
       expect(response.body).to include("Não inclui 2 unidades de Ovo")
+    end
+
+    it "warns when the declared yield is far from what goes in" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "g")
+      create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 633, unit: "g")
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).to include("Confira o rendimento", "O rendimento cadastrado (1 g)", "≈ 633 g")
+    end
+
+    it "does not warn when the declared yield matches the ingredients" do
+      recipe = create(:recipe, yield_quantity: 600, yield_unit: "g")
+      create(:recipe_item, recipe: recipe, component: create(:ingredient, base_unit: "kg"), quantity: 633, unit: "g")
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).not_to include("Confira o rendimento")
     end
 
     it "calls a recipe that is mostly milk liquid, in litres" do
