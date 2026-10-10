@@ -1,13 +1,33 @@
-<%= turbo_frame_tag "products_grid" do %>
-  <% if @products.any? %>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <% @products.each do |product| %>
-        <%= render "product_card", product: product %>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="text-center py-20 text-stone-400">
-      <p class="text-lg">Nenhum produto encontrado nesta categoria.</p>
-    </div>
+<% heading = @selected_category&.name || "Cardápio" %>
+<% content_for :title, "#{heading} — Rosescake" %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <h1 class="text-3xl font-bold text-stone-800 mb-6 font-display"><%= heading %></h1>
+
+  <%# Troca de categoria sem voltar à home; "Todos" desfaz o filtro. %>
+  <% pill = "inline-flex items-center min-h-11 px-4 rounded-full text-sm font-medium border transition-colors" %>
+  <% on = "#{pill} bg-rose-600 border-rose-600 text-white" %>
+  <% off = "#{pill} bg-white border-rose-200 text-stone-600 hover:border-rose-400 hover:text-rose-600" %>
+  <nav class="flex flex-wrap gap-2 mb-8" aria-label="Categorias">
+    <%= link_to "Todos", products_path, class: @selected_category ? off : on,
+          aria: { current: ("page" unless @selected_category) } %>
+    <% @categories.each do |category| %>
+      <% selected = category == @selected_category %>
+      <%= link_to category.name, products_path(category_id: category.id), class: selected ? on : off,
+            aria: { current: ("page" if selected) } %>
+    <% end %>
+  </nav>
+
+  <%= turbo_frame_tag "products_grid" do %>
+    <% if @products.any? %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <% @products.each do |product| %>
+          <%= render "product_card", product: product %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-20 text-stone-500">
+        <p class="text-lg">Nenhum produto encontrado nesta categoria.</p>
+      </div>
+    <% end %>
   <% end %>
-<% end %>
+</div>
