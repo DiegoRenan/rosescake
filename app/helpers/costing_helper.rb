@@ -93,6 +93,17 @@ module CostingHelper
     grouped_options_for_select({ "Unidades" => units, "Medidas caseiras" => kitchen }, selected)
   end
 
+  # Units an existing line can switch to: its component's dimension only, plus
+  # the household measures when the component is an ingredient that takes them.
+  def item_unit_options(item)
+    unit = RecipeItem.native_unit_for(item.component)
+    units = MeasurementUnit.options_compatible_with(unit)
+    return options_for_select(units, item.unit) unless unit_data(item.component).dig(:data, :measures)
+
+    kitchen = KitchenMeasure::ALL.map { |measure| [ measure.label, measure.code ] }
+    grouped_options_for_select({ "Unidades" => units, "Medidas caseiras" => kitchen }, item.unit)
+  end
+
   # The data an item's option needs for the unit-select controller: its native
   # unit, and whether a household measure can be converted for it.
   def unit_data(component)

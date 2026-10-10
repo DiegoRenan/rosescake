@@ -11,9 +11,41 @@
     <% end %>
   </td>
   <td class="px-5 py-3 text-stone-500">
-    <%= quantity_with_unit(item.quantity, item.unit) %>
-    <% if (equivalent = measure_equivalent(item, conversions)) %>
-      <span class="block text-xs text-stone-500"><%= equivalent %></span>
+    <%# Só a célula vira formulário: um turbo-frame não pode envolver o <tr>.
+        Salvar recarrega a página inteira (_top), porque o custo da linha e os
+        totais mudam junto; Cancelar volta só a célula. %>
+    <%= turbo_frame_tag dom_id(item, :quantity) do %>
+      <% if (edited = local_assigns[:editing]) && edited.id == item.id %>
+        <%= form_with model: edited, url: admin_recipe_item_path(recipe, item), method: :patch,
+              class: "space-y-2", data: { turbo_frame: "_top" } do |f| %>
+          <%= render "admin/shared/form_errors", record: edited %>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= f.label :quantity, "Quantidade de #{item.component_name}", class: "sr-only" %>
+            <%= quantity_field f, :quantity, autofocus: true,
+                  class: "w-20 rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+            <%= f.label :unit, "Unidade", class: "sr-only" %>
+            <%= f.select :unit, item_unit_options(edited), {},
+                  class: "rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          </div>
+          <div class="flex items-center gap-3">
+            <%= f.submit "Salvar",
+                  class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-3 py-1.5 rounded-full text-xs transition-colors cursor-pointer" %>
+            <%= link_to "Cancelar", admin_recipe_path(recipe), class: "text-xs text-stone-500 hover:text-stone-700" %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="flex items-start gap-3">
+          <div>
+            <%= quantity_with_unit(item.quantity, item.unit) %>
+            <% if (equivalent = measure_equivalent(item, conversions)) %>
+              <span class="block text-xs text-stone-500"><%= equivalent %></span>
+            <% end %>
+          </div>
+          <%= link_to "Editar", edit_admin_recipe_item_path(recipe, item),
+                class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-xs text-stone-400 hover:text-rose-600",
+                aria: { label: "Editar quantidade de #{item.component_name}" } %>
+        </div>
+      <% end %>
     <% end %>
   </td>
   <td class="px-5 py-3">

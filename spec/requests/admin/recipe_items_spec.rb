@@ -157,6 +157,58 @@ RSpec.describe "Admin::RecipeItems" do
     end
   end
 
+  describe "GET /admin/recipes/:recipe_id/items/:id/edit" do
+    it "shows the recipe with that line's quantity as a form" do
+      item = create(:recipe_item, recipe: recipe, quantity: 2, unit: "kg")
+
+      get edit_admin_recipe_item_path(recipe, item)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(action="#{admin_recipe_item_path(recipe, item)}"))
+      expect(response.body).to include(%(data-turbo-frame="_top"))
+    end
+  end
+
+  describe "PATCH /admin/recipes/:recipe_id/items/:id" do
+    it "changes the quantity and unit" do
+      item = create(:recipe_item, recipe: recipe, quantity: 2, unit: "kg")
+
+      patch admin_recipe_item_path(recipe, item), params: { recipe_item: { quantity: "1/2", unit: "g" } }
+
+      expect(response).to redirect_to(admin_recipe_path(recipe))
+      expect(item.reload).to have_attributes(quantity: BigDecimal("0.5"), unit: "g")
+    end
+
+    it "keeps the component even if another one is sent" do
+      item = create(:recipe_item, recipe: recipe)
+      other = create(:ingredient, base_unit: "kg")
+
+      patch admin_recipe_item_path(recipe, item), params: {
+        recipe_item: { component: "Ingredient-#{other.id}", quantity: "3", unit: "kg" }
+      }
+
+      expect(item.reload.component).not_to eq(other)
+    end
+
+    it "shows the form again with the error for an incompatible unit" do
+      item = create(:recipe_item, recipe: recipe, quantity: 2, unit: "kg")
+
+      patch admin_recipe_item_path(recipe, item), params: { recipe_item: { quantity: "2", unit: "ml" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("não é compatível")
+      expect(item.reload.unit).to eq("kg")
+    end
+
+    it "only finds lines of the recipe in the URL" do
+      other_item = create(:recipe_item)
+
+      patch admin_recipe_item_path(recipe, other_item), params: { recipe_item: { quantity: "9" } }
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "DELETE /admin/recipes/:recipe_id/items/:id" do
     it "removes the item" do
       item = create(:recipe_item, recipe: recipe)

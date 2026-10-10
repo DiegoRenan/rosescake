@@ -17,6 +17,28 @@ module Admin
       end
     end
 
+    # The quantity cell turns into a small form inside its own Turbo Frame; the
+    # whole recipe screen is rendered so a direct visit works too.
+    def edit
+      @item = @recipe.items.find(params[:id])
+      authorize @item
+
+      render_recipe_screen(editing: @item, status: :ok)
+    end
+
+    # Saving reloads the whole page (the form targets _top): the line's cost,
+    # the total and the cost per yield all change with the quantity.
+    def update
+      @item = @recipe.items.find(params[:id])
+      authorize @item
+
+      if @item.update(recipe_item_update_params)
+        redirect_to admin_recipe_path(@recipe), notice: "Quantidade de #{@item.component_name} atualizada."
+      else
+        render_recipe_screen(editing: @item)
+      end
+    end
+
     def destroy
       @item = @recipe.items.find(params[:id])
       authorize @item
@@ -55,15 +77,21 @@ module Admin
 
     # The same screen as RecipesController#show, with the line kept as typed:
     # either asking for the missing conversion or showing what is wrong with it.
-    def render_recipe_screen
-      if @conversion&.errors&.any? || @item.needs_conversion?
-        @conversion_prompt = @conversion || @item.missing_conversion
+    # `editing` is an existing line whose quantity cell shows the edit form.
+    def render_recipe_screen(editing: nil, status: :unprocessable_entity)
+      if editing
+        @editing_item = editing
+        @new_item = RecipeItem.new(recipe: @recipe)
+      else
+        if @conversion&.errors&.any? || @item.needs_conversion?
+          @conversion_prompt = @conversion || @item.missing_conversion
+        end
+        @new_item = @item
       end
-      @new_item = @item
       @recipe.items.reset
       @items = @recipe.items.includes(:component)
       @price_book = Costing::PriceBook.new
-      render "admin/recipes/show", status: :unprocessable_entity
+      render "admin/recipes/show", status: status
     end
 
     def set_recipe
@@ -80,6 +108,12 @@ module Admin
         component_type: RecipeItem::COMPONENT_TYPES.find { |type| type == component_type },
         component_id: component_id
       )
+    end
+
+    # Only the amount: swapping the component is removing the line and adding
+    # another.
+    def recipe_item_update_params
+      params.require(:recipe_item).permit(:quantity, :unit)
     end
 
     # Which measure and ingredient come from the line itself, never the request.

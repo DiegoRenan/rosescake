@@ -38,7 +38,8 @@
             <tbody class="divide-y divide-stone-100">
               <% conversions = MeasureConversion::Table.load %>
               <% @items.each do |item| %>
-                <%= render "admin/recipes/item_row", recipe: @recipe, item: item, price_book: @price_book, conversions: conversions %>
+                <%= render "admin/recipes/item_row", recipe: @recipe, item: item, price_book: @price_book, conversions: conversions,
+                                                       editing: @editing_item %>
               <% end %>
             </tbody>
           </table>

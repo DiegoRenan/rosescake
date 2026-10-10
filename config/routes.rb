@@ -29,7 +29,7 @@ Rails.application.routes.draw do
     resources :ingredients
     resources :purchases, except: [ :show ]
     resources :recipes do
-      resources :items, only: %i[create destroy], controller: "recipe_items"
+      resources :items, only: %i[create edit update destroy], controller: "recipe_items"
       # Marking a recipe incomplete when products already use it is confirmed on
       # its own screen, which lists those products first.
       resource :status_change, only: %i[new create], controller: "recipe_status_changes"
