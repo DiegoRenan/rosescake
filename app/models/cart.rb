@@ -1,11 +1,29 @@
 class Cart
-  CartItem = Data.define(:product_id, :name, :price, :unit, :quantity) do
+  # `weight` is the kg picked for a product sold by weight, nil otherwise. The
+  # same cake at 1,5 kg and at 2 kg are two lines, so a line is found by `key`,
+  # which carries the weight in grams ("12-1500"): a dot in a URL id would be
+  # read as a format.
+  CartItem = Data.define(:product_id, :name, :price, :unit, :quantity, :weight) do
+    def initialize(weight: nil, **rest)
+      super
+    end
+
+    def key
+      weight ? "#{product_id}-#{(weight * 1000).to_i}" : product_id.to_s
+    end
+
+    def by_weight?
+      !weight.nil?
+    end
+
+    # `price` is per kg for a line sold by weight.
     def subtotal
-      price * quantity
+      price * quantity * (weight || 1)
     end
 
     def to_h
-      { product_id: product_id, name: name, price: price.to_s, unit: unit, quantity: quantity }
+      { product_id: product_id, name: name, price: price.to_s, unit: unit, quantity: quantity,
+        weight: weight&.to_s }
     end
   end
 
@@ -16,59 +34,41 @@ class Cart
         name:       item["name"],
         price:      BigDecimal(item["price"].to_s),
         unit:       item["unit"],
-        quantity:   item["quantity"].to_i
+        quantity:   item["quantity"].to_i,
+        weight:     item["weight"].presence && BigDecimal(item["weight"].to_s)
       )
     end
   end
 
-  def add(product, quantity = nil)
-    quantity = [ quantity.to_i, product.min_quantity ].max
-    existing = @items.find { |i| i.product_id == product.id }
+  # `weight` is required for a product sold by weight and ignored otherwise;
+  # the caller checks it is one of the product's options.
+  def add(product, quantity = nil, weight: nil)
+    weight = product.by_weight? ? BigDecimal(weight.to_s) : nil
+    quantity = product.by_weight? ? [ quantity.to_i, 1 ].max : [ quantity.to_i, product.min_quantity ].max
+    line = CartItem.new(product_id: product.id, name: product.name, price: product.price,
+                        unit: product.by_weight? ? "kg" : product.unit, quantity: quantity, weight: weight)
+
+    existing = @items.find { |i| i.key == line.key }
     if existing
-      @items = @items.map do |i|
-        if i.product_id == product.id
-          CartItem.new(
-            product_id: i.product_id,
-            name: i.name,
-            price: i.price,
-            unit: i.unit,
-            quantity: i.quantity + quantity
-          )
-        else
-          i
-        end
-      end
+      @items = @items.map { |i| i.key == line.key ? i.with(quantity: i.quantity + quantity) : i }
     else
-      @items << CartItem.new(
-        product_id: product.id,
-        name: product.name,
-        price: product.price,
-        unit: product.unit,
-        quantity: quantity
-      )
+      @items << line
     end
   end
 
-  def set_quantity(product_id, quantity)
+  def set_quantity(key, quantity)
     quantity = quantity.to_i
-    return remove(product_id) if quantity <= 0
+    return remove(key) if quantity <= 0
 
-    @items = @items.map do |i|
-      if i.product_id == product_id
-        CartItem.new(
-          product_id: i.product_id,
-          name: i.name,
-          price: i.price,
-          unit: i.unit,
-          quantity: quantity
-        )
-      else
-        i
-      end
-    end
+    @items = @items.map { |i| i.key == key.to_s ? i.with(quantity: quantity) : i }
   end
 
-  def remove(product_id)
+  def remove(key)
+    @items.reject! { |i| i.key == key.to_s }
+  end
+
+  # Every line of a product, whatever weight was picked.
+  def remove_product(product_id)
     @items.reject! { |i| i.product_id == product_id }
   end
 
@@ -78,7 +78,7 @@ class Cart
   def unavailable_product_ids
     return [] if empty?
 
-    cart_ids = @items.map(&:product_id)
+    cart_ids = @items.map(&:product_id).uniq
     cart_ids - Product.active.where(id: cart_ids).pluck(:id)
   end
 
@@ -107,7 +107,13 @@ class Cart
       formatted_total = ActionController::Base.helpers.number_to_currency(
         i.subtotal, unit: "R$", separator: ",", delimiter: "."
       )
-      "#{i.quantity}x #{i.name} (#{i.unit}) - #{formatted_total}"
+      "#{i.quantity}x #{i.name} (#{i.by_weight? ? "#{Cart.format_kg(i.weight)} kg" : i.unit}) - #{formatted_total}"
     end.join("\n")
+  end
+
+  # "1,5" — the weight as the customer picked it, without trailing zeros.
+  def self.format_kg(weight)
+    ActionController::Base.helpers.number_with_precision(weight, precision: 3, strip_insignificant_zeros: true,
+                                                                  separator: ",", delimiter: ".")
   end
 end

@@ -35,6 +35,9 @@
         <span class="text-xs text-stone-500"><%= product.display_unit %></span>
       </div>
 
+      <% if product.by_weight? %>
+        <%= render "products/weight_form", product: product %>
+      <% else %>
       <%# Add to cart form with Stimulus quantity counter %>
       <%= form_with url: cart_items_path, method: :post,
             data: { controller: "add-to-cart", turbo_stream: true,
@@ -63,6 +66,7 @@
             Adicionar
           </button>
         </div>
+      <% end %>
       <% end %>
     </div>
   </div>

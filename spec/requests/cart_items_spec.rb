@@ -60,6 +60,51 @@ RSpec.describe "CartItems" do
     end
   end
 
+  describe "POST /cart_items for a product sold by weight" do
+    let(:cake) { create(:product, :by_weight) }
+
+    # Symbol keys within the request, strings once it went through the cookie.
+    def cart_session
+      session[:cart]&.map(&:with_indifferent_access)
+    end
+
+    it "adds the cake at the picked weight once the variation is acknowledged" do
+      post cart_items_path, params: { product_id: cake.id, weight: "1.5", weight_acknowledged: "1" },
+                            headers: turbo_headers
+
+      expect(response).to have_http_status(:success)
+      expect(cart_session.sole).to include("weight" => "1.5", "quantity" => 1, "unit" => "kg")
+    end
+
+    it "refuses a weight the product does not offer" do
+      post cart_items_path, params: { product_id: cake.id, weight: "1.25", weight_acknowledged: "1" },
+                            headers: turbo_headers
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Selecione o peso")
+      expect(cart_session).to be_blank
+    end
+
+    it "refuses without the acknowledgement" do
+      post cart_items_path, params: { product_id: cake.id, weight: "1.5" }, headers: turbo_headers
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("ciente da variação de peso")
+      expect(cart_session).to be_blank
+    end
+
+    it "changes and removes a line by its key" do
+      post cart_items_path, params: { product_id: cake.id, weight: "1.5", weight_acknowledged: "1" }
+
+      patch cart_item_path("#{cake.id}-1500"), params: { quantity: 2 }
+      expect(cart_session.sole["quantity"]).to eq(2)
+
+      delete cart_item_path("#{cake.id}-1500"), headers: turbo_headers
+      expect(response.body).to include(%(target="cart_item_#{cake.id}-1500"))
+      expect(cart_session).to be_empty
+    end
+  end
+
   describe "PATCH /cart_items/:id" do
     it "updates the quantity and responds with turbo streams" do
       product = create(:product, min_quantity: 1)

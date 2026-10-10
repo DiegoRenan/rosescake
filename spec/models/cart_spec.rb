@@ -174,4 +174,65 @@ RSpec.describe Cart do
       expect(cart.to_summary_text).to include("R$")
     end
   end
+
+  describe "products sold by weight" do
+    let(:cake) { create(:product, :by_weight, name: "Bolo Chocomix", price: "85.36") }
+
+    it "prices the line by the kg picked" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+
+      item = cart.items.sole
+      expect(item.weight).to eq(BigDecimal("1.5"))
+      expect(item.unit).to eq("kg")
+      expect(item.subtotal).to eq(BigDecimal("128.04"))
+    end
+
+    it "keeps two weights of the same cake as two lines, and merges the same weight" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+      cart.add(cake, 1, weight: "2")
+      cart.add(cake, 1, weight: "1.5")
+
+      expect(cart.items.map { [ it.weight, it.quantity ] })
+        .to contain_exactly([ BigDecimal("1.5"), 2 ], [ BigDecimal("2"), 1 ])
+    end
+
+    it "finds a line by its key, which carries the weight in grams" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+      cart.add(cake, 1, weight: "2")
+
+      expect(cart.items.map(&:key)).to contain_exactly("#{cake.id}-1500", "#{cake.id}-2000")
+
+      cart.set_quantity("#{cake.id}-1500", 3)
+      cart.remove("#{cake.id}-2000")
+      expect(cart.items.sole.quantity).to eq(3)
+    end
+
+    it "drops every weight of a product at once" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+      cart.add(cake, 1, weight: "2")
+      cart.remove_product(cake.id)
+
+      expect(cart).to be_empty
+    end
+
+    it "survives the session round trip" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+
+      rebuilt = described_class.new(JSON.parse(cart.to_session.to_json))
+      expect(rebuilt.items.sole.weight).to eq(BigDecimal("1.5"))
+      expect(rebuilt.total).to eq(cart.total)
+    end
+
+    it "names the weight in the summary" do
+      cart = described_class.new
+      cart.add(cake, 1, weight: "1.5")
+
+      expect(cart.to_summary_text).to eq("1x Bolo Chocomix (1,5 kg) - R$ 128,04")
+    end
+  end
 end

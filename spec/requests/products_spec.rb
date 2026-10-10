@@ -10,6 +10,18 @@ RSpec.describe "Products" do
       expect(response).to have_http_status(:success)
     end
 
+    it "asks for a weight and the acknowledgement on a cake sold by the kg" do
+      cake = create(:product, :by_weight, name: "Bolo Chocomix")
+
+      get products_path
+
+      html = Nokogiri::HTML(response.body)
+      options = html.css("select#weight_#{cake.id} option").map(&:text)
+      expect(options).to eq([ "Selecione um peso", "1 kg", "1,5 kg", "2 kg", "2,5 kg", "3 kg", "3,5 kg", "4 kg" ])
+      expect(html.at_css("input#weight_acknowledged_#{cake.id}[required]")).to be_present
+      expect(response.body).to include("Nossos bolos podem apresentar variação de peso", "por kg")
+    end
+
     it "lists active products and excludes inactive ones" do
       active = create(:product, active: true)
       inactive = create(:product, active: false)

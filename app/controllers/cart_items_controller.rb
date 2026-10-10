@@ -1,8 +1,11 @@
 class CartItemsController < ApplicationController
   def create
     product = Product.active.find(params[:product_id])
-    quantity = params[:quantity].to_i
-    current_cart.add(product, quantity)
+    if (problem = weight_problem(product))
+      return refuse(problem)
+    end
+
+    current_cart.add(product, params[:quantity].to_i, weight: params[:weight])
     save_cart
 
     respond_to do |format|
@@ -18,7 +21,7 @@ class CartItemsController < ApplicationController
   end
 
   def update
-    current_cart.set_quantity(params[:id].to_i, params[:quantity].to_i)
+    current_cart.set_quantity(params[:id], params[:quantity].to_i)
     save_cart
 
     respond_to do |format|
@@ -34,7 +37,7 @@ class CartItemsController < ApplicationController
   end
 
   def destroy
-    current_cart.remove(params[:id].to_i)
+    current_cart.remove(params[:id])
     save_cart
 
     respond_to do |format|
@@ -47,6 +50,28 @@ class CartItemsController < ApplicationController
         ]
       end
       format.html { redirect_to new_order_path }
+    end
+  end
+
+  private
+
+  # The shop form asks for both, but the request is what reaches the cart: a
+  # weight the product does not offer, or no acknowledgement that the cake may
+  # come out heavier or lighter, stays out.
+  def weight_problem(product)
+    return unless product.by_weight?
+    return "Selecione o peso de #{product.name}." unless product.weight_option?(params[:weight])
+
+    "Confirme que está ciente da variação de peso e preço." unless params[:weight_acknowledged] == "1"
+  end
+
+  def refuse(message)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update("flash", partial: "shared/flash_alert", locals: { message: message }),
+               status: :unprocessable_entity
+      end
+      format.html { redirect_back fallback_location: products_path, alert: message }
     end
   end
 end

@@ -7,7 +7,7 @@
   <ul class="space-y-4">
     <% cart.items.each do |item| %>
       <% product = Product.find_by(id: item.product_id) %>
-      <li id="cart_item_<%= item.product_id %>"
+      <li id="cart_item_<%= item.key %>"
           class="flex gap-3 py-3 border-b border-rose-50 last:border-0">
         <%# Thumbnail %>
         <div class="w-16 h-16 rounded-xl overflow-hidden bg-rose-50 flex-shrink-0">
@@ -27,7 +27,7 @@
         <div class="flex-1 min-w-0">
           <div class="flex items-start justify-between gap-2">
             <p class="font-medium text-stone-800 text-sm truncate"><%= item.name %></p>
-            <%= button_to cart_item_path(item.product_id),
+            <%= button_to cart_item_path(item.key),
                   method: :delete,
                   class: "text-stone-300 hover:text-rose-500 transition-colors flex-shrink-0",
                   form: { data: { turbo_stream: true } },
@@ -37,12 +37,18 @@
               </svg>
             <% end %>
           </div>
-          <p class="text-xs text-stone-400"><%= item.unit %></p>
+          <% if item.by_weight? %>
+            <p class="text-xs text-stone-500">
+              <%= Cart.format_kg(item.weight) %> kg · <%= brl(item.price) %>/kg · peso aproximado
+            </p>
+          <% else %>
+            <p class="text-xs text-stone-400"><%= item.unit %></p>
+          <% end %>
 
           <div class="flex items-center justify-between gap-2 mt-2">
             <%# Quantity stepper %>
             <div class="flex items-center gap-1">
-              <%= button_to cart_item_path(item.product_id),
+              <%= button_to cart_item_path(item.key),
                     method: :patch,
                     params: { quantity: item.quantity - 1 },
                     class: "w-7 h-7 rounded-full border border-rose-200 text-stone-600 hover:bg-rose-50 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
@@ -51,7 +57,7 @@
                 <span class="leading-none">−</span>
               <% end %>
               <span class="w-6 text-center text-sm font-medium text-stone-700"><%= item.quantity %></span>
-              <%= button_to cart_item_path(item.product_id),
+              <%= button_to cart_item_path(item.key),
                     method: :patch,
                     params: { quantity: item.quantity + 1 },
                     class: "w-7 h-7 rounded-full border border-rose-200 text-stone-600 hover:bg-rose-50 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",

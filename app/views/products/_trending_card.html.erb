@@ -19,6 +19,6 @@
     <h3 class="font-semibold text-stone-800 text-base line-clamp-1 group-hover:text-rose-600 transition-colors">
       <%= product.name %>
     </h3>
-    <p class="mt-1 text-rose-600 font-bold"><%= product.formatted_price %></p>
+    <p class="mt-1 text-rose-600 font-bold"><%= product.formatted_price %><% if product.by_weight? %><span class="text-xs font-medium">/kg</span><% end %></p>
   </div>
 <% end %>
