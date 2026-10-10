@@ -294,6 +294,8 @@ Remover (mitigado pelo `turbo_confirm`). `min-h-11` e mais espaço no mobile. Es
    preenchidos com os da última encomenda do cliente. No admin, lista e detalhe mostram o
    nome com `mailto:`, `tel:` e WhatsApp (`ContactHelper`). Encomendas antigas ficam sem
    nome e continuam editáveis (a presença só é exigida ao criar).
+   A conta do cliente também ganhou **nome (obrigatório no cadastro)** e **telefone
+   (opcional)**; o checkout preenche a partir da conta e completa o que a conta não tiver.
 
 ---
 

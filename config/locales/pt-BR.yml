@@ -72,6 +72,9 @@ pt-BR:
       order_item: Item da encomenda
       measure_conversion: Medida caseira
     attributes:
+      user:
+        name: Nome
+        phone: Telefone
       measure_conversion:
         measure: Medida
         ingredient: Ingrediente

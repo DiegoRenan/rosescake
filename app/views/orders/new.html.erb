@@ -34,7 +34,7 @@
     <% end %>
 
     <p class="text-sm text-stone-500 mb-4">
-      Encomenda em nome de <span class="font-medium text-stone-700"><%= current_user.email %></span>.
+      Encomenda na conta <span class="font-medium text-stone-700"><%= current_user.email %></span>.
     </p>
 
     <%= form_with model: @order, url: orders_path,

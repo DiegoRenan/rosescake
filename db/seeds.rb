@@ -136,6 +136,7 @@ puts "Seeding customer user..."
 customer_email = ENV.fetch("CUSTOMER_EMAIL", "cliente@rosescake.com.br")
 customer_password = ENV.fetch("CUSTOMER_PASSWORD", "rosescake123")
 User.find_or_create_by!(email: customer_email) do |user|
+  user.name = "Cliente Rosescake"
   user.password = customer_password
   user.password_confirmation = customer_password
   user.confirmed_at = Time.current

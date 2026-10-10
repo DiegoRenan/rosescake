@@ -13,9 +13,11 @@ class OrdersController < ApplicationController
   def new
     drop_unavailable_items
     @cart = current_cart
-    # A returning customer does not retype who they are.
+    # A returning customer does not retype who they are: the account first,
+    # then the last order for an account created before it had a name.
     last = current_user.orders.recent.first
-    @order = Order.new(customer_name: last&.customer_name, customer_phone: last&.customer_phone)
+    @order = Order.new(customer_name: current_user.name.presence || last&.customer_name,
+                       customer_phone: current_user.phone.presence || last&.customer_phone)
   end
 
   def create
@@ -28,6 +30,7 @@ class OrdersController < ApplicationController
     if @cart.empty?
       redirect_to products_path, alert: removed.presence || "Seu carrinho está vazio."
     elsif @order.save
+      current_user.fill_contact_from(@order)
       session.delete(:cart)
       redirect_to orders_path, notice: "Sua encomenda foi enviada! Entraremos em contato em breve.", alert: removed
     else
