@@ -18,7 +18,9 @@
         <%= f.label :phone, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
           Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
         <% end %>
-        <%= f.telephone_field :phone, autocomplete: "tel", placeholder: "(11) 98765-4321", class: field_class %>
+        <%= f.telephone_field :phone, autocomplete: "tel",
+              data: { controller: "phone-mask", action: "input->phone-mask#format" },
+              placeholder: "(11) 98765-4321", class: field_class %>
       </div>
 
       <div>
