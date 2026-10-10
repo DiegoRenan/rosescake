@@ -45,6 +45,80 @@ RSpec.describe Product do
     end
   end
 
+  describe "sold by weight" do
+    def by_weight(**attrs)
+      build(:product, sold_by: "weight", price: "106.70", weight_min: 1, weight_max: 4, weight_step: "0.5", **attrs)
+    end
+
+    it "is sold by the unit unless told otherwise" do
+      expect(build(:product)).not_to be_by_weight
+    end
+
+    it "rejects an unknown way of selling" do
+      expect(build(:product, sold_by: "box")).not_to be_valid
+    end
+
+    it "needs a weight range when sold by weight" do
+      product = build(:product, sold_by: "weight")
+
+      expect(product).not_to be_valid
+      expect(product.errors.attribute_names).to include(:weight_min, :weight_step)
+    end
+
+    it "rejects a max below the min" do
+      expect(by_weight(weight_max: "0.5")).not_to be_valid
+    end
+
+    it "rejects a max that is not reached by the steps" do
+      product = by_weight(weight_max: "3.7")
+
+      expect(product).not_to be_valid
+      expect(product.errors[:weight_max].join).to include("passo")
+    end
+
+    it "rejects a step that makes the list too long" do
+      product = by_weight(weight_max: 10, weight_step: "0.1")
+
+      expect(product).not_to be_valid
+      expect(product.errors[:weight_step].join).to include("opções demais")
+    end
+
+    it "offers the weights from min to max by the step" do
+      expect(by_weight.weight_options).to eq(%w[1 1.5 2 2.5 3 3.5 4].map { BigDecimal(it) })
+    end
+
+    it "accepts only offered weights" do
+      product = by_weight
+
+      expect(product.weight_option?("1.5")).to be(true)
+      expect(product.weight_option?("1.25")).to be(false)
+      expect(product.weight_option?("abc")).to be(false)
+      expect(product.weight_option?(nil)).to be(false)
+    end
+
+    it "reads as per kg" do
+      expect(by_weight.display_unit).to eq("por kg")
+    end
+  end
+
+  describe "#composition_weight_kg" do
+    it "is the weight of the composition in kg" do
+      product = create(:product)
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "kg"),
+                                 quantity: 2500, unit: "g")
+
+      expect(product.composition_weight_kg).to eq(BigDecimal("2.5"))
+    end
+
+    it "is nil when nothing in the composition has a weight" do
+      product = create(:product)
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "unidade"),
+                                 quantity: 1, unit: "unidade")
+
+      expect(product.composition_weight_kg).to be_nil
+    end
+  end
+
   describe "#yield_estimate" do
     let(:product) { create(:product) }
     let(:filling) do

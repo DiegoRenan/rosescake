@@ -17,5 +17,14 @@ FactoryBot.define do
     trait :review do
       status { "review" }
     end
+
+    # Bolo por kg: R$ 106,70/kg, de 1 a 4 kg de 0,5 em 0,5.
+    trait :by_weight do
+      sold_by { "weight" }
+      price { "106.70" }
+      weight_min { 1 }
+      weight_max { 4 }
+      weight_step { "0.5" }
+    end
   end
 end

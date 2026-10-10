@@ -156,7 +156,7 @@
           <% pricing = Costing::ProductPrice.call(@product, people_count: @people_count, price_book: @price_book) %>
           <% cost = pricing.ingredient_cost %>
           <div>
-            <p class="text-sm text-stone-500">Custo estimado dos ingredientes</p>
+            <p class="text-sm text-stone-500">Custo estimado dos ingredientes<%= " por kg" if @product.by_weight? %></p>
             <p class="text-xl font-semibold text-rose-600"><%= brl(cost) %></p>
           </div>
           <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 space-y-2">
