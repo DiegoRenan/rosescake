@@ -90,6 +90,29 @@ RSpec.describe "Admin::Recipes" do
       expect(response).to redirect_to(admin_recipe_path(recipe))
       expect(recipe.reload.name).to eq("Novo nome")
     end
+
+    it "marks a recipe complete from its page" do
+      recipe = create(:recipe, :incomplete)
+
+      get admin_recipe_path(recipe)
+      button = Nokogiri::HTML(response.body).css("form[action='#{admin_recipe_path(recipe)}'] button")
+                       .find { |b| b.text.include?("Marcar como completa") }
+      expect(button).to be_present
+
+      patch admin_recipe_path(recipe), params: { recipe: { status: "complete" } }
+
+      expect(response).to redirect_to(admin_recipe_path(recipe))
+      expect(recipe.reload).to be_complete
+      expect(flash[:notice]).to eq("Receita marcada como completa.")
+    end
+
+    it "does not offer to mark an already complete recipe" do
+      recipe = create(:recipe)
+
+      get admin_recipe_path(recipe)
+
+      expect(response.body).not_to include("Marcar como completa")
+    end
   end
 
   describe "DELETE /admin/recipes/:id" do

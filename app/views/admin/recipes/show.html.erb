@@ -4,6 +4,17 @@
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
     <%= status_badge(@recipe) %>
+    <%# Fechar a receita sem abrir o formulário. Voltar a incompleta continua
+        no formulário, que confirma os produtos afetados. %>
+    <% unless @recipe.complete? %>
+      <%= button_to admin_recipe_path(@recipe), method: :patch, params: { recipe: { status: "complete" } },
+            class: "inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border border-green-300 bg-white text-sm font-semibold text-green-700 hover:bg-green-50 transition-colors cursor-pointer" do %>
+        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/>
+        </svg>
+        Marcar como completa
+      <% end %>
+    <% end %>
   </div>
   <%= link_to "Editar receita", edit_admin_recipe_path(@recipe),
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
@@ -27,7 +38,8 @@
             <tbody class="divide-y divide-stone-100">
               <% conversions = MeasureConversion::Table.load %>
               <% @items.each do |item| %>
-                <%= render "admin/recipes/item_row", recipe: @recipe, item: item, price_book: @price_book, conversions: conversions %>
+                <%= render "admin/recipes/item_row", recipe: @recipe, item: item, price_book: @price_book, conversions: conversions,
+                                                       editing: @editing_item %>
               <% end %>
             </tbody>
           </table>
