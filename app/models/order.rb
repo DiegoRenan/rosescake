@@ -44,6 +44,7 @@ class Order < ApplicationRecord
         unit_price:   item.price,
         unit:         item.unit,
         quantity:     item.quantity,
+        weight:       item.weight,
         position:     index
       )
     end

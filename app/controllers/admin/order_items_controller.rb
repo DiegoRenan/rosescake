@@ -11,8 +11,9 @@ module Admin
         product:      product,
         product_name: product&.name,
         unit_price:   product&.price || 0,
-        unit:         product&.unit || "unidade",
+        unit:         product&.by_weight? ? "kg" : product&.unit || "unidade",
         quantity:     params.dig(:order_item, :quantity),
+        weight:       (params.dig(:order_item, :weight).presence if product&.by_weight?),
         position:     @order.items.maximum(:position).to_i + 1
       )
       authorize @item

@@ -90,6 +90,20 @@ RSpec.describe "Orders" do
         expect(response.body).to include("Sua encomenda foi enviada")
       end
 
+      it "records the weight of a cake sold by the kg" do
+        user = create(:user)
+        sign_in user
+        cake = create(:product, :by_weight, price: "100.00")
+        post cart_items_path, params: { product_id: cake.id, weight: "2.5", weight_acknowledged: "1" }
+
+        post orders_path, params: order_params
+
+        order = user.orders.last
+        expect(order.items.sole).to have_attributes(weight: BigDecimal("2.5"), unit: "kg", unit_price: BigDecimal("100"))
+        expect(order.total).to eq(BigDecimal("250"))
+        expect(order.cart_summary).to include("(2,5 kg)")
+      end
+
       it "records structured items matching the cart" do
         user = create(:user)
         sign_in user
