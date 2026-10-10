@@ -31,6 +31,7 @@ class Recipe < ApplicationRecord
   validates :prep_time_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 },
                                 allow_nil: true
   validate :acceptable_image
+  validate :yield_unit_stays_compatible
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(:category, :name) }
@@ -113,6 +114,23 @@ class Recipe < ApplicationRecord
   end
 
   private
+
+  # Switching ml -> unidade on a recipe that another recipe or a product already
+  # uses "in ml" would leave those lines unconvertible and every cost touching
+  # them — the admin index included — raising instead of rendering.
+  def yield_unit_stays_compatible
+    return unless persisted? && yield_unit_changed?
+    return unless MeasurementUnit.exists?(yield_unit)
+
+    users = (recipe_items.includes(:recipe).map { |item| [ item.recipe.name, item.unit ] } +
+             product_components.includes(:product).map { |component| [ component.product.name, component.unit ] })
+    blocked = users.reject { |_name, unit| MeasurementUnit.compatible?(unit, yield_unit) }.map(&:first).uniq
+    return if blocked.empty?
+
+    errors.add(:yield_unit,
+               "não pode mudar para #{yield_label}: #{blocked.to_sentence} usa esta receita em outra unidade. " \
+               "Ajuste a quantidade lá primeiro")
+  end
 
   def acceptable_image
     return unless image.attached?

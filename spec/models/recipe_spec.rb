@@ -22,6 +22,42 @@ RSpec.describe Recipe do
     end
   end
 
+  describe "changing yield_unit" do
+    it "is allowed within the same dimension" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "l")
+      create(:recipe_item, component: recipe, quantity: 500, unit: "ml")
+
+      recipe.yield_unit = "ml"
+      expect(recipe).to be_valid
+    end
+
+    it "is rejected when a parent recipe line would become unconvertible" do
+      recipe = create(:recipe, yield_quantity: 500, yield_unit: "ml")
+      parent = create(:recipe, name: "Recheio de Prestígio")
+      create(:recipe_item, recipe: parent, component: recipe, quantity: 500, unit: "ml")
+
+      recipe.yield_unit = "unidade"
+      expect(recipe).not_to be_valid
+      expect(recipe.errors[:yield_unit].join).to include("não pode mudar", "Recheio de Prestígio")
+    end
+
+    it "is rejected when a product component would become unconvertible" do
+      recipe = create(:recipe, yield_quantity: 500, yield_unit: "ml")
+      product = create(:product)
+      create(:product_component, product: product, component: recipe, quantity: 200, unit: "ml")
+
+      recipe.yield_unit = "unidade"
+      expect(recipe).not_to be_valid
+      expect(recipe.errors[:yield_unit].join).to include(product.name)
+    end
+
+    it "is allowed on a recipe nothing else uses" do
+      recipe = create(:recipe, yield_unit: "ml")
+      recipe.yield_unit = "unidade"
+      expect(recipe).to be_valid
+    end
+  end
+
   describe "status" do
     it "starts incomplete, since nothing backs its cost yet" do
       expect(described_class.new).to be_incomplete
