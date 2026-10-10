@@ -66,7 +66,7 @@ module Admin
       end
 
       if @recipe.update(recipe_params)
-        redirect_to admin_recipe_path(@recipe), notice: "Receita atualizada com sucesso."
+        redirect_to admin_recipe_path(@recipe), notice: update_notice
       else
         render :edit, status: :unprocessable_entity
       end
@@ -85,6 +85,15 @@ module Admin
     def set_recipe
       @recipe = Recipe.find(params[:id])
       authorize @recipe
+    end
+
+    # The show page's "Marcar como completa" sends only the status.
+    def update_notice
+      if recipe_params.keys == [ "status" ]
+        "Receita marcada como #{@recipe.status_label.downcase}."
+      else
+        "Receita atualizada com sucesso."
+      end
     end
 
     def status_change_needs_confirmation?
