@@ -47,11 +47,26 @@ corrigidos mudaram o código em volta, então confira antes de usar como referê
 | 13. Custo da encomenda desatualizado | Coluna `orders.items_changed_at`, preenchida por `belongs_to :order, touch: :items_changed_at` ao adicionar, mudar ou remover item (`updated_at` não serve: mudar o status também o altera). Quando é posterior a `cost_calculated_at`, aviso âmbar "Itens alterados desde o último cálculo" no painel de custos, no detalhamento e na lista de compras, com link para recalcular | #36 |
 | 11. Entrada numérica | Quantidades de item de receita, componente de produto, rendimento, compra e medidas caseiras aceitam "1/2", "1 1/2", "½", vírgula e ponto de milhar (`QuantityInput`, aplicado no setter pelo concern `FractionalQuantity`); campos de texto via `quantity_field`, que mostra o salvo como "0,5" e, se não der para ler, devolve o digitado com o erro. Teclado decimal (`inputmode="decimal"`, sem "/" no iOS) só na compra e nas medidas caseiras | #41 |
 
+**Conferência no navegador (11/10/2026, 375px)**
+
+Funcionam como previsto: menu mobile, combobox com busca, filtro de unidades (Leite Integral →
+só l/ml e medidas caseiras, litro marcado), medidas caseiras empilhadas e ações de tabela com
+44px. A passada achou quatro problemas, corrigidos no branch `admin-mobile-fixes`:
+
+- **Página inteira rolando de lado:** a coluna `flex-1` do layout não tinha `min-w-0` e crescia
+  até a largura da tabela mais larga (Compras ficava com 882px numa tela de 360), então o
+  `overflow-x-auto` do #30 nunca rolava. Agora a tabela rola dentro do próprio card.
+- **Telas de detalhe** (produto, receita, encomenda, pedido de orçamento): mesmo problema no
+  `grid lg:grid-cols-3`; ganharam `grid-cols-1` abaixo de `lg`.
+- **Nova compra:** "Cancelar" saía da tela; a linha de botões quebra.
+- **Campos sem borda:** 61 campos em 13 telas usavam `border-stone-300` contando com o
+  `@tailwindcss/forms`, que o Tailwind v4 do app não carrega; pareciam texto solto em qualquer
+  largura. Ganharam `border bg-white px-3 py-2`, como o `_search_form`.
+
 **Falta**
 
-- **Conferência no navegador:** nada do que foi feito acima foi visto no navegador; vale uma passada a 375px,
-principalmente no filtro de unidades (#31), nas tabelas (#30), nas medidas caseiras (#34) e
-nas ações de tabela com alvo de 44px (#35) e no combobox da compra.
+- Alvos de toque menores, fora do escopo do #35: "← Voltar" (17px), "Calcular" no painel de
+  preço (20px) e pílulas de filtro (32px).
 
 ---
 
