@@ -2,7 +2,7 @@
 <%= link_to "← Voltar", admin_inquiries_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
 <h1 class="text-2xl font-bold text-stone-800 mt-2 mb-6">Pedido de orçamento de <%= @inquiry.name %></h1>
 
-<div class="grid lg:grid-cols-3 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
     <div>
       <p class="text-sm text-stone-500">Contato</p>
@@ -41,7 +41,7 @@
       <%= f.label :status, "Atualizar status", class: "block text-sm font-medium text-stone-700" %>
       <%= f.select :status,
             Inquiry::STATUSES.map { |s| [t("orders.status.#{s}", default: s.humanize), s] },
-            {}, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+            {}, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <%= f.submit "Salvar", class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
     <% end %>
   </div>

@@ -22,10 +22,10 @@
           <div class="flex flex-wrap items-center gap-2">
             <%= f.label :quantity, "Quantidade de #{item.component_name}", class: "sr-only" %>
             <%= quantity_field f, :quantity, autofocus: true,
-                  class: "w-20 rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+                  class: "w-20 rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
             <%= f.label :unit, "Unidade", class: "sr-only" %>
             <%= f.select :unit, item_unit_options(edited), {},
-                  class: "rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+                  class: "rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
           </div>
           <div class="flex items-center gap-3">
             <%= f.submit "Salvar",
