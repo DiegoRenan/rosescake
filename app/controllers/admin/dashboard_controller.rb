@@ -5,7 +5,7 @@ module Admin
     skip_after_action :verify_policy_scoped
 
     def index
-      @products_count   = Product.count
+      @products_count   = Product.unarchived.count
       @categories_count = Category.count
       @orders_count     = Order.count
       @pending_orders   = Order.where(status: "pending").count
@@ -18,7 +18,7 @@ module Admin
       # is known to be wrong, "review" only wants a second look, and the admin
       # deals with them differently.
       @costing_counts = {
-        Product => Product.needs_attention.group(:status).count,
+        Product => Product.unarchived.needs_attention.group(:status).count,
         Recipe  => Recipe.needs_attention.group(:status).count
       }
     end

@@ -31,9 +31,31 @@ class Product < ApplicationRecord
   end
   validate :weight_range_fits_steps, if: :by_weight?
 
-  scope :active, -> { where(active: true) }
+  # Archived products are kept for the orders that point at them, but leave
+  # the admin list and the shop for good. `active` builds on it, so every shop
+  # query (catalogue, cart, repeat order) skips them without knowing.
+  scope :unarchived, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+  scope :active, -> { unarchived.where(active: true) }
   scope :ordered, -> { order(:position, :name) }
   scope :for_category, ->(category) { where(category: category) }
+
+  def archived?
+    archived_at.present?
+  end
+
+  # Also inactive, so an archived product never reads as "on sale" anywhere.
+  # Columns only: archiving must work even for a product that no longer passes
+  # its own validations.
+  def archive!
+    update_columns(archived_at: Time.current, active: false, updated_at: Time.current)
+  end
+
+  # Back in the admin list, but still inactive: it only returns to the shop
+  # once someone turns it on again.
+  def restore!
+    update_columns(archived_at: nil, updated_at: Time.current)
+  end
 
   def image_or_placeholder
     image.attached? ? image : nil

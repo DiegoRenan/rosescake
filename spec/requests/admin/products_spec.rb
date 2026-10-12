@@ -207,6 +207,92 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "POST /admin/products/:product_id/archive" do
+    it "archives the product, keeping it in the database, and returns to the list" do
+      product = create(:product, name: "Bolo Antigo", active: true)
+
+      expect {
+        post admin_product_archive_path(product)
+      }.not_to change(Product, :count)
+
+      expect(response).to redirect_to(admin_products_path)
+      expect(product.reload).to be_archived
+      expect(product).not_to be_active
+    end
+
+    it "no longer lists the archived product" do
+      create(:product, name: "Bolo Antigo", archived_at: Time.current)
+      create(:product, name: "Bolo Atual")
+
+      get admin_products_path
+
+      expect(response.body).to include("Bolo Atual")
+      expect(response.body).not_to include("Bolo Antigo")
+    end
+
+    it "offers the archive button on the product screen, and a notice once archived" do
+      product = create(:product)
+
+      get admin_product_path(product)
+      expect(response.body).to include("Arquivar produto", admin_product_archive_path(product))
+
+      product.archive!
+      get admin_product_path(product)
+      expect(response.body).to include("arquivado</strong>")
+      expect(response.body).not_to include("Arquivar produto")
+    end
+  end
+
+  describe "GET /admin/products/archived" do
+    it "lists only the archived products, each with a restore button" do
+      archived = create(:product, name: "Bolo Antigo", archived_at: Time.zone.local(2026, 10, 1))
+      create(:product, name: "Bolo Atual")
+
+      get archived_admin_products_path
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Bolo Antigo", "01/10/2026", "Restaurar #{archived.name}")
+      expect(response.body).not_to include("Bolo Atual")
+    end
+
+    it "says so when nothing is archived" do
+      get archived_admin_products_path
+
+      expect(response.body).to include("Nenhum produto arquivado.")
+    end
+
+    it "is linked from the product list" do
+      get admin_products_path
+
+      expect(response.body).to include(archived_admin_products_path)
+    end
+  end
+
+  describe "DELETE /admin/products/:product_id/archive" do
+    it "restores the product to the list, still inactive" do
+      product = create(:product, name: "Bolo Antigo", active: true)
+      product.archive!
+
+      delete admin_product_archive_path(product)
+
+      expect(response).to redirect_to(admin_product_path(product))
+      expect(product.reload).not_to be_archived
+      expect(product).not_to be_active
+
+      get admin_products_path
+      expect(response.body).to include("Bolo Antigo")
+    end
+
+    it "offers the restore button on an archived product's screen" do
+      product = create(:product)
+      product.archive!
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Restaurar #{product.name}", archived_admin_products_path)
+    end
+  end
+
   it "has no route to delete a product" do
     expect {
       Rails.application.routes.recognize_path("/admin/products/1", method: :delete)

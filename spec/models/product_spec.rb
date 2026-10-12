@@ -27,6 +27,44 @@ RSpec.describe Product do
       expect(Product.active).to contain_exactly(active)
     end
 
+    it ".active leaves out archived products, even if they were active" do
+      create(:product, active: true, archived_at: Time.current)
+
+      expect(Product.active).to be_empty
+    end
+
+    it ".unarchived returns active and inactive products that were not archived" do
+      kept = create(:product, active: false)
+      create(:product, archived_at: Time.current)
+
+      expect(Product.unarchived).to contain_exactly(kept)
+    end
+  end
+
+  describe "#restore!" do
+    it "brings an archived product back, still inactive" do
+      product = create(:product, active: true)
+      product.archive!
+
+      product.restore!
+
+      expect(product.reload).not_to be_archived
+      expect(Product.unarchived).to include(product)
+      expect(Product.active).not_to include(product)
+    end
+  end
+
+  describe "#archive!" do
+    it "archives and deactivates the product without deleting it" do
+      product = create(:product, active: true)
+
+      product.archive!
+
+      expect(product.reload).to be_archived
+      expect(product).not_to be_active
+      expect(Product.exists?(product.id)).to be(true)
+    end
+
     it ".review returns only products under review" do
       review = create(:product, :review)
       create(:product)

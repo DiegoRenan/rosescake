@@ -1,0 +1,6 @@
+<%# Restoring is harmless (the product comes back inactive), so no confirm.
+    relative z-10 keeps it above a stretched row link on the archived list. %>
+<%= button_to "Restaurar", admin_product_archive_path(product), method: :delete,
+      form_class: "inline relative z-10",
+      class: "inline-flex items-center justify-center min-h-11 px-5 bg-stone-800 hover:bg-stone-900 text-white font-semibold rounded-full text-sm transition-colors cursor-pointer",
+      aria: { label: "Restaurar #{product.name}" } %>

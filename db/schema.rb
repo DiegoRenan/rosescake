@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_12_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_12_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -208,7 +208,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_12_130000) do
     t.decimal "weight_min", precision: 6, scale: 3
     t.decimal "weight_max", precision: 6, scale: 3
     t.decimal "weight_step", precision: 6, scale: 3
+    t.datetime "archived_at"
     t.index ["active"], name: "index_products_on_active"
+    t.index ["archived_at"], name: "index_products_on_archived_at"
     t.index ["category_id", "active"], name: "index_products_on_category_id_and_active"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.index ["position"], name: "index_products_on_position"

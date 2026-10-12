@@ -21,6 +21,14 @@ RSpec.describe "Admin::OrderItems" do
       expect(response.body).to include("Bolo de Cenoura")
       expect(response.body).to include("R$ 119,80")
     end
+
+    it "does not offer archived products to add" do
+      create(:product, name: "Bolo Arquivado", archived_at: Time.current)
+
+      get admin_order_path(order)
+
+      expect(response.body).not_to include("Bolo Arquivado")
+    end
   end
 
   describe "POST /admin/orders/:order_id/items" do

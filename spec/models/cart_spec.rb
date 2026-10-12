@@ -103,6 +103,14 @@ RSpec.describe Cart do
       expect(cart.unavailable_product_ids).to contain_exactly(product.id)
     end
 
+    it "reports a product archived after it went into the cart" do
+      cart = described_class.new
+      cart.add(product, 2)
+      product.archive!
+
+      expect(cart.unavailable_product_ids).to contain_exactly(product.id)
+    end
+
     it "reports a product deleted after it went into the cart" do
       cart = described_class.new
       cart.add(product, 2)

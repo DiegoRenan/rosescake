@@ -6,8 +6,14 @@ module Admin
       # `?status=` comes from the dashboard attention panel and the filter tabs.
       # An unrecognised value falls back to the full list.
       @status_filter = params[:status]
-      @products = policy_scope(Product).filtered_by_status(@status_filter)
+      @products = policy_scope(Product).unarchived.filtered_by_status(@status_filter)
                                        .includes(:category).order(:position, :name)
+    end
+
+    # Products taken off the list, newest first, each with a way back.
+    def archived
+      authorize Product, :index?
+      @products = policy_scope(Product).archived.includes(:category).order(archived_at: :desc)
     end
 
     # The composition screen: which recipes and ingredients make up this product,

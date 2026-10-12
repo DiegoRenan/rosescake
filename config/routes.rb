@@ -19,6 +19,10 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#index"
     resources :products, except: :destroy do
+      # Products are archived, never deleted: old orders still point at them.
+      # Archived products have their own list; restoring is DELETE on the archive.
+      get :archived, on: :collection
+      resource :archive, only: %i[create destroy], controller: "product_archives"
       resources :components, only: %i[create destroy], controller: "product_components"
     end
     resources :categories
