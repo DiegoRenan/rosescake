@@ -1,0 +1,15 @@
+<%# "Nova categoria" sem sair do cadastro de ingrediente. O <dialog> fica fora
+    do form do ingrediente porque HTML não aceita form dentro de form; o
+    controller inline-create, que envolve os dois, abre o dialog e o fecha
+    quando a categoria é salva. %>
+<dialog data-inline-create-target="dialog" aria-labelledby="new-ingredient-category-title"
+        class="m-auto rounded-2xl p-0 shadow-xl backdrop:bg-stone-900/40">
+  <div class="p-6 w-[min(24rem,90vw)]">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="new-ingredient-category-title" class="text-lg font-semibold text-stone-800">Nova categoria</h2>
+      <button type="button" data-action="inline-create#close" aria-label="Fechar"
+              class="text-stone-400 hover:text-stone-600 cursor-pointer text-xl leading-none">&times;</button>
+    </div>
+    <%= render "admin/ingredient_categories/dialog_form", ingredient_category: IngredientCategory.new %>
+  </div>
+</dialog>

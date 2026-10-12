@@ -17,6 +17,14 @@
 # caso das compras, pela combinação ingrediente + data + quantidade + valor, que
 # é o que distingue duas notas do mesmo item comprado no mesmo dia.
 
+puts "Seeding ingredient categories..."
+
+# As mesmas categorias padrão que a migration CreateIngredientCategories insere;
+# repetidas aqui porque um banco criado por `db:schema:load` não roda migrations.
+%w[Confeitaria Embalagem Hortifruti Laticínios Mercearia Proteína].each do |name|
+  IngredientCategory.find_or_create_by!(name: name)
+end
+
 puts "Seeding ingredients..."
 
 INGREDIENTS = [
@@ -69,7 +77,8 @@ INGREDIENTS = [
 
 INGREDIENTS.each do |attrs|
   Ingredient.find_or_create_by!(name: attrs[:name]) do |ingredient|
-    ingredient.assign_attributes(attrs.except(:name))
+    ingredient.assign_attributes(attrs.except(:name, :category))
+    ingredient.category = IngredientCategory.find_by!(name: attrs[:category])
   end
   puts "  ✓ #{attrs[:name]}"
 end

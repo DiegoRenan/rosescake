@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
   # These are extensions that must be enabled in order to support this database
-ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
 
@@ -80,17 +80,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
     t.check_constraint "value >= 0::numeric", name: "indirect_costs_value_non_negative"
   end
 
+  create_table "ingredient_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_ingredient_categories_on_lower_name", unique: true
+  end
+
   create_table "ingredients", force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.string "base_unit", default: "kg", null: false
-    t.string "category"
     t.decimal "cooking_factor", precision: 6, scale: 3, default: "1.0", null: false
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.text "notes"
     t.datetime "updated_at", null: false
     t.decimal "waste_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.bigint "category_id"
     t.index ["active"], name: "index_ingredients_on_active"
+    t.index ["category_id"], name: "index_ingredients_on_category_id"
     t.index ["name"], name: "index_ingredients_on_name", unique: true
     t.check_constraint "cooking_factor > 0::numeric", name: "ingredients_cooking_factor_positive"
     t.check_constraint "waste_percentage >= 0::numeric AND waste_percentage < 100::numeric", name: "ingredients_waste_percentage_range"
@@ -111,11 +119,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
   end
 
   create_table "measure_conversions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "ingredient_id"
     t.string "measure", null: false
+    t.bigint "ingredient_id"
     t.decimal "quantity", precision: 12, scale: 4, null: false
     t.string "unit", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["ingredient_id"], name: "index_measure_conversions_on_ingredient_id"
     t.index ["measure", "ingredient_id"], name: "index_measure_conversions_on_measure_and_ingredient_id", unique: true
@@ -145,12 +153,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
     t.jsonb "cost_breakdown", default: {}, null: false
     t.datetime "cost_calculated_at"
     t.datetime "created_at", null: false
-    t.string "customer_name"
-    t.string "customer_phone"
     t.date "event_date"
     t.decimal "indirect_cost_total", precision: 10, scale: 2
     t.decimal "ingredient_cost", precision: 10, scale: 2
-    t.datetime "items_changed_at"
     t.text "message"
     t.integer "people_count"
     t.string "pricing_mode", default: "margin", null: false
@@ -161,6 +166,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
     t.decimal "total_cost", precision: 10, scale: 2
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "items_changed_at"
+    t.string "customer_name"
+    t.string "customer_phone"
     t.index ["created_at"], name: "index_orders_on_created_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
@@ -261,10 +269,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
     t.datetime "created_at", null: false
     t.string "default_pricing_mode", default: "margin", null: false
     t.decimal "default_pricing_value", precision: 8, scale: 4, default: "40.0", null: false
-    t.string "facebook_url"
-    t.string "instagram"
     t.datetime "updated_at", null: false
     t.string "whatsapp"
+    t.string "instagram"
+    t.string "facebook_url"
   end
 
   create_table "users", force: :cascade do |t|
@@ -274,13 +282,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
     t.datetime "created_at", null: false
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
-    t.string "name"
-    t.string "phone"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.string "unconfirmed_email"
     t.datetime "updated_at", null: false
+    t.string "name"
+    t.string "phone"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -288,6 +296,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_160000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "ingredients", "ingredient_categories", column: "category_id"
   add_foreign_key "measure_conversions", "ingredients"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products", on_delete: :nullify

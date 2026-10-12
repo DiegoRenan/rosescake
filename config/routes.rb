@@ -32,6 +32,7 @@ Rails.application.routes.draw do
     resources :measure_conversions, only: %i[create update destroy]
 
     resources :ingredients
+    resources :ingredient_categories, except: [ :show ]
     resources :purchases, except: [ :show ]
     resources :recipes do
       resources :items, only: %i[create edit update destroy], controller: "recipe_items"
