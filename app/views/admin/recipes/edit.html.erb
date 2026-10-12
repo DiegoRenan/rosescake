@@ -1,5 +1,7 @@
-<% content_for :title, "Editar receita — Admin" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6">Editar receita</h1>
+<% content_for :title, "Editar receita: #{@recipe.name_in_database} — Admin" %>
+<%= render "admin/shared/breadcrumbs", crumbs: recipe_breadcrumbs(@recipe, recipe_trail, editing: true) %>
+<p class="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-600">Receita</p>
+<h1 class="text-2xl font-bold text-stone-800 mb-6">Editar <%= @recipe.name_in_database %></h1>
 <div data-controller="inline-create">
   <%= render "form", recipe: @recipe %>
   <%= render "admin/shared/categories/new_dialog", owner: @recipe %>

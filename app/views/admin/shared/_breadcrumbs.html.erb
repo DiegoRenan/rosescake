@@ -1,0 +1,21 @@
+<%# Where this screen is and how the admin got here (BreadcrumbsHelper). On a
+    phone the whole path does not fit: only the step back shows, as "←". %>
+<nav aria-label="Você está em" class="text-sm text-stone-500">
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    <% crumbs.each_with_index do |(label, path, kind), index| %>
+      <% last = index == crumbs.size - 1 %>
+      <li class="<%= index == crumbs.size - 2 ? "flex" : "hidden sm:flex" %> items-center gap-1.5">
+        <% if index.positive? %><span class="hidden sm:inline text-stone-300" aria-hidden="true">›</span><% end %>
+        <% if path && !last %>
+          <%= link_to path, class: "hover:text-stone-700" do %>
+            <span class="sm:hidden" aria-hidden="true">←</span>
+            <%= label %>
+          <% end %>
+        <% else %>
+          <span class="text-stone-700 font-medium" <%= tag.attributes(aria: { current: "page" }) if last %>><%= label %></span>
+        <% end %>
+        <% if kind %><span class="text-xs text-stone-400"><%= kind %></span><% end %>
+      </li>
+    <% end %>
+  </ol>
+</nav>

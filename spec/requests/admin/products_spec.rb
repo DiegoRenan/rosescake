@@ -133,6 +133,42 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "GET /admin/products/:id where am I" do
+    def breadcrumbs
+      Nokogiri::HTML(response.body).css("nav[aria-label='Você está em'] li").map do |crumb|
+        [ crumb.text.delete("←›").squish, crumb.at_css("a")&.[]("href") ]
+      end
+    end
+
+    it "says it is a product screen and shows the way from the list" do
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_product_path(product)
+
+      expect(Nokogiri::HTML(response.body).at_css("h1").parent.previous_element.text).to eq("Produto")
+      expect(breadcrumbs).to eq([ [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", nil ] ])
+    end
+
+    it "passes by the archived list for an archived product" do
+      product = create(:product, name: "Bolo de Pote", archived_at: Time.current)
+
+      get admin_product_path(product)
+
+      expect(breadcrumbs.map(&:last)).to eq([ admin_products_path, archived_admin_products_path, nil ])
+    end
+
+    it "keeps the saved name on the edit screen" do
+      product = create(:product, name: "Bolo de Pote")
+
+      patch admin_product_path(product), params: { product: { name: "" } }
+
+      expect(breadcrumbs).to eq([
+        [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", admin_product_path(product) ], [ "Editar", nil ]
+      ])
+      expect(Nokogiri::HTML(response.body).at_css("h1").text).to eq("Editar Bolo de Pote")
+    end
+  end
+
   describe "GET /admin/products/:id recipe links" do
     it "opens a recipe in the composition remembering the product, so Voltar comes back" do
       product = create(:product)

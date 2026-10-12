@@ -30,6 +30,17 @@ RSpec.describe RecipeTrail do
     expect(described_class.parse("product-0").back).to be_nil
   end
 
+  it "lists every screen on the way, each with the trail it had" do
+    product = create(:product)
+    recipe = create(:recipe)
+
+    screens = described_class.new.push(product).push(recipe).screens
+
+    expect(screens.map(&:first)).to eq([ product, recipe ])
+    expect(screens.map { |_, trail| trail.to_params }).to eq([ {}, { trail: "product-#{product.id}" } ])
+    expect(described_class.parse("product-#{product.id},recipe-0").screens).to be_nil
+  end
+
   it "keeps only the latest steps of a long walk" do
     trail = described_class.parse((1..15).map { |id| "recipe-#{id}" }.join(","))
 

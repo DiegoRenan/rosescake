@@ -41,13 +41,31 @@ RSpec.describe "Admin::Recipes" do
   end
 
   describe "GET /admin/recipes/:id" do
-    it "goes back to the product it was opened from" do
-      recipe = create(:recipe)
+    # The "você está em" bar: [text, href] of each step, the current one last.
+    def breadcrumbs
+      Nokogiri::HTML(response.body).css("nav[aria-label='Você está em'] li").map do |crumb|
+        [ crumb.text.delete("←›").squish, crumb.at_css("a")&.[]("href") ]
+      end
+    end
+
+    it "says it is a recipe screen" do
+      get admin_recipe_path(create(:recipe, name: "Recheio"))
+
+      expect(Nokogiri::HTML(response.body).at_css("h1").parent.previous_element.text).to eq("Receita")
+      expect(response.body).to include("<title>Receita: Recheio — Admin</title>")
+    end
+
+    it "shows the way from the product it was opened from" do
+      recipe = create(:recipe, name: "Recheio")
       product = create(:product, name: "Bolo de Pote")
 
       get admin_recipe_path(recipe, trail: "product-#{product.id}")
 
-      expect(response.body).to include("← Voltar para Bolo de Pote", %(href="#{admin_product_path(product)}"))
+      expect(breadcrumbs).to eq([
+        [ "Produtos", admin_products_path ],
+        [ "Bolo de Pote produto", admin_product_path(product) ],
+        [ "Recheio receita", nil ]
+      ])
     end
 
     it "goes back to the recipe that uses it, which still knows its own way back" do
@@ -62,9 +80,7 @@ RSpec.describe "Admin::Recipes" do
       )
 
       get admin_recipe_path(filling, trail: "product-#{product.id},recipe-#{cake.id}")
-      expect(response.body).to include(
-        "← Voltar para Massa", CGI.escapeHTML(admin_recipe_path(cake, trail: "product-#{product.id}"))
-      )
+      expect(breadcrumbs[2]).to eq([ "Massa receita", admin_recipe_path(cake, trail: "product-#{product.id}") ])
     end
 
     it "keeps the way back on everything that returns to the screen" do
@@ -83,14 +99,14 @@ RSpec.describe "Admin::Recipes" do
       )
     end
 
-    it "goes back to the recipe list when not opened from elsewhere" do
-      recipe = create(:recipe)
+    it "starts at the recipe list when not opened from elsewhere" do
+      recipe = create(:recipe, name: "Recheio")
 
       get admin_recipe_path(recipe)
-      expect(response.body).to include(%(href="#{admin_recipes_path}">← Voltar</a>))
+      expect(breadcrumbs).to eq([ [ "Receitas", admin_recipes_path ], [ "Recheio receita", nil ] ])
 
       get admin_recipe_path(recipe, trail: "product-0")
-      expect(response.body).to include(%(href="#{admin_recipes_path}">← Voltar</a>))
+      expect(breadcrumbs).to eq([ [ "Receitas", admin_recipes_path ], [ "Recheio receita", nil ] ])
     end
 
     it "shows the composition and the cost per yield" do

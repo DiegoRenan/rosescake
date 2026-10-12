@@ -7,6 +7,7 @@ class RecipeTrail
   STEP = /\A(product|recipe)-(\d+)\z/
   # Long enough for any real nesting; keeps a looping walk from growing the URL.
   MAX_STEPS = 10
+  MODELS = { "product" => Product, "recipe" => Recipe }.freeze
 
   def self.parse(value)
     steps = value.to_s.split(",").filter_map do |step|
@@ -39,7 +40,16 @@ class RecipeTrail
     return unless any?
 
     type, id = @steps.last
-    record = { "product" => Product, "recipe" => Recipe }.fetch(type).find_by(id: id)
+    record = MODELS.fetch(type).find_by(id: id)
     [ record, self.class.new(@steps[0...-1]) ] if record
+  end
+
+  # Every screen on the way here, oldest first, each with the trail it had —
+  # the breadcrumb. nil when any of them is gone: the walk no longer holds.
+  def screens
+    @steps.each_with_index.map do |(type, id), index|
+      record = MODELS.fetch(type).find_by(id: id) or return
+      [ record, self.class.new(@steps.first(index)) ]
+    end
   end
 end
