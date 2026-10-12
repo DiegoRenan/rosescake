@@ -2,15 +2,11 @@ module Costing
   # Turns an order into a cost and a suggested price, and freezes the result on
   # the order so that tomorrow's meat price does not silently rewrite yesterday's
   # numbers. Recalculating is always an explicit admin action.
-  class OrderCost
+  class OrderCost < ApplicationService
     BREAKDOWN_VERSION = 1
 
     Result = Data.define(:ingredient_cost, :indirect_cost_total, :total_cost,
                          :suggested_price, :lines, :warnings, :breakdown)
-
-    def self.call(order, price_book: nil)
-      new(order, price_book: price_book).call
-    end
 
     def initialize(order, price_book: nil)
       @order = order
