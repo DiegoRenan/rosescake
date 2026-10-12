@@ -1,8 +1,12 @@
 <% content_for :title, "Produtos — Admin" %>
 <div class="flex items-center justify-between mb-6">
   <h1 class="text-2xl font-bold text-stone-800">Produtos</h1>
-  <%= link_to "Novo produto", new_admin_product_path,
-        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  <div class="flex items-center gap-4">
+    <%= link_to "Arquivados", archived_admin_products_path,
+          class: "inline-flex items-center min-h-11 text-sm font-medium text-stone-500 hover:text-rose-600" %>
+    <%= link_to "Novo produto", new_admin_product_path,
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  </div>
 </div>
 
 <%= render "admin/status_filter", model: Product, active: @status_filter, all_label: "Todos" %>

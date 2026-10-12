@@ -10,6 +10,14 @@ RSpec.describe "Products" do
       expect(response).to have_http_status(:success)
     end
 
+    it "does not show archived products" do
+      create(:product, name: "Bolo Arquivado", active: true, archived_at: Time.current)
+
+      get products_path
+
+      expect(response.body).not_to include("Bolo Arquivado")
+    end
+
     it "asks for a weight and the acknowledgement on a cake sold by the kg" do
       cake = create(:product, :by_weight, name: "Bolo Chocomix")
 

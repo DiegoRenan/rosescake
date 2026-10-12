@@ -5,7 +5,7 @@ module Admin
     before_action :set_order
 
     def create
-      product = Product.find_by(id: params.dig(:order_item, :product_id))
+      product = Product.unarchived.find_by(id: params.dig(:order_item, :product_id))
 
       @item = @order.items.build(
         product:      product,
