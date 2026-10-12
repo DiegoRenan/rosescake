@@ -10,13 +10,7 @@ module Admin
     end
 
     def create
-      Recipe.transaction do
-        @recipe.update!(status: "incomplete")
-        # Active Job waits for the commit before dispatching (Rails 8.1's
-        # `enqueue_after_transaction_commit` default), so the job never runs
-        # against a recipe update that rolled back.
-        RecipeStatusCascadeJob.perform_later(@recipe.id)
-      end
+      Recipes::MarkIncomplete.call(recipe: @recipe)
 
       redirect_to admin_recipe_path(@recipe), notice: confirmation_notice
     end

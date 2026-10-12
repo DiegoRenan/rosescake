@@ -107,13 +107,12 @@ mão, vale reavaliar o `active_interaction`.
   controller (`OrdersController#create`) só ramifica e cuida da sessão.
 - `app/services/costing/order_cost.rb`: cálculo com `Result`, erro do namespace e
   `RESCUABLE` tratado em `Admin::CostCalculationsController`.
+- `app/services/recipes/mark_incomplete.rb`: transação com `perform_later` dentro e um
+  desfecho só, então o `Result` não tem `status`. Falha de validação é exceção
+  (`update!`), não desfecho esperado.
 
 ## Candidatos mapeados
 
-- **`Recipes::MarkIncomplete`**
-  - Origem: `Admin::RecipeStatusChangesController#create`, que faz a transação mais o
-    `RecipeStatusCascadeJob`.
-  - Ganho: pequeno. Vale fazer quando outro ponto precisar marcar receita incompleta.
 - **`RecipeItems::AddWithConversion`**
   - Origem: `Admin::RecipeItemsController#save_item`, que grava o item e a medida
     caseira na mesma transação.
