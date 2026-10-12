@@ -4,9 +4,11 @@
     <p class="text-center">Seu carrinho está vazio.<br>Adicione produtos do cardápio!</p>
   </div>
 <% else %>
+  <%# Uma consulta para todos os itens, com as imagens, em vez de uma por item. %>
+  <% products = Product.where(id: cart.items.map(&:product_id)).with_attached_image.index_by(&:id) %>
   <ul class="space-y-4">
     <% cart.items.each do |item| %>
-      <% product = Product.find_by(id: item.product_id) %>
+      <% product = products[item.product_id] %>
       <li id="cart_item_<%= item.key %>"
           class="flex gap-3 py-3 border-b border-rose-50 last:border-0">
         <%# Thumbnail %>

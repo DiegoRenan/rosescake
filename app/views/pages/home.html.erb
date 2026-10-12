@@ -71,15 +71,31 @@
           <% end %>
         </div>
 
-        <%# Coluna direita: slideshow apresentando cada categoria %>
-        <div class="lg:col-span-2 lg:row-span-1 relative min-h-[20rem] lg:min-h-[26rem]"
+        <%# Coluna direita: slideshow apresentando cada categoria. Só a partir de
+            lg: abaixo disso os cartões da esquerda já mostram as mesmas categorias. %>
+        <div class="hidden lg:block lg:col-span-2 lg:row-span-1 relative min-h-[26rem]"
+             role="region" aria-roledescription="carrossel" aria-label="Categorias em destaque"
              data-controller="carousel"
-             data-carousel-interval-value="5000">
+             data-carousel-interval-value="5000"
+             data-action="mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release">
           <% @categories.each do |category| %>
-            <div class="absolute inset-0 transition-opacity duration-700 ease-in-out opacity-0"
+            <div class="absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none opacity-0"
+                 role="group" aria-roledescription="slide" aria-label="<%= category.name %>"
                  data-carousel-target="slide">
               <%= render "categories/category_section", category: category, featured: true %>
             </div>
+          <% end %>
+          <% if @categories.size > 1 %>
+            <button type="button" data-carousel-target="toggle" data-action="carousel#toggle"
+                    aria-label="Pausar apresentação"
+                    class="absolute top-4 right-4 z-10 min-w-11 min-h-11 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <svg data-carousel-target="pauseIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
+              </svg>
+              <svg data-carousel-target="playIcon" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
           <% end %>
         </div>
       </div>

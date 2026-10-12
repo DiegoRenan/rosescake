@@ -11,6 +11,32 @@ RSpec.describe "Pages" do
       expect(response).to have_http_status(:success)
     end
 
+    it "shows the category carousel to assistive tech one slide at a time, with a pause button" do
+      create(:category, name: "Doces")
+      create(:category, name: "Salgados")
+
+      get root_path
+
+      page = Nokogiri::HTML(response.body)
+      carousel = page.at_css("[data-controller=carousel]")
+      expect(carousel["aria-roledescription"]).to eq("carrossel")
+      expect(carousel["class"]).to include("hidden lg:block")
+      expect(carousel.css("[data-carousel-target=slide]").map { |slide| slide["aria-label"] }).to eq([ "Doces", "Salgados" ])
+      expect(carousel.at_css("button[data-carousel-target=toggle]")["aria-label"]).to eq("Pausar apresentação")
+      expect(page.css("h2").map { |h| h.text.strip }).not_to include("Doces")
+    end
+
+    it "loads the cart's products in one query, not one per item" do
+      3.times { |n| post cart_items_path, params: { product_id: create(:product, name: "Doce #{n}").id, quantity: 1 } }
+
+      lookups = []
+      callback = ->(*, payload) { lookups << payload[:sql] if payload[:sql].match?(/FROM "products" WHERE "products"\."id" = \$1 LIMIT/) }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get root_path }
+
+      expect(response.body).to include("Doce 0").and include("Doce 2")
+      expect(lookups).to be_empty
+    end
+
     it "offers a custom cake quote" do
       get root_path
       expect(response.body).to include(%(href="#{new_inquiry_path}"))
