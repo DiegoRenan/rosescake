@@ -11,7 +11,7 @@ class OrdersController < ApplicationController
   end
 
   def new
-    drop_unavailable_items
+    save_cart if current_cart.drop_unavailable_items.any?
     @cart = current_cart
     # A returning customer does not retype who they are: the account first,
     # then the last order for an account created before it had a name.
@@ -21,34 +21,27 @@ class OrdersController < ApplicationController
   end
 
   def create
-    # Prune before building: cart.total is summed from the cart lines, so
-    # removing an item afterwards would break order.total == sum of its items.
-    removed = drop_unavailable_items
-    @cart = current_cart
-    @order = Order.from_cart(@cart, current_user, order_params)
+    result = Orders::PlaceOrder.call(cart: current_cart, user: current_user, params: order_params)
+    save_cart if result.removed.any?
+    removed = removed_message(result.removed)
 
-    if @cart.empty?
-      redirect_to products_path, alert: removed.presence || "Seu carrinho está vazio."
-    elsif @order.save
-      current_user.fill_contact_from(@order)
+    if result.placed?
       session.delete(:cart)
       redirect_to orders_path, notice: "Sua encomenda foi enviada! Entraremos em contato em breve.", alert: removed
+    elsif result.empty_cart?
+      redirect_to products_path, alert: removed || "Seu carrinho está vazio."
     else
+      @order = result.order
+      @cart = current_cart
       render :new, status: :unprocessable_entity
     end
   end
 
   private
 
-  # Drops cart lines whose product is no longer on offer and returns the
-  # message naming them, or nil when nothing was dropped.
-  def drop_unavailable_items
-    unavailable = current_cart.unavailable_product_ids
-    return nil if unavailable.empty?
-
-    names = current_cart.items.select { |i| unavailable.include?(i.product_id) }.map(&:name).uniq
-    unavailable.each { |product_id| current_cart.remove_product(product_id) }
-    save_cart
+  # The sentence naming what left the cart, or nil when nothing did.
+  def removed_message(names)
+    return if names.empty?
 
     verb = names.one? ? "não está mais disponível e foi removido" : "não estão mais disponíveis e foram removidos"
     "#{names.to_sentence} #{verb} do seu carrinho."

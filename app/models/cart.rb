@@ -108,6 +108,17 @@ class Cart
     cart_ids - Product.active.where(id: cart_ids).pluck(:id)
   end
 
+  # Drops the lines whose product is no longer on offer and returns their
+  # names, so the caller can tell the customer what left the cart.
+  def drop_unavailable_items
+    unavailable = unavailable_product_ids
+    return [] if unavailable.empty?
+
+    names = @items.select { |i| unavailable.include?(i.product_id) }.map(&:name).uniq
+    unavailable.each { |product_id| remove_product(product_id) }
+    names
+  end
+
   def items
     @items.dup.freeze
   end

@@ -134,6 +134,27 @@ RSpec.describe Cart do
     end
   end
 
+  describe "#drop_unavailable_items" do
+    it "removes the lines of products no longer on offer and returns their names" do
+      kept = create(:product, name: "Brigadeiro")
+      gone = create(:product, name: "Bolo de Morango")
+      cart = Cart.new
+      cart.add(kept, 1)
+      cart.add(gone, 1)
+      gone.update!(active: false)
+
+      expect(cart.drop_unavailable_items).to eq([ "Bolo de Morango" ])
+      expect(cart.items.map(&:name)).to eq([ "Brigadeiro" ])
+    end
+
+    it "returns nothing when everything is still on offer" do
+      cart = Cart.new
+      cart.add(create(:product), 1)
+
+      expect(cart.drop_unavailable_items).to eq([])
+    end
+  end
+
   describe "#total" do
     it "sums the subtotal of every item" do
       cart = described_class.new
