@@ -5,7 +5,7 @@
     Os links mesclam a query string atual em vez de reconstruí-la: `url_for`
     sozinho descarta os outros params, o que apagaria a busca e a categoria da
     tela de receitas a cada clique numa aba. %>
-<div class="flex items-center gap-1 mb-4 text-sm">
+<div class="flex flex-wrap items-center gap-1 mb-4 text-sm">
   <% tabs = [ [ all_label, nil ] ] + CostingStatus::STATUSES.map { |s| [ t("costs.#{model.name.underscore}.status.#{s}"), s ] } %>
   <% tabs.each do |label, status| %>
     <% current = active.presence == status %>

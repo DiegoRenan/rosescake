@@ -9,25 +9,27 @@
       <% end %>
 
       <%# Desktop nav %>
-      <nav class="hidden md:flex items-center gap-8" aria-label="Loja">
-        <%= render "layouts/shop_nav_links", link_class: "text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
+      <nav class="hidden topbar:flex items-center gap-8" aria-label="Loja">
+        <%= render "layouts/shop_nav_links", link_class: "whitespace-nowrap text-stone-600 hover:text-rose-600 font-medium transition-colors" %>
       </nav>
 
       <div class="flex items-center gap-3">
         <%# Auth area %>
-        <div class="hidden md:flex items-center gap-3 text-sm">
-          <%= render "layouts/shop_account_links", link_class: "text-stone-600 hover:text-rose-600 font-medium transition-colors",
-                highlight_class: "text-rose-600 hover:text-rose-700 font-medium transition-colors" %>
+        <div class="hidden topbar:flex items-center gap-3 text-sm">
+          <%= render "layouts/shop_account_links", link_class: "whitespace-nowrap text-stone-600 hover:text-rose-600 font-medium transition-colors",
+                highlight_class: "whitespace-nowrap text-rose-600 hover:text-rose-700 font-medium transition-colors" %>
         </div>
 
-        <%# No celular a troca de tema fica no menu. %>
+        <%# Sem espaço para a barra, o tamanho das letras e o tema ficam no menu. %>
+        <%= render "shared/font_size_control", compact: true, class: "hidden topbar:flex",
+              button_class: "text-stone-600 hover:bg-rose-50 hover:text-rose-600" %>
         <%= render "shared/theme_toggle", label_class: "sr-only",
-              button_class: "hidden md:flex size-11 items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+              button_class: "hidden topbar:flex size-11 items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
 
-        <%# Menu no celular (o drawer está em layouts/_mobile_nav) %>
+        <%# Menu do celular e de telas estreitas para as letras escolhidas (layouts/_mobile_nav) %>
         <button type="button" data-nav-drawer-target="button" data-action="nav-drawer#open"
                 aria-label="Abrir menu" aria-expanded="false" aria-controls="shop-mobile-nav"
-                class="md:hidden size-11 flex items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                class="topbar:hidden size-11 flex items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
           <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>

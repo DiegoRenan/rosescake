@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resource :theme, only: :update
+  resource :font_size, only: :update
 
   resources :products, only: [ :index ]
   resources :cart_items, only: [ :create, :update, :destroy ]

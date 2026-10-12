@@ -5,4 +5,5 @@ class AdminUser < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   include ThemePreference
+  include FontSizePreference
 end

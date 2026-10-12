@@ -1,0 +1,27 @@
+<%# A−/A+ do tamanho das letras, na loja e no painel, do padrão (100%) até 150%.
+    `compact` é a versão da barra do topo: só os dois botões, o nível fica para
+    leitores de tela. Nos limites o botão fica aria-disabled, não disabled,
+    para o foco do teclado não se perder ao chegar no fim. %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<%# `label: false` esconde o "Tamanho das letras" (fica para leitores de tela)
+    mas mantém o nível à vista, como no menu do painel. %>
+<% label = local_assigns.fetch(:label, !compact) %>
+<% sizes = FontSizePreference::FONT_SIZES %>
+<% button_class = "#{local_assigns.fetch(:button_class, "")} size-11 flex items-center justify-center rounded-full font-bold cursor-pointer aria-disabled:opacity-40 aria-disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+<div role="group" aria-label="Tamanho das letras"
+     data-controller="font-size"
+     data-action="font-size:changed@window->font-size#sync"
+     data-font-size-url-value="<%= font_size_path %>"
+     data-font-size-sizes-value="<%= sizes.to_json %>"
+     data-font-size-labels-value="<%= DisplayPreferencesHelper::FONT_SIZE_LABELS.to_json %>"
+     class="<%= local_assigns.fetch(:class, "") %> flex flex-wrap items-center gap-1">
+  <span class="<%= label ? "w-full pt-2" : "sr-only" %>">Tamanho das letras</span>
+  <button type="button" data-font-size-target="decrease" data-action="font-size#decrease"
+          aria-label="Diminuir letras" aria-disabled="<%= current_font_size == sizes.first %>"
+          class="<%= button_class %> text-sm">A−</button>
+  <span data-font-size-target="current" aria-live="polite"
+        class="<%= compact ? "sr-only" : "w-12 text-center tabular-nums" %>"><%= DisplayPreferencesHelper::FONT_SIZE_LABELS.fetch(current_font_size) %></span>
+  <button type="button" data-font-size-target="increase" data-action="font-size#increase"
+          aria-label="Aumentar letras" aria-disabled="<%= current_font_size == sizes.last %>"
+          class="<%= button_class %> text-lg">A+</button>
+</div>
