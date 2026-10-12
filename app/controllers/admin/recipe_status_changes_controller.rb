@@ -3,6 +3,8 @@ module Admin
   # products already built from that recipe keep it, but their own costing can
   # no longer be trusted. So the admin sees those products first and confirms.
   class RecipeStatusChangesController < BaseController
+    include RecipeTrailing
+
     before_action :set_recipe
 
     def new
@@ -12,7 +14,7 @@ module Admin
     def create
       Recipes::MarkIncomplete.call(recipe: @recipe)
 
-      redirect_to admin_recipe_path(@recipe), notice: confirmation_notice
+      redirect_to recipe_screen_path(@recipe), notice: confirmation_notice
     end
 
     private

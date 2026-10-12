@@ -96,6 +96,17 @@ RSpec.describe "Admin::RecipeStatusChanges" do
   end
 
   describe "POST /admin/recipes/:recipe_id/status_change" do
+    it "keeps the recipe screen's way back through the confirmation" do
+      recipe = create(:recipe, yield_unit: "porcao")
+      compose(create(:product), recipe)
+
+      patch admin_recipe_path(recipe, trail: "product-4"), params: { recipe: { status: "incomplete" } }
+      expect(response).to redirect_to(new_admin_recipe_status_change_path(recipe, trail: "product-4"))
+
+      post admin_recipe_status_change_path(recipe, trail: "product-4")
+      expect(response).to redirect_to(admin_recipe_path(recipe, trail: "product-4"))
+    end
+
     it "marks the recipe incomplete" do
       recipe = create(:recipe, yield_unit: "porcao")
       compose(create(:product), recipe)

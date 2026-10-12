@@ -41,6 +41,58 @@ RSpec.describe "Admin::Recipes" do
   end
 
   describe "GET /admin/recipes/:id" do
+    it "goes back to the product it was opened from" do
+      recipe = create(:recipe)
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_recipe_path(recipe, trail: "product-#{product.id}")
+
+      expect(response.body).to include("← Voltar para Bolo de Pote", %(href="#{admin_product_path(product)}"))
+    end
+
+    it "goes back to the recipe that uses it, which still knows its own way back" do
+      product = create(:product)
+      cake = create(:recipe, name: "Massa")
+      filling = create(:recipe, yield_unit: "unidade")
+      create(:recipe_item, recipe: cake, component: filling, quantity: 1, unit: "unidade")
+
+      get admin_recipe_path(cake, trail: "product-#{product.id}")
+      expect(response.body).to include(
+        CGI.escapeHTML(admin_recipe_path(filling, trail: "product-#{product.id},recipe-#{cake.id}"))
+      )
+
+      get admin_recipe_path(filling, trail: "product-#{product.id},recipe-#{cake.id}")
+      expect(response.body).to include(
+        "← Voltar para Massa", CGI.escapeHTML(admin_recipe_path(cake, trail: "product-#{product.id}"))
+      )
+    end
+
+    it "keeps the way back on everything that returns to the screen" do
+      product = create(:product)
+      recipe = create(:recipe, status: "incomplete")
+      create(:recipe_item, recipe: recipe)
+      path = ->(helper, *args) { CGI.escapeHTML(send(helper, *args, trail: "product-#{product.id}")) }
+
+      get admin_recipe_path(recipe, trail: "product-#{product.id}")
+
+      item = recipe.items.first
+      expect(response.body).to include(
+        path.(:admin_recipe_items_path, recipe), path.(:admin_recipe_item_path, recipe, item),
+        path.(:edit_admin_recipe_item_path, recipe, item), path.(:edit_admin_recipe_path, recipe),
+        %(action="#{path.(:admin_recipe_path, recipe)}")
+      )
+    end
+
+    it "goes back to the recipe list when not opened from elsewhere" do
+      recipe = create(:recipe)
+
+      get admin_recipe_path(recipe)
+      expect(response.body).to include(%(href="#{admin_recipes_path}">← Voltar</a>))
+
+      get admin_recipe_path(recipe, trail: "product-0")
+      expect(response.body).to include(%(href="#{admin_recipes_path}">← Voltar</a>))
+    end
+
     it "shows the composition and the cost per yield" do
       recipe = create(:recipe, yield_quantity: 10, yield_unit: "porcao")
       rice = create(:ingredient, name: "Arroz", base_unit: "kg")

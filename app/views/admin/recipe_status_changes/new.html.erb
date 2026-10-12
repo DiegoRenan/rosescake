@@ -1,5 +1,5 @@
 <% content_for :title, "Marcar #{@recipe.name} como incompleta — Admin" %>
-<%= link_to "← Voltar", edit_admin_recipe_path(@recipe), class: "text-sm text-stone-500 hover:text-stone-700" %>
+<%= link_to "← Voltar", edit_admin_recipe_path(@recipe, **recipe_trail.to_params), class: "text-sm text-stone-500 hover:text-stone-700" %>
 
 <h1 class="text-2xl font-bold text-stone-800 mt-2 mb-6">
   Marcar <%= @recipe.name %> como incompleta
@@ -37,9 +37,9 @@
 
   <div class="flex items-center gap-3 pt-1">
     <%= button_to "Confirmar e marcar como incompleta",
-          admin_recipe_status_change_path(@recipe),
+          admin_recipe_status_change_path(@recipe, **recipe_trail.to_params),
           method: :post,
           class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
-    <%= link_to "Cancelar", edit_admin_recipe_path(@recipe), class: "text-stone-500 hover:text-stone-700" %>
+    <%= link_to "Cancelar", edit_admin_recipe_path(@recipe, **recipe_trail.to_params), class: "text-stone-500 hover:text-stone-700" %>
   </div>
 </div>

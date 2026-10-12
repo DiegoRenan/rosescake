@@ -6,6 +6,16 @@ RSpec.describe "Admin::RecipeItems" do
   let(:recipe) { create(:recipe, yield_quantity: 10, yield_unit: "porcao") }
 
   describe "POST /admin/recipes/:recipe_id/items" do
+    it "returns to the recipe screen keeping its way back" do
+      ingredient = create(:ingredient, base_unit: "kg")
+
+      post admin_recipe_items_path(recipe, trail: "product-4"), params: {
+        recipe_item: { component: "Ingredient-#{ingredient.id}", quantity: "1", unit: "kg" }
+      }
+
+      expect(response).to redirect_to(admin_recipe_path(recipe, trail: "product-4"))
+    end
+
     it "adds an ingredient to the recipe" do
       ingredient = create(:ingredient, base_unit: "kg")
 

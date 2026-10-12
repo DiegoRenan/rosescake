@@ -133,6 +133,18 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "GET /admin/products/:id recipe links" do
+    it "opens a recipe in the composition remembering the product, so Voltar comes back" do
+      product = create(:product)
+      recipe = create(:recipe)
+      create(:product_component, product: product, component: recipe, quantity: 1, unit: recipe.yield_unit)
+
+      get admin_product_path(product)
+
+      expect(response.body).to include(%(href="#{admin_recipe_path(recipe, trail: "product-#{product.id}")}"))
+    end
+  end
+
   describe "GET /admin/products/:id approximate weight" do
     let(:product) { create(:product) }
     let(:filling) do

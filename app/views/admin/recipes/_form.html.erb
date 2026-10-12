@@ -1,4 +1,4 @@
-<%= form_with model: [:admin, recipe],
+<%= form_with model: [:admin, recipe], url: recipe.persisted? ? admin_recipe_path(recipe, **recipe_trail.to_params) : admin_recipes_path,
       class: "bg-white rounded-2xl border border-stone-200 p-6 space-y-5 max-w-2xl" do |f| %>
   <% if recipe.errors.any? %>
     <div class="bg-red-50 border border-red-200 rounded-xl p-4">
@@ -85,6 +85,7 @@
 
   <div class="flex items-center gap-3 pt-2">
     <%= f.submit "Salvar", class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
-    <%= link_to "Cancelar", admin_recipes_path, class: "text-stone-500 hover:text-stone-700" %>
+    <%= link_to "Cancelar", recipe.persisted? ? admin_recipe_path(recipe, **recipe_trail.to_params) : admin_recipes_path,
+          class: "text-stone-500 hover:text-stone-700" %>
   </div>
 <% end %>
