@@ -17,12 +17,15 @@ export default class extends Controller {
     document.body.style.overflow = ""
   }
 
-  open() {
+  open(event) {
     // Reabrir logo após fechar: o timer do fechamento esconderia o painel.
     clearTimeout(this.hideTimer)
-    // Só guarda o foco de quem abriu, não o de dentro do painel já aberto.
-    if (this.panelTarget.classList.contains("translate-x-full")) {
-      this.returnFocusTo = document.activeElement
+    // Guarda quem abriu, para devolver o foco ao fechar. Ao adicionar, o Turbo
+    // desativa o "Adicionar" durante o envio e o foco cai no body: aí quem
+    // abriu é o botão do formulário que disparou o evento.
+    const active = document.activeElement
+    if (!this.panelTarget.contains(active)) {
+      this.returnFocusTo = active === document.body ? event?.target?.querySelector?.("[type=submit]") : active
     }
 
     this.backdropTarget.classList.remove("hidden")
