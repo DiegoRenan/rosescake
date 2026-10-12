@@ -35,14 +35,18 @@
       <%# Categorias %>
       <div>
         <h3 class="text-white font-semibold tracking-wide uppercase text-sm mb-4">Categorias</h3>
-        <ul class="space-y-3 text-sm">
-          <% Category.ordered.each do |category| %>
-            <li>
-              <%= link_to category.name, products_path(category_id: category.id),
-                    class: "hover:text-rose-300 transition-colors" %>
-            </li>
-          <% end %>
-        </ul>
+        <%# Toda página monta o rodapé: o cache só refaz a lista quando uma
+            categoria muda (a chave conta e pega o updated_at mais recente). %>
+        <% cache Category.ordered do %>
+          <ul class="space-y-3 text-sm">
+            <% Category.ordered.each do |category| %>
+              <li>
+                <%= link_to category.name, products_path(category_id: category.id),
+                      class: "hover:text-rose-300 transition-colors" %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
       </div>
 
       <%# Contato: canais vêm de Configurações > Contato; o que estiver em branco não aparece. %>
