@@ -27,5 +27,14 @@
         </div>
       <% end %>
     </div>
+
+    <%# Encomendas antigas, de antes dos itens estruturados, não têm o que repetir. %>
+    <% if @order.items.any? %>
+      <div class="mt-6 text-center">
+        <%= button_to "Pedir de novo", order_repeat_path(@order),
+              class: "inline-flex items-center justify-center min-h-11 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+        <p class="mt-2 text-sm text-stone-500">Os itens vão para o carrinho com os preços de hoje.</p>
+      </div>
+    <% end %>
   </div>
 </div>

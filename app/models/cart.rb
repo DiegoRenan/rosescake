@@ -72,6 +72,32 @@ class Cart
     @items.reject! { |i| i.product_id == product_id }
   end
 
+  # What came of putting an earlier order back in the cart: the names that could
+  # not go in, and those whose price is no longer the one in that order.
+  Repeat = Data.define(:left_out, :repriced)
+
+  # Puts an earlier order's lines back in the cart at today's prices (the
+  # customer's answer, 10/10/2026). A line stays out when its product left the
+  # menu, or when it was sold by weight and that weight is no longer offered.
+  def add_order(order)
+    products = Product.active.where(id: order.items.filter_map(&:product_id)).index_by(&:id)
+    left_out = []
+    repriced = []
+
+    order.items.each do |item|
+      product = products[item.product_id]
+      if product.nil? || (product.by_weight? && !product.weight_option?(item.weight))
+        left_out << item.product_name
+        next
+      end
+
+      add(product, item.quantity, weight: item.weight)
+      repriced << product.name if product.price != item.unit_price
+    end
+
+    Repeat.new(left_out: left_out.uniq, repriced: repriced.uniq)
+  end
+
   # Product ids in the cart that no longer point at an active product, either
   # because an admin deactivated it or because it was deleted, while the item
   # sat in someone's session. One query, and the caller decides what to do.
