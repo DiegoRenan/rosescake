@@ -200,8 +200,10 @@ Se você não tem nada para pôr nessa seção, você não olhou com cuidado suf
   funcionando.
 - Extrair concern usada por uma classe só, sem segundo uso à vista.
 - Injetar dependência que nunca terá segunda implementação.
-- Sugerir `dry-rb`, `interactor`, `trailblazer`, `ActiveInteraction`. O projeto é Omakase
-  e não tem nenhum deles — introduzir um é decisão de arquitetura, não refatoração.
+- Sugerir `dry-rb`, `interactor`, `trailblazer`, `ActiveInteraction`, `rails-patterns`. O
+  projeto decidiu não usar gem de service (`docs/SERVICE_OBJECTS.md`, com o critério para
+  reabrir). Se a dúvida é "isto deveria virar service?", isso é do
+  `service-object-rails-expert`.
 - Quebrar `Costing::Explosion` em várias classes.
 - Propor mudança de esquema de banco. Isso é migration, não design de objetos.
 - Contar linhas como se fosse argumento. "161 linhas" não é violação; "quatro eixos de
