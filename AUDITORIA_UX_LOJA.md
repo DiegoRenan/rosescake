@@ -44,11 +44,12 @@ corrigidos mudaram o código em volta.
 | 6. Contatos | Seção "Contato" em Configurações (WhatsApp, Instagram, Facebook); o rodapé monta os links, abre em nova aba e omite o que estiver em branco | #46 |
 | 7. Bolo personalizado | Formulário público de orçamento (`/inquiries/new`), sem exigir conta, que cai em Admin > Pedidos de orçamento; preenche nome, e-mail e telefone de quem está logado; descrição obrigatória ao criar, `rate_limit` e campo-armadilha contra robôs. Link no hero, no CTA final, no rodapé e no carrinho vazio do pedido. Sem e-mail para a dona (decisão de 12/10) | #54 |
 | 9. Carrinho | Botões de 44px no celular (carrinho, cartão do produto, fechar, remover); o `−` para no 1 e remover fica só no "×"; drawer com `role="dialog"`, `aria-modal`, foco no "Fechar", Tab preso no painel e foco devolvido a quem abriu; o timer não esconde mais o painel reaberto; a caixa "Li e estou ciente" do kg ocupa a linha inteira (44px) | #54 |
+| 8. Pedir de novo | Botão "Pedir de novo" na encomenda (`POST /orders/:id/repeat`), que põe os itens no carrinho com os preços de hoje e leva ao pedido; avisa quais preços mudaram e o que ficou de fora (produto fora do cardápio ou peso não mais oferecido). Encomendas antigas, sem itens estruturados, não mostram o botão | #55 |
 | 13. Contraste e alt | Unidade e carrinho vazio, tamanho mínimo da senha: `stone-400` → `stone-500`; rótulo do hero sem banner em `rose-600`; `alt=""` no banner | #54 |
 
 **Falta**
 
-- Achados 8, 10, 11, 12 e 14.
+- Achados 10, 11, 12 e 14.
 - O menu da loja não destaca a página atual.
 - **Preencher os contatos** em Configurações > Contato (a dona): até lá o rodapé mostra só o
   e-mail.
@@ -330,8 +331,8 @@ cliente. Deixar para quando houver lentidão; se mexer, `includes` no carrinho. 
    falso e dá histórico (J2), mas é a maior barreira da primeira compra (achado 3). A
    alternativa seria pedir só nome e WhatsApp na primeira encomenda. Relacionado: no "Pedir
    de novo" (achado 8), valem os preços de hoje ou os do pedido original?
-   **Resposta (10/10/2026):** continua exigindo conta com e-mail confirmado. O preço do
-   "Pedir de novo" ainda sem resposta.
+   **Resposta (10/10/2026):** continua exigindo conta com e-mail confirmado.
+   **Resposta (12/10/2026):** o "Pedir de novo" usa os preços de hoje (feito no #55).
 
 ---
 
