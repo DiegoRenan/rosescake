@@ -21,7 +21,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2">
-    <div class="bg-white rounded-2xl border border-stone-200">
+    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
       <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Composição</h2>
       <%# Explodido uma vez: o peso de cada linha e o total do quadro ao lado. %>
       <% component_lines = @product.component_lines(@price_book) %>
@@ -84,56 +84,64 @@
           Nenhum item na composição. Sem isso o custo deste produto não pode ser calculado.
         </p>
       <% end %>
-
-      <div class="border-t border-stone-100 bg-stone-50 rounded-b-2xl px-5 py-4">
-        <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3",
-              data: { controller: "unit-select" } do |f| %>
-          <%= render "admin/shared/form_errors", record: @new_component %>
-          <div class="grid md:grid-cols-4 gap-3">
-            <div class="md:col-span-2">
-              <%= render "admin/shared/component_combobox", f: f, label: "Receita ou ingrediente",
-                    options: component_options(selected: @new_component.component_key, usable_only: true),
-                    select_data: { unit_select_target: "item", action: "change->unit-select#pick" } %>
-            </div>
-            <div>
-              <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
-              <%= quantity_field f, :quantity, placeholder: "ex.: 1/2",
-                    class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
-            </div>
-            <div>
-              <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
-              <%= f.select :unit, unit_options(f.object.unit), {},
-                    data: { unit_select_target: "unit" },
-                    class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
-            </div>
-          </div>
-
-          <div class="grid md:grid-cols-2 gap-3">
-            <div>
-              <%= f.label :basis, "Base de cálculo", class: "block text-xs font-medium text-stone-600 mb-1" %>
-              <%= f.select :basis,
-                    [ [ "Por unidade vendida (quantidade fixa)", "fixed" ], [ "Por pessoa", "per_person" ] ], {},
-                    class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
-            </div>
-            <label class="flex items-end gap-2 text-sm text-stone-600 pb-2">
-              <%= f.check_box :measured_cooked, class: "rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
-              Quantidade já pronta/cozida
-            </label>
-          </div>
-
-          <div class="flex items-center justify-end">
-            <%= f.submit "Adicionar item",
-                  class: "bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
-          </div>
-
-          <p class="text-xs text-stone-500">
-            <strong>Por pessoa</strong> multiplica pela quantidade de pessoas da encomenda — use para
-            &ldquo;300 g de carne por pessoa&rdquo;. <strong>Por unidade vendida</strong> multiplica apenas pela
-            quantidade do produto na encomenda — use para &ldquo;1 saco de carvão&rdquo;.
-          </p>
-        <% end %>
-      </div>
     </div>
+
+    <%# Its own card, below the list: what is already in the product first, then
+        the choice to add more — so the form never reads as another table row. %>
+    <section class="bg-white rounded-2xl border border-stone-200 p-5 mt-6" aria-labelledby="add-component-title">
+      <h2 id="add-component-title" class="text-base font-semibold text-stone-800">
+        <%= @components.any? ? "Deseja adicionar mais um item ao produto?" : "Adicione o primeiro item ao produto" %>
+      </h2>
+      <p class="text-sm text-stone-500 mt-1 mb-4">
+        Escolha uma receita ou ingrediente, a quantidade e como ela é calculada.
+      </p>
+      <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3",
+            data: { controller: "unit-select" } do |f| %>
+        <%= render "admin/shared/form_errors", record: @new_component %>
+        <div class="grid md:grid-cols-4 gap-3">
+          <div class="md:col-span-2">
+            <%= render "admin/shared/component_combobox", f: f, label: "Receita ou ingrediente",
+                  options: component_options(selected: @new_component.component_key, usable_only: true),
+                  select_data: { unit_select_target: "item", action: "change->unit-select#pick" } %>
+          </div>
+          <div>
+            <%= f.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+            <%= quantity_field f, :quantity, placeholder: "ex.: 1/2",
+                  class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          </div>
+          <div>
+            <%= f.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+            <%= f.select :unit, unit_options(f.object.unit), {},
+                  data: { unit_select_target: "unit" },
+                  class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3">
+          <div>
+            <%= f.label :basis, "Base de cálculo", class: "block text-xs font-medium text-stone-600 mb-1" %>
+            <%= f.select :basis,
+                  [ [ "Por unidade vendida (quantidade fixa)", "fixed" ], [ "Por pessoa", "per_person" ] ], {},
+                  class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          </div>
+          <label class="flex items-end gap-2 text-sm text-stone-600 pb-2">
+            <%= f.check_box :measured_cooked, class: "rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
+            Quantidade já pronta/cozida
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end">
+          <%= f.submit "Adicionar item",
+                class: "w-full sm:w-auto min-h-11 bg-stone-800 hover:bg-stone-900 text-white font-semibold px-5 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+        </div>
+
+        <p class="text-xs text-stone-500">
+          <strong>Por pessoa</strong> multiplica pela quantidade de pessoas da encomenda — use para
+          &ldquo;300 g de carne por pessoa&rdquo;. <strong>Por unidade vendida</strong> multiplica apenas pela
+          quantidade do produto na encomenda — use para &ldquo;1 saco de carvão&rdquo;.
+        </p>
+      <% end %>
+    </section>
 
     <% if @product.image.attached? %>
       <div class="bg-white rounded-2xl border border-stone-200 p-4 mt-6">

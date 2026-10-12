@@ -207,6 +207,25 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "GET /admin/products/:id add-item card" do
+    it "invites the first item while the composition is empty" do
+      product = create(:product)
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Adicione o primeiro item ao produto")
+    end
+
+    it "asks about one more item once the composition has some" do
+      product = create(:product)
+      create(:product_component, product: product, component: create(:ingredient), quantity: 300, unit: "g")
+
+      get admin_product_path(product)
+
+      expect(response.body).to include("Deseja adicionar mais um item ao produto?")
+    end
+  end
+
   describe "POST /admin/products/:product_id/archive" do
     it "archives the product, keeping it in the database, and returns to the list" do
       product = create(:product, name: "Bolo Antigo", active: true)
