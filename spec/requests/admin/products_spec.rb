@@ -57,14 +57,14 @@ RSpec.describe "Admin::Products" do
 
       patch admin_product_path(product), params: { product: { name: "Novo nome" } }
 
-      expect(response).to redirect_to(admin_products_path)
+      expect(response).to redirect_to(admin_product_path(product))
       expect(product.reload.name).to eq("Novo nome")
     end
 
     it "returns to the composition when the suggested price is applied there" do
       product = create(:product)
 
-      patch admin_product_path(product), params: { product: { price: "120.00" }, return_to: "composition" }
+      patch admin_product_path(product), params: { product: { price: "120.00" } }
 
       expect(response).to redirect_to(admin_product_path(product))
       expect(product.reload.price).to eq(BigDecimal("120.00"))
@@ -169,7 +169,7 @@ RSpec.describe "Admin::Products" do
     it "deactivates an active product" do
       product = create(:product, active: true)
 
-      patch admin_product_path(product), params: { product: { active: false } }
+      patch admin_product_path(product), params: { product: { active: false }, return_to: "index" }
 
       expect(response).to redirect_to(admin_products_path)
       expect(product.reload).not_to be_active
@@ -178,7 +178,7 @@ RSpec.describe "Admin::Products" do
     it "reactivates an inactive product" do
       product = create(:product, active: false)
 
-      patch admin_product_path(product), params: { product: { active: true } }
+      patch admin_product_path(product), params: { product: { active: true }, return_to: "index" }
 
       expect(response).to redirect_to(admin_products_path)
       expect(product.reload).to be_active
@@ -193,14 +193,24 @@ RSpec.describe "Admin::Products" do
     end
   end
 
-  describe "DELETE /admin/products/:id" do
-    it "removes a product" do
+  describe "GET /admin/products" do
+    # Editing and the composition both live on the product screen; the list
+    # only opens it, and products are never deleted.
+    it "opens each product's composition, without edit or remove links" do
       product = create(:product)
 
-      expect {
-        delete admin_product_path(product)
-      }.to change(Product, :count).by(-1)
+      get admin_products_path
+
+      expect(response.body).to include(admin_product_path(product), "Ver composição de #{product.name}")
+      expect(response.body).not_to include(edit_admin_product_path(product))
+      expect(response.body).not_to include("Remover")
     end
+  end
+
+  it "has no route to delete a product" do
+    expect {
+      Rails.application.routes.recognize_path("/admin/products/1", method: :delete)
+    }.to raise_error(ActionController::RoutingError)
   end
 
   describe "GET /admin/products with a status filter" do

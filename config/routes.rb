@@ -18,7 +18,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#index"
-    resources :products do
+    resources :products, except: :destroy do
       resources :components, only: %i[create destroy], controller: "product_components"
     end
     resources :categories

@@ -1,0 +1,16 @@
+<%# The badge is the toggle: reuses the update action, which already permits
+    :active; `return_to: "index"` brings it back to the list. It sits above
+    the row's stretched link (relative z-10) so tapping it never opens the
+    product. %>
+<% toggle_colors = product.active? ? "bg-green-50 text-green-700 hover:bg-green-100" : "bg-stone-100 text-stone-500 hover:bg-stone-200" %>
+<% toggle_title = product.active? ? "Desativar (esconder do site)" : "Ativar (mostrar no site)" %>
+<% toggle_label = "#{product.active? ? "Desativar" : "Ativar"} #{product.name}" %>
+<%= button_to admin_product_path(product),
+      method: :patch,
+      params: { product: { active: !product.active? }, return_to: "index" },
+      form_class: "inline relative z-10",
+      class: "inline-flex items-center min-h-11 px-4 text-sm sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-xs rounded-full font-medium transition-colors cursor-pointer #{toggle_colors}",
+      title: toggle_title,
+      aria: { label: toggle_label } do %>
+  <%= product.active? ? "Sim" : "Não" %>
+<% end %>

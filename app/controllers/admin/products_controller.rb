@@ -1,6 +1,6 @@
 module Admin
   class ProductsController < BaseController
-    before_action :set_product, only: %i[show edit update destroy]
+    before_action :set_product, only: %i[show edit update]
 
     def index
       # `?status=` comes from the dashboard attention panel and the filter tabs.
@@ -45,17 +45,13 @@ module Admin
 
     def update
       if @product.update(product_params)
-        # "Usar como preço de venda" on the composition screen returns there.
-        destination = params[:return_to] == "composition" ? admin_product_path(@product) : admin_products_path
+        # Editing starts from the composition screen, so it returns there; only
+        # the active toggle on the index asks to go back to the list.
+        destination = params[:return_to] == "index" ? admin_products_path : admin_product_path(@product)
         redirect_to destination, notice: "Produto atualizado com sucesso."
       else
         render :edit, status: :unprocessable_entity
       end
-    end
-
-    def destroy
-      @product.destroy
-      redirect_to admin_products_path, notice: "Produto removido."
     end
 
     private
