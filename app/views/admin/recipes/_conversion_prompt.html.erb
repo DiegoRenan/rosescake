@@ -18,7 +18,7 @@
     <p class="text-sm text-red-700"><%= conversion.errors.full_messages.to_sentence %></p>
   <% end %>
 
-  <%= form_with url: admin_recipe_items_path(recipe), scope: :measure_conversion, model: conversion, method: :post,
+  <%= form_with url: admin_recipe_items_path(recipe, **recipe_trail.to_params), scope: :measure_conversion, model: conversion, method: :post,
         class: "flex flex-wrap items-end gap-3" do |f| %>
     <%= hidden_field_tag "recipe_item[component]", item.component_key %>
     <%= hidden_field_tag "recipe_item[quantity]", item.quantity %>

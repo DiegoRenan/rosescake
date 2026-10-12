@@ -1,5 +1,13 @@
 <% content_for :title, "#{@recipe.name} — Admin" %>
-<%= link_to "← Voltar", admin_recipes_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+<%# Volta por onde veio (produto, receita que a usa…); sem trilha, para a lista. %>
+<% back_to, back_trail = recipe_trail.back %>
+<% if back_to %>
+  <%= link_to "← Voltar para #{back_to.name}",
+        back_to.is_a?(Product) ? admin_product_path(back_to) : admin_recipe_path(back_to, **back_trail.to_params),
+        class: "text-sm text-stone-500 hover:text-stone-700" %>
+<% else %>
+  <%= link_to "← Voltar", admin_recipes_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+<% end %>
 <div class="flex flex-wrap items-center justify-between gap-3 mt-2 mb-6">
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
@@ -7,7 +15,7 @@
     <%# Fechar a receita sem abrir o formulário. Voltar a incompleta continua
         no formulário, que confirma os produtos afetados. %>
     <% unless @recipe.complete? %>
-      <%= button_to admin_recipe_path(@recipe), method: :patch, params: { recipe: { status: "complete" } },
+      <%= button_to admin_recipe_path(@recipe, **recipe_trail.to_params), method: :patch, params: { recipe: { status: "complete" } },
             class: "inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border border-green-300 bg-white text-sm font-semibold text-green-700 hover:bg-green-50 transition-colors cursor-pointer" do %>
         <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/>
@@ -16,7 +24,7 @@
       <% end %>
     <% end %>
   </div>
-  <%= link_to "Editar receita", edit_admin_recipe_path(@recipe),
+  <%= link_to "Editar receita", edit_admin_recipe_path(@recipe, **recipe_trail.to_params),
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
@@ -111,7 +119,7 @@
               dividido pelo rendimento, o custo desta receita fica errado onde ela for usada.
             </p>
             <p class="mt-1">
-              Ajuste em <%= link_to "Editar receita", edit_admin_recipe_path(@recipe), class: "font-medium underline hover:text-amber-900" %>
+              Ajuste em <%= link_to "Editar receita", edit_admin_recipe_path(@recipe, **recipe_trail.to_params), class: "font-medium underline hover:text-amber-900" %>
               ou veja se falta algum ingrediente na composição.
             </p>
           </div>
@@ -155,7 +163,7 @@
         </div>
       <% end %>
 
-      <%= form_with model: [ :admin, @recipe ], method: :patch, class: "space-y-2" do |f| %>
+      <%= form_with model: [ :admin, @recipe ], url: admin_recipe_path(@recipe, **recipe_trail.to_params), method: :patch, class: "space-y-2" do |f| %>
         <%= f.file_field :image, accept: "image/png,image/jpeg,image/webp",
               class: "block w-full text-sm text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rose-50 file:text-rose-700 file:font-medium hover:file:bg-rose-100 cursor-pointer" %>
         <%= f.submit @recipe.image.attached? ? "Trocar imagem" : "Enviar imagem",
@@ -170,7 +178,7 @@
         <p class="text-sm text-stone-500 mb-2">Usada em</p>
         <ul class="space-y-1 text-sm">
           <% @recipe.used_in.each do |parent| %>
-            <li><%= link_to parent.name, admin_recipe_path(parent), class: "text-rose-600 hover:text-rose-700" %></li>
+            <li><%= link_to parent.name, admin_recipe_path(parent, **recipe_trail.push(@recipe).to_params), class: "text-rose-600 hover:text-rose-700" %></li>
           <% end %>
         </ul>
       </div>

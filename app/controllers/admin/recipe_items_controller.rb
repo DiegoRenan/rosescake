@@ -1,5 +1,7 @@
 module Admin
   class RecipeItemsController < BaseController
+    include RecipeTrailing
+
     before_action :set_recipe
 
     # A line in a household measure the ingredient has no conversion for stays
@@ -11,7 +13,7 @@ module Admin
       @conversion = build_conversion if params.key?(:measure_conversion)
 
       if save_item
-        redirect_to admin_recipe_path(@recipe), notice: created_notice
+        redirect_to recipe_screen_path(@recipe), notice: created_notice
       else
         render_recipe_screen
       end
@@ -33,7 +35,7 @@ module Admin
       authorize @item
 
       if @item.update(recipe_item_update_params)
-        redirect_to admin_recipe_path(@recipe), notice: "Quantidade de #{@item.component_name} atualizada."
+        redirect_to recipe_screen_path(@recipe), notice: "Quantidade de #{@item.component_name} atualizada."
       else
         render_recipe_screen(editing: @item)
       end
@@ -44,7 +46,7 @@ module Admin
       authorize @item
       @item.destroy
 
-      redirect_to admin_recipe_path(@recipe), notice: "Item removido da receita."
+      redirect_to recipe_screen_path(@recipe), notice: "Item removido da receita."
     end
 
     private

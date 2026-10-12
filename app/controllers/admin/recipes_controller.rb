@@ -1,5 +1,7 @@
 module Admin
   class RecipesController < BaseController
+    include RecipeTrailing
+
     before_action :set_recipe, only: %i[show edit update destroy]
 
     def index
@@ -62,11 +64,11 @@ module Admin
       # the way to the confirmation screen.
       if status_change_needs_confirmation?
         @recipe.update(recipe_params.except(:status))
-        redirect_to new_admin_recipe_status_change_path(@recipe) and return
+        redirect_to new_admin_recipe_status_change_path(@recipe, **recipe_trail.to_params) and return
       end
 
       if @recipe.update(recipe_params)
-        redirect_to admin_recipe_path(@recipe), notice: update_notice
+        redirect_to recipe_screen_path(@recipe), notice: update_notice
       else
         render :edit, status: :unprocessable_entity
       end
