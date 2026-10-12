@@ -9,7 +9,7 @@
     <% pills.each do |label, value| %>
       <% current = active.presence == value %>
       <%= link_to label, url_for(request.query_parameters.merge(category: value).compact_blank),
-            class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-stone-700 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
+            class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-stone-700 text-stone-50 font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
     <% end %>
   </div>
 <% end %>

@@ -8,7 +8,7 @@
           loading: "eager" %>
     <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20"></div>
   <% end %>
-  <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
+  <div class="<%= "theme-fixed" if has_banner %> relative container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
     <div class="max-w-2xl">
       <p class="<%= has_banner ? "text-rose-200" : "text-rose-600" %> font-medium tracking-wide uppercase text-sm mb-3">
         Doces & Salgados Artesanais
@@ -58,7 +58,7 @@
 
 <%# Categorias — mosaico em destaque %>
 <% if @categories.any? %>
-  <section class="bg-stone-800">
+  <section class="theme-fixed bg-stone-800">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
       <div class="flex items-center justify-between mb-8">
         <h2 class="text-2xl sm:text-3xl font-bold text-white font-display">Nossas categorias</h2>

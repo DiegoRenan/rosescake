@@ -16,7 +16,7 @@
        ["Encomendas", @orders_count, admin_orders_path],
        ["Pedidos de orçamento pendentes", @pending_inquiries, admin_inquiries_path(status: "pending")]
      ].each do |label, count, path| %>
-    <%= link_to path, class: "bg-white rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
+    <%= link_to path, class: "bg-surface rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
       <p class="text-sm text-stone-500"><%= label %></p>
       <p class="text-3xl font-bold text-stone-800 mt-1"><%= count %></p>
     <% end %>
@@ -33,7 +33,7 @@
 
 <%= render "admin/dashboard/costing_attention", counts: @costing_counts %>
 
-<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
   <div class="px-5 py-4 border-b border-stone-100">
     <h2 class="font-semibold text-stone-800">Encomendas recentes</h2>
   </div>

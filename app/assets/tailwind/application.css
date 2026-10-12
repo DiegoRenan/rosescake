@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/* `dark:` segue a escolha guardada no cookie (data-theme no <html>), não o sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
+
+  /* Fundo de cartões, barras e formulários. Use `bg-surface` no lugar de
+     `bg-white` para que o elemento acompanhe o tema escuro. */
+  --color-surface: #ffffff;
 }
 
 @utility scrollbar-hide {
@@ -11,4 +18,121 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/*
+ * Tema escuro
+ *
+ * As telas usam as cores da paleta direto (text-stone-800, bg-rose-50...). Em
+ * vez de repetir um `dark:` em cada classe, o tema escuro troca o valor das
+ * cores: os tons claros viram escuros e vice-versa. Tela nova já nasce com os
+ * dois temas.
+ *
+ * A troca fica no <body>: o <html> guarda os valores originais em --light-*,
+ * que `.theme-fixed` devolve às áreas que são escuras nos dois temas (menu
+ * lateral do admin, rodapé, faixas sobre foto). Sem isso elas clareariam.
+ *
+ * Botão escuro com texto claro (bg-stone-800) usa `text-stone-50`, não
+ * `text-white`: assim os dois invertem juntos.
+ */
+:root {
+  --light-surface: var(--color-surface);
+  --light-stone-50: var(--color-stone-50);
+  --light-stone-100: var(--color-stone-100);
+  --light-stone-200: var(--color-stone-200);
+  --light-stone-300: var(--color-stone-300);
+  --light-stone-400: var(--color-stone-400);
+  --light-stone-500: var(--color-stone-500);
+  --light-stone-600: var(--color-stone-600);
+  --light-stone-700: var(--color-stone-700);
+  --light-stone-800: var(--color-stone-800);
+  --light-stone-900: var(--color-stone-900);
+  --light-rose-50: var(--color-rose-50);
+  --light-rose-100: var(--color-rose-100);
+  --light-rose-200: var(--color-rose-200);
+  --light-rose-300: var(--color-rose-300);
+  --light-rose-600: var(--color-rose-600);
+  --light-rose-700: var(--color-rose-700);
+  --light-rose-800: var(--color-rose-800);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+  --color-surface: #262220;
+
+  --color-stone-50: #211e1c;
+  --color-stone-100: #1a1716;
+  --color-stone-200: #3a3532;
+  --color-stone-300: #4a4542;
+  --color-stone-400: #8a837e;
+  --color-stone-500: #a8a29e;
+  --color-stone-600: #c4beb9;
+  --color-stone-700: #d6d3d1;
+  --color-stone-800: #e7e5e4;
+  --color-stone-900: #f5f5f4;
+
+  /* 600/700 seguem fortes o bastante para botão com texto branco e claros o
+     bastante para link sobre o fundo escuro. */
+  --color-rose-50: #1f1517;
+  --color-rose-100: #3a2026;
+  --color-rose-200: #552a33;
+  --color-rose-300: #7a3445;
+  --color-rose-600: #f43f5e;
+  --color-rose-700: #fb7185;
+  --color-rose-800: #fda4af;
+
+  --color-pink-50: #2a1820;
+  --color-pink-100: #3a1d2a;
+  --color-pink-200: #55253a;
+
+  --color-red-50: #2a1515;
+  --color-red-100: #3b1a1a;
+  --color-red-200: #5c2424;
+  --color-red-300: #7f2d2d;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-green-50: #13241a;
+  --color-green-100: #173020;
+  --color-green-200: #1f4a2e;
+  --color-green-300: #276238;
+  --color-green-600: #4ade80;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+
+  --color-amber-50: #2a2010;
+  --color-amber-100: #3a2c12;
+  --color-amber-200: #5a4214;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-blue-100: #172554;
+  --color-blue-800: #bfdbfe;
+}
+
+[data-theme="dark"] .theme-fixed {
+  --color-surface: var(--light-surface);
+  --color-stone-50: var(--light-stone-50);
+  --color-stone-100: var(--light-stone-100);
+  --color-stone-200: var(--light-stone-200);
+  --color-stone-300: var(--light-stone-300);
+  --color-stone-400: var(--light-stone-400);
+  --color-stone-500: var(--light-stone-500);
+  --color-stone-600: var(--light-stone-600);
+  --color-stone-700: var(--light-stone-700);
+  --color-stone-800: var(--light-stone-800);
+  --color-stone-900: var(--light-stone-900);
+  --color-rose-50: var(--light-rose-50);
+  --color-rose-100: var(--light-rose-100);
+  --color-rose-200: var(--light-rose-200);
+  --color-rose-300: var(--light-rose-300);
+  --color-rose-600: var(--light-rose-600);
+  --color-rose-700: var(--light-rose-700);
+  --color-rose-800: var(--light-rose-800);
 }

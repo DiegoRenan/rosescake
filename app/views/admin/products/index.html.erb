@@ -11,7 +11,7 @@
 
 <%= render "admin/status_filter", model: Product, active: @status_filter, all_label: "Todos" %>
 
-<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
   <% if @products.any? %>
     <%# Each row or card opens the composition: the name link is stretched over
         the whole block (after:inset-0), so a tap anywhere lands — easier than

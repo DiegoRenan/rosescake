@@ -6,7 +6,7 @@
     <nav aria-label="Seções" class="flex flex-wrap gap-2 mt-4">
       <% [ [ "Banner do site", "#banner" ], [ "Contato", "#contato" ], [ "Custos", "#custos" ], [ "Medidas caseiras", "#medidas-caseiras" ] ].each do |label, anchor| %>
         <%= link_to label, anchor,
-              class: "inline-flex items-center min-h-11 px-4 rounded-full border border-stone-200 bg-white text-sm font-medium text-stone-600 hover:border-rose-300 hover:text-rose-700" %>
+              class: "inline-flex items-center min-h-11 px-4 rounded-full border border-stone-200 bg-surface text-sm font-medium text-stone-600 hover:border-rose-300 hover:text-rose-700" %>
       <% end %>
     </nav>
   </div>
@@ -22,7 +22,7 @@
     </div>
   <% end %>
 
-  <section id="banner" class="bg-white rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 scroll-mt-6">
+  <section id="banner" class="bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 scroll-mt-6">
     <div>
       <h2 class="text-xl font-bold text-stone-800">Banner do site</h2>
       <p class="text-sm text-stone-500 mt-1">A imagem que aparece no topo da página inicial da loja.</p>
@@ -55,7 +55,7 @@
 
   <%# Canais do rodapé da loja; o que ficar em branco some de lá. %>
   <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch,
-        id: "contato", class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
+        id: "contato", class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
     <div>
       <h2 class="text-xl font-bold text-stone-800">Contato</h2>
       <p class="text-sm text-stone-500 mt-1">Aparecem no rodapé da loja. Deixe em branco o que não usar.</p>
@@ -65,17 +65,17 @@
       <%= f.label :whatsapp, "WhatsApp", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
       <%= f.telephone_field :whatsapp, placeholder: "(11) 98765-4321",
             data: { controller: "phone-mask", action: "input->phone-mask#format" },
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
 
     <div>
       <%= f.label :instagram, "Instagram", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.text_field :instagram, placeholder: "@rosescake", class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.text_field :instagram, placeholder: "@rosescake", class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
 
     <div>
       <%= f.label :facebook_url, "Facebook", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.url_field :facebook_url, placeholder: "https://facebook.com/rosescake", class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.url_field :facebook_url, placeholder: "https://facebook.com/rosescake", class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
 
     <%= f.submit "Salvar contato",
@@ -84,7 +84,7 @@
 
   <%# Defaults used by the cost engine and inherited by new orders. %>
   <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch,
-        id: "custos", class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
+        id: "custos", class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
     <div>
       <h2 class="text-xl font-bold text-stone-800">Custos</h2>
       <p class="text-sm text-stone-500 mt-1">Como o sistema precifica ingredientes e sugere preços.</p>
@@ -94,13 +94,13 @@
       <%= f.label :costing_method, "Preço do ingrediente", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
       <%= f.select :costing_method,
             SiteSetting::COSTING_METHODS.map { |method| [ t("costs.costing_method.#{method}"), method ] }, {},
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
 
     <div>
       <%= f.label :costing_average_count, "Quantas compras na média", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
       <%= f.number_field :costing_average_count, min: 1,
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <p class="mt-2 text-xs text-stone-500">Usado apenas quando o método é a média das últimas compras.</p>
     </div>
 
@@ -109,12 +109,12 @@
         <%= f.label :default_pricing_mode, "Precificação padrão", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
         <%= f.select :default_pricing_mode,
               Order::PRICING_MODES.map { |mode| [ t("costs.pricing_mode.#{mode}"), mode ] }, {},
-              class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+              class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       </div>
       <div>
         <%= f.label :default_pricing_value, "Valor padrão", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
         <%= f.number_field :default_pricing_value, step: "0.0001", min: 0.0001,
-              class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+              class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       </div>
     </div>
     <p class="text-xs text-stone-500">

@@ -24,7 +24,7 @@
   <%= render "admin/shared/category_groups", records: @recipes, card: "admin/recipes/recipe_card",
         as: :recipe, card_locals: { price_book: @price_book } %>
 <% else %>
-  <div class="bg-white rounded-2xl border border-stone-200 px-5 py-10 text-center">
+  <div class="bg-surface rounded-2xl border border-stone-200 px-5 py-10 text-center">
     <p class="text-stone-500 text-sm">
       <% if @query.present? %>
         Nenhuma receita encontrada para &ldquo;<%= @query %>&rdquo;.

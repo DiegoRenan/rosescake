@@ -1,4 +1,4 @@
-<nav class="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-sm border-b border-rose-100 shadow-sm">
+<nav class="fixed top-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-rose-100 shadow-sm">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-20">
       <%# Logo %>
@@ -19,6 +19,10 @@
           <%= render "layouts/shop_account_links", link_class: "text-stone-600 hover:text-rose-600 font-medium transition-colors",
                 highlight_class: "text-rose-600 hover:text-rose-700 font-medium transition-colors" %>
         </div>
+
+        <%# No celular a troca de tema fica no menu. %>
+        <%= render "shared/theme_toggle", label_class: "sr-only",
+              button_class: "hidden md:flex size-11 items-center justify-center rounded-full text-stone-600 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
 
         <%# Menu no celular (o drawer está em layouts/_mobile_nav) %>
         <button type="button" data-nav-drawer-target="button" data-action="nav-drawer#open"

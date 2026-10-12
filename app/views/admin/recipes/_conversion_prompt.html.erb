@@ -1,7 +1,7 @@
 <%# Aparece quando o item foi lançado numa medida caseira que não converte para
     a unidade do ingrediente (colher em ml, farinha em kg). A resposta volta ao
     mesmo create com o item como foi digitado, e os dois são salvos juntos. %>
-<% input_class = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+<% input_class = "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
 <% measure = conversion.measure_label.downcase %>
 <% ingredient = item.component %>
 <% default_quantity, default_unit = MeasureConversion::Table.load.default_for(conversion.measure) %>

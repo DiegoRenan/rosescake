@@ -6,6 +6,7 @@ RSpec.describe AdminUser, type: :model do
 
     it { is_expected.to validate_presence_of(:email) }
     it { is_expected.to validate_uniqueness_of(:email).case_insensitive }
+    it { is_expected.to validate_inclusion_of(:theme).in_array(%w[light dark]).allow_nil }
   end
 
   it "does not use the confirmable module" do

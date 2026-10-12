@@ -6,7 +6,7 @@
   <%# Troca de categoria sem voltar à home; "Todos" desfaz o filtro. %>
   <% pill = "inline-flex items-center min-h-11 px-4 rounded-full text-sm font-medium border transition-colors" %>
   <% on = "#{pill} bg-rose-600 border-rose-600 text-white" %>
-  <% off = "#{pill} bg-white border-rose-200 text-stone-600 hover:border-rose-400 hover:text-rose-600" %>
+  <% off = "#{pill} bg-surface border-rose-200 text-stone-600 hover:border-rose-400 hover:text-rose-600" %>
   <nav class="flex flex-wrap gap-2 mb-8" aria-label="Categorias">
     <%= link_to "Todos", products_path, class: @selected_category ? off : on,
           aria: { current: ("page" unless @selected_category) } %>

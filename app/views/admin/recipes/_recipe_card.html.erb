@@ -7,7 +7,7 @@
 <% lines = recipe.ingredient_lines(price_book) %>
 <% total = lines.sum(BigDecimal(0), &:cost) %>
 <% estimate = recipe.yield_estimate(lines: lines) %>
-<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-rose-100 hover:border-rose-200 transition-all duration-200 group flex flex-col">
+<div class="bg-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-rose-100 hover:border-rose-200 transition-all duration-200 group flex flex-col">
   <div class="h-40 overflow-hidden bg-rose-50">
     <%= link_to admin_recipe_path(recipe), class: "block w-full h-full" do %>
       <% if recipe.image.attached? %>

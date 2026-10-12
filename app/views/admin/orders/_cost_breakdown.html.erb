@@ -4,7 +4,7 @@
   money = ->(value) { value.nil? ? nil : BigDecimal(value.to_s) }
 %>
 
-<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
   <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Detalhamento do custo</h2>
 
   <% if order.cost_stale? %>

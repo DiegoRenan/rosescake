@@ -4,6 +4,8 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :confirmable
 
+  include ThemePreference
+
   has_many :orders, dependent: :destroy
 
   # Required at sign-up and never cleared afterwards, but an account created
