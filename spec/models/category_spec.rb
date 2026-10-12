@@ -10,6 +10,7 @@ RSpec.describe Category do
 
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_uniqueness_of(:slug) }
+    it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
 
     it "rejects a slug with invalid characters" do
       category = build(:category, name: "Bolos", slug: "Bolos Especiais!")

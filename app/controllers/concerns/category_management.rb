@@ -1,12 +1,14 @@
 # CRUD of a NamedCategory table (ingredient or recipe categories), including the
-# "Nova categoria" dialog of the owner's form. The including controller names
+# "Nova categoria" dialog of the owner's form (InlineCategoryCreation). The including controller names
 # the two classes; the views are shared, under admin/shared/categories.
 module CategoryManagement
   extend ActiveSupport::Concern
 
+  include InlineCategoryCreation
+
   included do
     before_action :set_category, only: %i[edit update destroy]
-    helper_method :category_class, :owner_class
+    helper_method :category_class
   end
 
   def index
@@ -21,17 +23,13 @@ module CategoryManagement
     render "admin/shared/categories/new"
   end
 
-  # The owner form's dialog posts with `inline` and gets Turbo Streams back: the
-  # category select with the new category selected, so what was already typed in
-  # the form is never lost. The CRUD screen's own form also accepts Turbo
-  # Stream, hence the explicit flag.
   def create
     @category = category_class.new(category_params)
     authorize @category
     saved = @category.save
 
-    if params[:inline].present? && request.format.turbo_stream?
-      render "admin/shared/categories/create", status: saved ? :ok : :unprocessable_entity
+    if inline_category_request?
+      render_inline_category(saved)
     elsif saved
       redirect_to [ :admin, category_class ], notice: "Categoria criada com sucesso."
     else

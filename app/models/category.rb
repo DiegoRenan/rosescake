@@ -2,7 +2,7 @@ class Category < ApplicationRecord
   has_many :products, dependent: :destroy
   has_one_attached :image
 
-  validates :name, presence: true
+  validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, presence: true, uniqueness: true,
                    format: { with: /\A[a-z0-9\-]+\z/, message: "only lowercase letters, numbers, and hyphens" }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

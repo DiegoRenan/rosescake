@@ -3,6 +3,19 @@ require "rails_helper"
 RSpec.describe "Admin::Products" do
   before { sign_in create(:admin_user) }
 
+  describe "GET /admin/products/new" do
+    it "offers the categories, without a blank option, and a dialog to create a new one" do
+      create(:category, name: "Doces")
+
+      get new_admin_product_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("#product_category_id option").map(&:text)).to eq([ "Doces" ])
+      expect(page.at_css("dialog form#new_category_form")).to be_present
+      expect(page.at_css("form form")).to be_nil
+    end
+  end
+
   describe "POST /admin/products" do
     it "creates a product" do
       category = create(:category)
