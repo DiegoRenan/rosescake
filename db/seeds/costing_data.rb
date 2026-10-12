@@ -17,12 +17,16 @@
 # caso das compras, pela combinação ingrediente + data + quantidade + valor, que
 # é o que distingue duas notas do mesmo item comprado no mesmo dia.
 
-puts "Seeding ingredient categories..."
+puts "Seeding ingredient and recipe categories..."
 
-# As mesmas categorias padrão que a migration CreateIngredientCategories insere;
-# repetidas aqui porque um banco criado por `db:schema:load` não roda migrations.
+# As mesmas categorias padrão que as migrations CreateIngredientCategories e
+# CreateRecipeCategories inserem; repetidas aqui porque um banco criado por
+# `db:schema:load` não roda migrations.
 %w[Confeitaria Embalagem Hortifruti Laticínios Mercearia Proteína].each do |name|
   IngredientCategory.find_or_create_by!(name: name)
+end
+[ "Calda", "Cobertura", "Massa Base", "Montagem", "Recheio" ].each do |name|
+  RecipeCategory.find_or_create_by!(name: name)
 end
 
 puts "Seeding ingredients..."
@@ -728,7 +732,8 @@ RECIPES.each do |attrs|
   # Nasce `complete` para poder entrar nos produtos abaixo; o status real é
   # aplicado depois da composição.
   recipe = Recipe.find_or_create_by!(name: attrs[:name]) do |record|
-    record.assign_attributes(attrs.except(:name, :items))
+    record.assign_attributes(attrs.except(:name, :items, :category))
+    record.category = RecipeCategory.find_by!(name: attrs[:category])
     record.status = "complete"
   end
 

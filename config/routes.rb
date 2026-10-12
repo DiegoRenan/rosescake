@@ -40,6 +40,7 @@ Rails.application.routes.draw do
       # its own screen, which lists those products first.
       resource :status_change, only: %i[new create], controller: "recipe_status_changes"
     end
+    resources :recipe_categories, except: [ :show ]
     resources :indirect_costs, except: [ :show ]
   end
 

@@ -1,34 +1,37 @@
-<% content_for :title, "Categorias de ingredientes — Admin" %>
+<% title = category_class.model_name.human(count: 2) %>
+<% owners = owner_class.model_name.plural %>
+<% content_for :title, "#{title} — Admin" %>
 <div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold text-stone-800">Categorias de ingredientes</h1>
-  <%= link_to "Nova categoria", new_admin_ingredient_category_path,
+  <h1 class="text-2xl font-bold text-stone-800"><%= title %></h1>
+  <%= link_to "Nova categoria", [ :new, :admin, category_class.model_name.singular_route_key.to_sym ],
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-  <% if @ingredient_categories.any? %>
+  <% if @categories.any? %>
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="text-left text-stone-500 bg-stone-50">
           <tr>
             <th class="px-5 py-2 font-medium">Nome</th>
-            <th class="px-5 py-2 font-medium">Ingredientes</th>
+            <th class="px-5 py-2 font-medium"><%= category_class.human_attribute_name(owners) %></th>
             <th class="px-5 py-2 font-medium"></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-stone-100">
-          <% @ingredient_categories.each do |category| %>
-            <% count = @ingredient_counts.fetch(category.id, 0) %>
+          <% @categories.each do |category| %>
+            <% count = @owner_counts.fetch(category.id, 0) %>
             <tr>
               <td class="px-5 py-3 font-medium text-stone-800"><%= category.name %></td>
               <td class="px-5 py-3 text-stone-500">
-                <%= link_to_if count.positive?, count, admin_ingredients_path(category: category.name), class: "hover:text-rose-600" %>
+                <%= link_to_if count.positive?, count, polymorphic_path([ :admin, owner_class ], category: category.name),
+                      class: "hover:text-rose-600" %>
               </td>
               <td class="px-5 py-3 text-right whitespace-nowrap">
-                <%= link_to "Editar", edit_admin_ingredient_category_path(category), class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-rose-600 hover:text-rose-700 font-medium" %>
+                <%= link_to "Editar", [ :edit, :admin, category ], class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-rose-600 hover:text-rose-700 font-medium" %>
                 <%# Uma categoria em uso não pode ser removida: o botão some em vez de falhar. %>
                 <% if count.zero? %>
-                  <%= button_to "Remover", admin_ingredient_category_path(category), method: :delete,
+                  <%= button_to "Remover", [ :admin, category ], method: :delete,
                         form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 ml-1 sm:ml-3 text-stone-400 hover:text-red-600 cursor-pointer",
                         data: { turbo_confirm: "Remover a categoria #{category.name}?" } %>
                 <% end %>

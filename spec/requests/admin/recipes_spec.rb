@@ -3,6 +3,10 @@ require "rails_helper"
 RSpec.describe "Admin::Recipes" do
   before { sign_in create(:admin_user) }
 
+  def recipe_category(name)
+    RecipeCategory.find_or_create_by!(name: name)
+  end
+
   describe "GET /admin/recipes" do
     it "lists recipes with their cost" do
       recipe = create(:recipe, name: "Arroz Branco", yield_quantity: 10, yield_unit: "porcao")
@@ -123,12 +127,14 @@ RSpec.describe "Admin::Recipes" do
     it "creates a recipe" do
       expect {
         post admin_recipes_path, params: {
-          recipe: { name: "Vinagrete", yield_quantity: "10", yield_unit: "porcao", active: true }
+          recipe: { name: "Vinagrete", category_id: recipe_category("Calda").id,
+                    yield_quantity: "10", yield_unit: "porcao", active: true }
         }
       }.to change(Recipe, :count).by(1)
 
       expect(response).to redirect_to(admin_recipe_path(Recipe.last))
       expect(Recipe.last).to be_incomplete
+      expect(Recipe.last.category_name).to eq("Calda")
     end
 
     it "re-renders with errors for a zero yield" do
@@ -259,8 +265,8 @@ RSpec.describe "Admin::Recipes" do
     end
 
     it "matches by category" do
-      found = create(:recipe, name: "Creme Qualquer", category: "Recheio")
-      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+      found = create(:recipe, name: "Creme Qualquer", category: recipe_category("Recheio"))
+      other = create(:recipe, name: "Massa Qualquer", category: recipe_category("Massa Base"))
 
       search "recheio"
 
@@ -297,10 +303,23 @@ RSpec.describe "Admin::Recipes" do
     end
   end
 
+  describe "GET /admin/recipes/new" do
+    it "offers the registered categories and a dialog to create a new one" do
+      recipe_category("Recheio")
+
+      get new_admin_recipe_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("#recipe_category_id option").map(&:text)).to eq([ "Sem categoria", "Recheio" ])
+      expect(page.at_css("dialog form#new_recipe_category_form")).to be_present
+      expect(page.at_css("form form")).to be_nil
+    end
+  end
+
   describe "GET /admin/recipes with a category filter" do
     it "shows only the recipes in that category" do
-      found = create(:recipe, name: "Creme Qualquer", category: "Recheio")
-      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+      found = create(:recipe, name: "Creme Qualquer", category: recipe_category("Recheio"))
+      other = create(:recipe, name: "Massa Qualquer", category: recipe_category("Massa Base"))
 
       get admin_recipes_path(category: "Recheio")
 
@@ -310,7 +329,7 @@ RSpec.describe "Admin::Recipes" do
 
     it "groups the uncategorized recipes under their own heading" do
       recipe = create(:recipe, name: "Receita Solta", category: nil)
-      create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+      create(:recipe, name: "Massa Qualquer", category: recipe_category("Massa Base"))
 
       get admin_recipes_path(category: Recipe::BLANK_CATEGORY)
 
@@ -319,8 +338,8 @@ RSpec.describe "Admin::Recipes" do
     end
 
     it "renders each category as a collapsible group, open by default" do
-      create(:recipe, name: "Creme Qualquer", category: "Recheio")
-      create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+      create(:recipe, name: "Creme Qualquer", category: recipe_category("Recheio"))
+      create(:recipe, name: "Massa Qualquer", category: recipe_category("Massa Base"))
 
       get admin_recipes_path
 

@@ -103,7 +103,7 @@ module Admin
     end
 
     def recipe_params
-      params.require(:recipe).permit(:name, :category, :yield_quantity, :yield_unit,
+      params.require(:recipe).permit(:name, :category_id, :yield_quantity, :yield_unit,
                                      :prep_time_minutes, :instructions, :notes, :active,
                                      :status, :image)
     end

@@ -1,12 +1,12 @@
-<%# Form do dialog "Nova categoria" no cadastro de ingrediente. `inline` faz o
-    controller responder com Turbo Stream; `saved` avisa o Stimulus que pode
-    fechar o dialog quando este form volta limpo depois de salvar.
-    locals: ingredient_category, saved: false %>
-<%= form_with model: [:admin, ingredient_category], id: "new_ingredient_category_form",
+<%# Form do dialog "Nova categoria". `inline` faz o controller responder com
+    Turbo Stream; `saved` avisa o Stimulus que pode fechar o dialog quando este
+    form volta limpo depois de salvar.
+    locals: category, saved: false %>
+<%= form_with model: [ :admin, category ], id: "new_#{category.model_name.param_key}_form",
       class: "space-y-4",
       data: { inline_create_target: "form", saved: local_assigns.fetch(:saved, false) } do |f| %>
   <%= hidden_field_tag :inline, 1 %>
-  <%= render "admin/ingredient_categories/errors", ingredient_category: ingredient_category %>
+  <%= render "admin/shared/categories/errors", category: category %>
 
   <div>
     <%= f.label :name, "Nome", class: "block text-sm font-medium text-stone-700 mb-1" %>
