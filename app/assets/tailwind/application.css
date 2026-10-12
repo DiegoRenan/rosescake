@@ -7,6 +7,13 @@
   --font-sans: "Lato", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
 
+  /* Rótulos, preços e dicas usam muito xs/sm: um pouco maiores que o padrão
+     do Tailwind (12 e 14px) para ler sem esforço. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.375 / 0.9375);
+
   /* Fundo de cartões, barras e formulários. Use `bg-surface` no lugar de
      `bg-white` para que o elemento acompanhe o tema escuro. */
   --color-surface: #ffffff;
@@ -17,6 +24,53 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * Tamanho das letras (A−/A+)
+ *
+ * O nível vai em data-font-size no <html>. Tudo no projeto é em rem, então
+ * texto, espaços e alturas crescem juntos, sem cortar nada. Em porcentagem,
+ * soma-se ao tamanho que a pessoa já configurou no navegador.
+ */
+[data-font-size="large"] {
+  font-size: 112.5%;
+}
+
+[data-font-size="larger"] {
+  font-size: 125%;
+}
+
+[data-font-size="largest"] {
+  font-size: 150%;
+}
+
+/* Barra do topo da loja: links, conta, A−/A+, tema e carrinho numa linha só
+   precisam de ~74rem no pior caso (admin com conta de cliente). Media query
+   em rem não acompanha o font-size do <html>, então o ponto em que a barra
+   aparece cresce junto com as letras; abaixo dele fica o menu do celular. */
+@custom-variant topbar {
+  @media (width >= 74rem) {
+    :root:not([data-font-size]) &,
+    [data-font-size="normal"] & {
+      @slot;
+    }
+  }
+  @media (width >= 83.25rem) {
+    [data-font-size="large"] & {
+      @slot;
+    }
+  }
+  @media (width >= 92.5rem) {
+    [data-font-size="larger"] & {
+      @slot;
+    }
+  }
+  @media (width >= 111rem) {
+    [data-font-size="largest"] & {
+      @slot;
+    }
   }
 }
 

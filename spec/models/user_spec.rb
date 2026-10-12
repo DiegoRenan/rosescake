@@ -7,6 +7,7 @@ RSpec.describe User, type: :model do
     it { is_expected.to validate_presence_of(:email) }
     it { is_expected.to validate_uniqueness_of(:email).case_insensitive }
     it { is_expected.to validate_inclusion_of(:theme).in_array(%w[light dark]).allow_nil }
+    it { is_expected.to validate_inclusion_of(:font_size).in_array(%w[normal large larger largest]).allow_nil }
 
     it "asks a new account for a name but not for a phone" do
       expect(build(:user, name: "")).not_to be_valid
