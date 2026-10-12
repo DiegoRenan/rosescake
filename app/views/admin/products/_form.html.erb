@@ -12,18 +12,18 @@
 
   <div>
     <%= f.label :name, "Nome", class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.text_field :name, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    <%= f.text_field :name, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
   <div>
     <%= f.label :category_id, "Categoria", class: "block text-sm font-medium text-stone-700 mb-1" %>
     <%= f.collection_select :category_id, Category.ordered, :id, :name, {},
-          class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+          class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
   <div>
     <%= f.label :description, "Descrição", class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.text_area :description, rows: 3, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+    <%= f.text_area :description, rows: 3, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
   <div class="space-y-4" data-controller="sold-by">
@@ -59,7 +59,7 @@
   <div class="grid grid-cols-2 gap-4">
     <div>
       <%= f.label :price, "Preço (R$)", class: "block text-sm font-medium text-stone-700 mb-1" %>
-      <%= f.number_field :price, step: "0.01", class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.number_field :price, step: "0.01", class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <% if f.object.new_record? %>
         <p class="text-xs text-stone-500 mt-1">
           Pode deixar 0: depois de salvar, monte a composição e o preço sugerido aparece lá.
@@ -68,15 +68,15 @@
     </div>
     <div data-sold-by-target="unit">
       <%= f.label :min_quantity, "Quantidade mínima", class: "block text-sm font-medium text-stone-700 mb-1" %>
-      <%= f.number_field :min_quantity, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.number_field :min_quantity, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
     <div data-sold-by-target="unit">
       <%= f.label :unit, "Unidade", class: "block text-sm font-medium text-stone-700 mb-1" %>
-      <%= f.text_field :unit, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.text_field :unit, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
     <div>
       <%= f.label :position, "Posição", class: "block text-sm font-medium text-stone-700 mb-1" %>
-      <%= f.number_field :position, class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+      <%= f.number_field :position, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     </div>
   </div>
   </div>
@@ -94,7 +94,7 @@
     <%= f.label :status, "Status", class: "block text-sm font-medium text-stone-700 mb-1" %>
     <%= f.select :status,
           Product.statuses.keys.map { |status| [ I18n.t("costs.product.status.#{status}"), status ] }, {},
-          class: "w-full rounded-lg border-stone-300 focus:border-rose-500 focus:ring-rose-500" %>
+          class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
     <p class="text-xs text-stone-500 mt-1">
       Indica se o custeio do produto é confiável. Não afeta a loja — quem controla isso é
       &ldquo;Ativo&rdquo; abaixo. Um produto passa a <strong>em revisão</strong> sozinho quando

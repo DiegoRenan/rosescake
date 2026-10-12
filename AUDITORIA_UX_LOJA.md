@@ -51,8 +51,14 @@ corrigidos mudaram o código em volta.
 - Pergunta 2 (prazo, entrega e pagamento, para o achado 10) e a segunda parte da 1
   ("em alta" manual?).
 
-Nada foi conferido no navegador; vale uma passada a 375px no menu, no cardápio, no
-carrinho (drawer abrindo, selo e total) e no rodapé.
+**Conferência no navegador (11/10/2026, 375px):** menu, cardápio (título, pílulas, categoria
+marcada), carrinho (drawer abre ao adicionar, selo mostra "1", total atualiza) e rodapé
+funcionam, sem rolagem lateral em nenhuma tela. Ficaram de fora:
+- os botões do carrinho (16–28px) e o drawer sem `role="dialog"` nem foco, que já são o
+  achado 9;
+- o menu da loja não destaca a página atual;
+- a caixa "Li e estou ciente da variação de peso e preço" do produto vendido por kg tem
+  13px de alvo (rótulo de 16px de altura).
 
 ---
 
