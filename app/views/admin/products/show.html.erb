@@ -40,11 +40,15 @@
             <tbody class="divide-y divide-stone-100">
               <% @components.each do |component| %>
                 <tr>
-                  <td class="px-5 py-3 font-medium text-stone-800">
+                  <td class="px-5 py-3 font-medium text-stone-800"
+                      <%= tag.attributes(data: { controller: "drawer", action: "keydown.esc@window->drawer#close" }) if component.component.is_a?(Recipe) %>>
                     <% if component.component.is_a?(Recipe) %>
-                      <%= link_to component.component_name, admin_recipe_path(component.component, **RecipeTrail.new.push(@product).to_params),
-                            class: "hover:text-rose-600" %>
+                      <button type="button" class="text-left hover:text-rose-600 cursor-pointer" aria-haspopup="dialog" aria-expanded="false"
+                              data-drawer-target="button" data-action="drawer#open">
+                        <%= component.component_name %>
+                      </button>
                       <span class="ml-1 text-xs text-stone-500">receita</span>
+                      <%= render "recipe_drawer", component: component, recipe: component.component %>
                     <% else %>
                       <%= component.component_name %>
                     <% end %>

@@ -143,6 +143,26 @@ RSpec.describe "Admin::Products" do
 
       expect(response.body).to include(%(href="#{admin_recipe_path(recipe, trail: "product-#{product.id}")}"))
     end
+
+    it "opens a recipe's items, sub-recipes included, in a drawer with the way into the recipe" do
+      product = create(:product)
+      cream = create(:recipe, name: "Creme de Ninho").tap do |recipe|
+        create(:recipe_item, recipe: recipe, component: create(:ingredient, name: "Leite Ninho", base_unit: "kg"),
+                             quantity: 200, unit: "g")
+      end
+      cake = create(:recipe, name: "Bolo de Ninho", yield_quantity: 1, yield_unit: "unidade").tap do |recipe|
+        create(:recipe_item, recipe: recipe, component: cream, quantity: 1, unit: cream.yield_unit)
+      end
+      component = create(:product_component, product: product, component: cake, quantity: 1, unit: "unidade")
+
+      get admin_product_path(product)
+
+      title_id = ActionView::RecordIdentifier.dom_id(component, :recipe_drawer_title)
+      drawer = Nokogiri::HTML(response.body).at_css("[role=dialog][aria-labelledby=#{title_id}]")
+      expect(drawer["class"]).to include("hidden")
+      expect(drawer.text).to include("rende 1 unidade", "Creme de Ninho", "Leite Ninho", "200 g")
+      expect(drawer.at_css("a")["href"]).to eq(admin_recipe_path(cake, trail: "product-#{product.id}"))
+    end
   end
 
   describe "GET /admin/products/:id approximate weight" do

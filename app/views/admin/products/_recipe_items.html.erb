@@ -1,0 +1,28 @@
+<%# What goes into a recipe, opened from the product's composition so the admin
+    does not have to leave the product. Sub-recipes open inline too; `seen`
+    stops a recipe that (through bad data) contains itself. %>
+<% seen = local_assigns.fetch(:seen, Set.new) | [ recipe.id ] %>
+<% items = recipe.items.includes(:component) %>
+<% if items.any? %>
+  <ul class="space-y-1">
+    <% items.each do |item| %>
+      <li>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span class="text-stone-700">
+            <%= item.component_name %>
+            <% if item.component.is_a?(Recipe) %><span class="ml-1 text-xs text-stone-500">receita</span><% end %>
+            <% if item.measured_cooked? %><span class="ml-1 text-xs text-amber-600">já pronto</span><% end %>
+          </span>
+          <span class="text-stone-500 whitespace-nowrap"><%= quantity_with_unit(item.quantity, item.unit) %></span>
+        </div>
+        <% if item.component.is_a?(Recipe) && !seen.include?(item.component_id) %>
+          <div class="mt-1 ml-3 pl-3 border-l border-stone-200 text-xs">
+            <%= render "recipe_items", recipe: item.component, seen: seen %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="text-stone-500">Esta receita ainda não tem itens.</p>
+<% end %>
