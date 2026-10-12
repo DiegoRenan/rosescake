@@ -6,14 +6,10 @@ module Costing
   # Per-order and per-person indirect costs (gas, transport, packaging per
   # guest) are left out on purpose: they belong to an order, not to one unit of
   # a product, and OrderCost adds them when the order is quoted.
-  class ProductPrice
+  class ProductPrice < ApplicationService
     Result = Data.define(:ingredient_cost, :suggested_price, :pricing_mode, :pricing_value)
 
-    def self.call(product, people_count: nil, price_book: PriceBook.new, settings: SiteSetting.instance)
-      new(product, people_count:, price_book:, settings:).call
-    end
-
-    def initialize(product, people_count:, price_book:, settings:)
+    def initialize(product, people_count: nil, price_book: PriceBook.new, settings: SiteSetting.instance)
       @product = product
       @people_count = people_count
       @price_book = price_book

@@ -48,6 +48,7 @@ bin/rails db:seed:replant  # Reset and re-run seeds (test env: env RAILS_ENV=tes
 
 **Key directories:**
 - `app/models/` — ActiveRecord models
+- `app/services/` — Service objects (`< ApplicationService`, `Foo.call(...)`) and the `Costing` engine; when to create one and the conventions are in `docs/SERVICE_OBJECTS.md` (no service gem)
 - `app/controllers/` — Request handlers
 - `app/views/` — View templates (ERB)
 - `app/javascript/` — Stimulus controllers and JavaScript
