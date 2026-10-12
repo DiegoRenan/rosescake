@@ -5,7 +5,7 @@
     <%= render "devise/shared/order_notice", message: "Depois de criar a conta, confirme o e-mail e entre para finalizar sua encomenda." %>
 
     <%= form_for(resource, as: resource_name, url: registration_path(resource_name),
-          html: { class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-5" }) do |f| %>
+          html: { class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-8 space-y-5" }) do |f| %>
       <%= render "devise/shared/error_messages", resource: resource %>
 
       <div>

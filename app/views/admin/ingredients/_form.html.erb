@@ -1,5 +1,5 @@
 <%= form_with model: [:admin, ingredient],
-      class: "bg-white rounded-2xl border border-stone-200 p-6 space-y-5 max-w-2xl" do |f| %>
+      class: "bg-surface rounded-2xl border border-stone-200 p-6 space-y-5 max-w-2xl" do |f| %>
   <% if ingredient.errors.any? %>
     <div class="bg-red-50 border border-red-200 rounded-xl p-4">
       <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
@@ -12,7 +12,7 @@
 
   <div>
     <%= f.label :name, "Nome", class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.text_field :name, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+    <%= f.text_field :name, class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
   <div class="grid grid-cols-2 gap-4">
@@ -20,7 +20,7 @@
     <div>
       <%= f.label :base_unit, "Unidade base", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.select :base_unit, MeasurementUnit.options_for_select, {},
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <p class="text-xs text-stone-500 mt-1">Unidade em que o custo e a lista de compras serão exibidos.</p>
     </div>
   </div>
@@ -29,13 +29,13 @@
     <div>
       <%= f.label :waste_percentage, "Perda (%)", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.number_field :waste_percentage, step: "0.01", min: 0, max: 99.99,
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <p class="text-xs text-stone-500 mt-1">Quanto se perde ao limpar/aparar. 10% no tomate faz o sistema comprar mais.</p>
     </div>
     <div>
       <%= f.label :cooking_factor, "Fator de cocção", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.number_field :cooking_factor, step: "0.001", min: 0.001,
-            class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
       <p class="text-xs text-stone-500 mt-1">
         Quanto sobra depois de pronto: 1 kg de carne crua que vira 750 g assada é 0,75. Use 1 se não perde peso.
       </p>
@@ -44,7 +44,7 @@
 
   <div>
     <%= f.label :notes, "Observações", class: "block text-sm font-medium text-stone-700 mb-1" %>
-    <%= f.text_area :notes, rows: 3, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+    <%= f.text_area :notes, rows: 3, class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
   </div>
 
   <label class="flex items-center gap-2 text-sm text-stone-700">

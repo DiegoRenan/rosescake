@@ -3,4 +3,6 @@ class AdminUser < ApplicationRecord
   # admin accounts are created via seeds or the admin panel.
   devise :database_authenticatable,
          :recoverable, :rememberable, :validatable
+
+  include ThemePreference
 end

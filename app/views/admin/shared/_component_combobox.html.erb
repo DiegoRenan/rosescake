@@ -14,7 +14,7 @@
   <button type="button" id="<%= base_id %>_button" <%= "autofocus" if local_assigns[:autofocus] %>
           aria-haspopup="listbox" aria-expanded="false" aria-controls="<%= base_id %>_panel"
           data-combobox-target="button" data-action="combobox#toggle"
-          class="w-full flex items-center justify-between gap-2 bg-white border border-stone-300 rounded-lg px-3 py-2 text-left text-sm shadow-sm transition-colors hover:border-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 cursor-pointer">
+          class="w-full flex items-center justify-between gap-2 bg-surface border border-stone-300 rounded-lg px-3 py-2 text-left text-sm shadow-sm transition-colors hover:border-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 cursor-pointer">
     <span class="truncate text-stone-400" data-combobox-target="buttonLabel">Selecione…</span>
     <svg class="size-4 shrink-0 text-stone-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
       <path fill-rule="evenodd" d="M10.53 3.47a.75.75 0 0 0-1.06 0L6.22 6.72a.75.75 0 0 0 1.06 1.06L10 5.06l2.72 2.72a.75.75 0 1 0 1.06-1.06l-3.25-3.25Zm-4.31 9.81 3.25 3.25a.75.75 0 0 0 1.06 0l3.25-3.25a.75.75 0 1 0-1.06-1.06L10 14.94l-2.72-2.72a.75.75 0 0 0-1.06 1.06Z" clip-rule="evenodd" />
@@ -25,12 +25,12 @@
       data: { combobox_target: "select", **local_assigns.fetch(:select_data, {}) } %>
 
   <div id="<%= base_id %>_panel" hidden data-combobox-target="panel"
-       class="absolute z-20 mt-2 w-full bg-white border border-stone-200 rounded-xl shadow-lg p-2">
+       class="absolute z-20 mt-2 w-full bg-surface border border-stone-200 rounded-xl shadow-lg p-2">
     <input type="text" autocomplete="off" placeholder="Digite para buscar…"
            role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="<%= base_id %>_listbox"
            aria-label="Buscar <%= label.downcase %>"
            data-combobox-target="input" data-action="input->combobox#filter keydown->combobox#navigate"
-           class="w-full bg-white border border-stone-300 rounded-lg px-3 py-2 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200">
+           class="w-full bg-surface border border-stone-300 rounded-lg px-3 py-2 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200">
     <ul id="<%= base_id %>_listbox" role="listbox" data-combobox-target="listbox"
         class="mt-2 max-h-64 overflow-auto space-y-0.5"></ul>
   </div>

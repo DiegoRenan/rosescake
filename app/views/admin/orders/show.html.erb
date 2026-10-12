@@ -4,7 +4,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2 space-y-6">
-    <div class="bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+    <div class="bg-surface rounded-2xl border border-stone-200 p-6 space-y-4">
       <div>
         <p class="text-sm text-stone-500">Cliente</p>
         <% if @order.customer_name.present? %>
@@ -49,7 +49,7 @@
   </div>
 
   <div class="space-y-6">
-    <div class="bg-white rounded-2xl border border-stone-200 p-6">
+    <div class="bg-surface rounded-2xl border border-stone-200 p-6">
       <p class="text-sm text-stone-500 mb-1">Status atual</p>
       <div class="mb-4"><%= render "admin/orders/status_badge", status: @order.status %></div>
 
@@ -57,7 +57,7 @@
         <%= f.label :status, "Atualizar status", class: "block text-sm font-medium text-stone-700" %>
         <%= f.select :status,
               Order::STATUSES.map { |s| [t("orders.status.#{s}", default: s.humanize), s] },
-              {}, class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+              {}, class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
         <%= f.submit "Salvar", class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
       <% end %>
     </div>

@@ -1,4 +1,5 @@
 <% link_class = local_assigns.fetch(:link_class, "py-2") %>
+<%= render "shared/theme_toggle", button_class: "w-full flex items-center gap-2 text-left px-3 #{link_class} rounded-lg hover:bg-stone-800 transition-colors" %>
 <%= link_to "Ver site", root_path, class: "block px-3 #{link_class} rounded-lg hover:bg-stone-800 transition-colors" %>
 <%= button_to "Sair", destroy_admin_user_session_path, method: :delete,
       class: "w-full text-left px-3 #{link_class} rounded-lg hover:bg-stone-800 transition-colors cursor-pointer" %>
