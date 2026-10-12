@@ -11,6 +11,11 @@ RSpec.describe "Pages" do
       expect(response).to have_http_status(:success)
     end
 
+    it "offers a custom cake quote" do
+      get root_path
+      expect(response.body).to include(%(href="#{new_inquiry_path}"))
+    end
+
     it "renders even with no categories or products" do
       get root_path
       expect(response).to have_http_status(:success)

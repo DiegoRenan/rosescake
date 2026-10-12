@@ -1,0 +1,69 @@
+<% content_for :title, "Bolo personalizado — Rosescake" %>
+<% field_class = "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400" %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="max-w-2xl mx-auto">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-bold text-stone-800 mb-3 font-display">Bolo personalizado</h1>
+      <p class="text-stone-500">
+        Conte como você imagina o bolo e mandamos um orçamento. Não precisa de conta:
+        entramos em contato pelo WhatsApp ou e-mail.
+      </p>
+    </div>
+
+    <%= form_with model: @inquiry, url: inquiries_path,
+          class: "bg-white rounded-2xl shadow-sm border border-rose-100 p-8 space-y-6" do |f| %>
+
+      <% if @inquiry.errors.any? %>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+          <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
+          <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+            <% @inquiry.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <%# Armadilha para robôs: escondida de quem usa o site, inclusive do leitor de tela. %>
+      <div class="hidden" aria-hidden="true">
+        <%= label_tag :website, "Deixe em branco" %>
+        <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+      </div>
+
+      <div>
+        <%= f.label :name, "Seu nome", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+        <%= f.text_field :name, required: true, autocomplete: "name", class: field_class %>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <%= f.label :phone, "WhatsApp", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+          <%= f.telephone_field :phone, required: true, autocomplete: "tel",
+                data: { controller: "phone-mask", action: "input->phone-mask#format" },
+                placeholder: "(11) 98765-4321", class: field_class %>
+        </div>
+        <div>
+          <%= f.label :email, "E-mail", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+          <%= f.email_field :email, required: true, autocomplete: "email", class: field_class %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :event_date, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
+          Data do evento <span class="font-normal text-stone-500">(opcional)</span>
+        <% end %>
+        <%= f.date_field :event_date, class: field_class %>
+      </div>
+
+      <div>
+        <%= f.label :message, "Conte como você imagina o bolo", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+        <%= f.text_area :message, rows: 5, required: true,
+              placeholder: "Tema, sabores, quantas pessoas... Se tiver uma foto de referência, mande depois pelo WhatsApp.",
+              class: "#{field_class} resize-none" %>
+      </div>
+
+      <%= f.submit "Pedir orçamento",
+            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+    <% end %>
+  </div>
+</div>

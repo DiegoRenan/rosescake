@@ -23,6 +23,7 @@
           <li><%= link_to "Início", root_path, class: "hover:text-rose-300 transition-colors" %></li>
           <li><%= link_to "Cardápio", products_path, class: "hover:text-rose-300 transition-colors" %></li>
           <li><%= link_to "Fazer Encomenda", new_order_path, class: "hover:text-rose-300 transition-colors" %></li>
+          <li><%= link_to "Bolo personalizado", new_inquiry_path, class: "hover:text-rose-300 transition-colors" %></li>
           <% if user_signed_in? %>
             <li><%= link_to "Minhas Encomendas", orders_path, class: "hover:text-rose-300 transition-colors" %></li>
           <% else %>

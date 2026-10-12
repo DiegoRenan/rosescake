@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   resources :products, only: [ :index ]
   resources :cart_items, only: [ :create, :update, :destroy ]
   resources :orders, only: [ :index, :show, :new, :create ]
+  # Bolo personalizado: pedido de orçamento, sem precisar de conta.
+  resources :inquiries, only: [ :new, :create ]
 
   namespace :admin do
     root "dashboard#index"

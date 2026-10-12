@@ -9,6 +9,17 @@ RSpec.describe Inquiry do
     it { is_expected.to validate_presence_of(:phone) }
     it { is_expected.to validate_inclusion_of(:status).in_array(Inquiry::STATUSES) }
 
+    it "needs a message to be created" do
+      expect(build(:inquiry, message: "")).not_to be_valid
+    end
+
+    it "still lets an older inquiry without a message change status" do
+      inquiry = create(:inquiry)
+      inquiry.update_column(:message, nil)
+
+      expect(inquiry.update(status: "contacted")).to be(true)
+    end
+
     it "rejects a malformed email" do
       expect(build(:inquiry, email: "not-an-email")).not_to be_valid
     end
