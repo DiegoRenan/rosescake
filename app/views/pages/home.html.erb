@@ -4,13 +4,13 @@
   <% if has_banner %>
     <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1600, 600]),
           class: "absolute inset-0 w-full h-full object-cover",
-          alt: "Banner Rosescake",
+          alt: "",
           loading: "eager" %>
     <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20"></div>
   <% end %>
   <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
     <div class="max-w-2xl">
-      <p class="<%= has_banner ? "text-rose-200" : "text-rose-500" %> font-medium tracking-wide uppercase text-sm mb-3">
+      <p class="<%= has_banner ? "text-rose-200" : "text-rose-600" %> font-medium tracking-wide uppercase text-sm mb-3">
         Doces & Salgados Artesanais
       </p>
       <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold <%= has_banner ? "text-white text-shadow-lg text-shadow-black/50" : "text-stone-800" %> leading-tight mb-4 sm:mb-6 font-display">
@@ -27,6 +27,8 @@
         <%= link_to "Ver Cardápio", products_path,
               class: "inline-flex items-center justify-center border-2 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{has_banner ? "border-white/70 text-white hover:bg-white/10" : "border-rose-300 text-rose-700 hover:bg-rose-50"}" %>
       </div>
+      <%= link_to "Quer um bolo personalizado? Peça um orçamento →", new_inquiry_path,
+            class: "inline-flex items-center min-h-11 mt-4 font-medium underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{has_banner ? "text-white text-shadow-md text-shadow-black/50 hover:text-rose-200" : "text-rose-700 hover:text-rose-800"}" %>
     </div>
   </div>
   <%# Decorative circles %>
@@ -119,5 +121,9 @@
     <p class="text-stone-500 mb-8">Entre em contato e faça seu pedido especial</p>
     <%= link_to "Fazer Encomenda Agora", new_order_path,
           class: "inline-flex items-center bg-rose-600 text-white hover:bg-rose-700 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+    <p class="mt-4 text-stone-500">
+      ou <%= link_to "peça um orçamento de bolo personalizado", new_inquiry_path,
+               class: "inline-flex items-center min-h-11 text-rose-700 hover:text-rose-800 font-medium underline underline-offset-4" %>
+    </p>
   </div>
 </section>

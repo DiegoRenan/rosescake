@@ -160,4 +160,27 @@ RSpec.describe "CartItems" do
       expect(response).to redirect_to(new_order_path)
     end
   end
+
+  describe "the cart drawer" do
+    it "is announced as a dialog" do
+      get root_path
+
+      panel = Nokogiri::HTML(response.body).at_css("[data-cart-drawer-target=panel]")
+      expect(panel["role"]).to eq("dialog")
+      expect(panel["aria-modal"]).to eq("true")
+      expect(panel["aria-labelledby"]).to eq("cart_drawer_title")
+    end
+
+    it "does not let − drop the last unit; removing is the × button" do
+      product = create(:product, name: "Bolo de cenoura", min_quantity: 1)
+
+      post cart_items_path, params: { product_id: product.id, quantity: 1 }, headers: turbo_headers
+
+      stream = Nokogiri::HTML(response.body).at_css("turbo-stream[action=update][target=cart_summary]")
+      summary = Nokogiri::HTML(stream.at_css("template").inner_html)
+      expect(summary.at_css("button[aria-label='Diminuir Bolo de cenoura']")["disabled"]).to be_present
+      expect(summary.at_css("button[aria-label='Aumentar Bolo de cenoura']")["disabled"]).to be_nil
+      expect(summary.at_css("button[aria-label='Remover Bolo de cenoura']")).to be_present
+    end
+  end
 end

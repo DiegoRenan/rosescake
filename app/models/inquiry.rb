@@ -5,6 +5,9 @@ class Inquiry < ApplicationRecord
   validates :email, presence: true,
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :phone, presence: true
+  # The shop form is useless without a description of the cake. Only on create,
+  # so the admin can still change the status of older inquiries without one.
+  validates :message, presence: true, on: :create
   validates :status, inclusion: { in: STATUSES }
 
   scope :recent, -> { order(created_at: :desc) }

@@ -26,7 +26,7 @@ checkout — valem e estão bem feitos (ver "Deixar como está").
 
 ---
 
-## Andamento (atualizado em 10/10/2026)
+## Andamento (atualizado em 12/10/2026)
 
 Os `arquivo:linha` dos achados abaixo são de quando a auditoria foi feita; os já
 corrigidos mudaram o código em volta.
@@ -42,10 +42,14 @@ corrigidos mudaram o código em volta.
 | 4. Retorno ao adicionar | Selo e total do drawer trocados por parciais nos streams (o total não era atualizado); o drawer abre ao adicionar | #46 |
 | 5. Rótulo do preço | "por unidade · mínimo 25" (ou só "por bolo" com mínimo 1), em `stone-500` | #46 |
 | 6. Contatos | Seção "Contato" em Configurações (WhatsApp, Instagram, Facebook); o rodapé monta os links, abre em nova aba e omite o que estiver em branco | #46 |
+| 7. Bolo personalizado | Formulário público de orçamento (`/inquiries/new`), sem exigir conta, que cai em Admin > Pedidos de orçamento; preenche nome, e-mail e telefone de quem está logado; descrição obrigatória ao criar, `rate_limit` e campo-armadilha contra robôs. Link no hero, no CTA final, no rodapé e no carrinho vazio do pedido. Sem e-mail para a dona (decisão de 12/10) | #54 |
+| 9. Carrinho | Botões de 44px no celular (carrinho, cartão do produto, fechar, remover); o `−` para no 1 e remover fica só no "×"; drawer com `role="dialog"`, `aria-modal`, foco no "Fechar", Tab preso no painel e foco devolvido a quem abriu; o timer não esconde mais o painel reaberto; a caixa "Li e estou ciente" do kg ocupa a linha inteira (44px) | #54 |
+| 13. Contraste e alt | Unidade e carrinho vazio, tamanho mínimo da senha: `stone-400` → `stone-500`; rótulo do hero sem banner em `rose-600`; `alt=""` no banner | #54 |
 
 **Falta**
 
-- Achados 7 a 14.
+- Achados 8, 10, 11, 12 e 14.
+- O menu da loja não destaca a página atual.
 - **Preencher os contatos** em Configurações > Contato (a dona): até lá o rodapé mostra só o
   e-mail.
 - Pergunta 2 (prazo, entrega e pagamento, para o achado 10) e a segunda parte da 1
@@ -53,12 +57,14 @@ corrigidos mudaram o código em volta.
 
 **Conferência no navegador (11/10/2026, 375px):** menu, cardápio (título, pílulas, categoria
 marcada), carrinho (drawer abre ao adicionar, selo mostra "1", total atualiza) e rodapé
-funcionam, sem rolagem lateral em nenhuma tela. Ficaram de fora:
-- os botões do carrinho (16–28px) e o drawer sem `role="dialog"` nem foco, que já são o
-  achado 9;
-- o menu da loja não destaca a página atual;
-- a caixa "Li e estou ciente da variação de peso e preço" do produto vendido por kg tem
-  13px de alvo (rótulo de 16px de altura).
+funcionam, sem rolagem lateral em nenhuma tela. Ficou de fora o destaque da página atual
+no menu da loja (em "Falta"); os botões do carrinho e a caixa do kg entraram no achado 9.
+
+**Conferência no navegador (12/10/2026, 375px):** orçamento como visitante (envio sem
+descrição volta com o erro e mantém o digitado; o válido volta à home com o aviso),
+carrinho (botões de 44px, `−` desativado no 1, foco no "Fechar" ao abrir, Tab preso, Esc
+fecha e devolve o foco ao "Adicionar" ou ao botão do carrinho, reabrir logo após fechar
+não some), caixa do kg marcada tocando no texto, sem rolagem lateral.
 
 ---
 
@@ -318,7 +324,8 @@ cliente. Deixar para quando houver lentidão; se mexer, `includes` no carrinho. 
    existem, mas a loja não tem formulário (achado 7). Se sim, para que tipo de pedido (bolo
    personalizado, evento grande) e precisa de conta? Se não, o "Encomendas personalizadas"
    do hero vira "fale pelo WhatsApp".
-   **Resposta (10/10/2026):** sim, sem exigir conta (achado 7, próxima rodada).
+   **Resposta (10/10/2026):** sim, sem exigir conta. Feito no #54, sem aviso por e-mail
+   (o pedido aparece no painel e no contador de pendentes).
 4. **Exigir conta com e-mail confirmado para encomendar é decisão firme?** Protege de pedido
    falso e dá histórico (J2), mas é a maior barreira da primeira compra (achado 3). A
    alternativa seria pedir só nome e WhatsApp na primeira encomenda. Relacionado: no "Pedir
