@@ -1,13 +1,13 @@
-# A category that the admin indexes group by, filter on and search through.
-# Shared by Recipe and Ingredient, whose index pages work the same way: pills per
-# category, a "Sem categoria" bucket and an accent-blind search over name and
-# category. Recipe keeps it as a free-text `category` column; a model whose
-# category lives in another table overrides `category_attribute` and
-# `with_category` to point at that table and join it.
+# A `belongs_to :category` (a NamedCategory table) that the admin indexes group
+# by, filter on and search through. Shared by Recipe and Ingredient, whose index
+# pages work the same way: pills per category, a "Sem categoria" bucket and an
+# accent-blind search over name and category name. The category is optional.
+# Filter and search reach the category table through subqueries, so they compose
+# with any scope; only `ordered` joins it.
 module SearchableByCategory
   extend ActiveSupport::Concern
 
-  # `nil`/"" não dá para filtrar por igualdade numa URL, então esta sentinela
+  # `nil` não dá para filtrar por igualdade numa URL, então esta sentinela
   # representa "Sem categoria" em `?category=`.
   BLANK_CATEGORY = "sem-categoria".freeze
 
@@ -17,20 +17,23 @@ module SearchableByCategory
   UNACCENT_TERM = ->(value) { ActiveSupport::Inflector.transliterate(value.to_s) }
 
   included do
-    # Categorias em uso, sem as vazias. Alimenta as pills do índice (e o
-    # datalist do formulário de receitas).
-    scope :categories, -> {
-      with_category.where(category_attribute.not_eq(nil)).where(category_attribute.not_eq(""))
-                   .distinct.order(category_attribute).pluck(category_attribute)
+    delegate :name, to: :category, prefix: true, allow_nil: true
+
+    # Por categoria e depois por nome, "Sem categoria" por último.
+    scope :ordered, -> {
+      left_joins(:category).order(category_class.arel_table[:name].asc.nulls_last, arel_table[:name].asc)
     }
+
+    # Categorias em uso, por nome. Alimenta as pills do índice.
+    scope :categories, -> { category_class.where(id: select(:category_id)).ordered.pluck(:name) }
 
     # Um valor não reconhecido cai na lista inteira: um `?category=` velho na
     # barra de endereços não deve esvaziar a tela.
     scope :filtered_by_category, ->(category) {
       case category.to_s
-      when ""             then with_category
-      when BLANK_CATEGORY then with_category.where(blank_category)
-      else                     with_category.where(category_attribute.eq(category))
+      when ""             then all
+      when BLANK_CATEGORY then where(category_id: nil)
+      else                     where(category_id: category_class.where(name: category).select(:id))
       end
     }
 
@@ -38,28 +41,21 @@ module SearchableByCategory
       Arel::Nodes::NamedFunction.new("unaccent", [ parent.table[:name] ])
     end
 
-    # O índice busca sobre `filtered_by_category`, que já traz o join quando a
-    # categoria está em outra tabela.
-    ransacker :category_unaccented, formatter: UNACCENT_TERM do
-      Arel::Nodes::NamedFunction.new("unaccent", [ category_attribute ])
+    # unaccent((SELECT name FROM <categorias> WHERE id = <tabela>.category_id))
+    ransacker :category_unaccented, formatter: UNACCENT_TERM do |parent|
+      categories = category_class.arel_table
+      name = categories.project(categories[:name]).where(categories[:id].eq(parent.table[:category_id]))
+      Arel::Nodes::NamedFunction.new("unaccent", [ name ])
     end
   end
 
   class_methods do
     def uncategorized?
-      with_category.where(blank_category).exists?
+      where(category_id: nil).exists?
     end
 
-    def category_attribute
-      arel_table[:category]
-    end
-
-    def with_category
-      all
-    end
-
-    def blank_category
-      category_attribute.eq(nil).or(category_attribute.eq(""))
+    def category_class
+      reflect_on_association(:category).klass
     end
 
     # Nenhuma associação é pesquisável a partir da URL.

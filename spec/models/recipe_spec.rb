@@ -1,6 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Recipe do
+  def recipe_category(name)
+    RecipeCategory.find_or_create_by!(name: name)
+  end
+
   describe "associations" do
     it { is_expected.to have_many(:items).dependent(:destroy) }
   end
@@ -293,8 +297,8 @@ RSpec.describe Recipe do
     end
 
     it "matches the category" do
-      recipe = create(:recipe, name: "Creme Qualquer", category: "Recheio")
-      other = create(:recipe, name: "Massa Qualquer", category: "Massa Base")
+      recipe = create(:recipe, name: "Creme Qualquer", category: recipe_category("Recheio"))
+      other = create(:recipe, name: "Massa Qualquer", category: recipe_category("Massa Base"))
 
       result = Recipe.ransack(search_key => "recheio").result
 
@@ -311,14 +315,14 @@ RSpec.describe Recipe do
 
   describe ".filtered_by_category" do
     it "returns every recipe for a blank category" do
-      recipe = create(:recipe, category: "Recheio")
+      recipe = create(:recipe, category: recipe_category("Recheio"))
 
       expect(Recipe.filtered_by_category(nil)).to include(recipe)
     end
 
     it "groups the ones with no category under the blank sentinel" do
       uncategorized = create(:recipe, category: nil)
-      categorized = create(:recipe, category: "Recheio")
+      categorized = create(:recipe, category: recipe_category("Recheio"))
 
       result = Recipe.filtered_by_category(Recipe::BLANK_CATEGORY)
 

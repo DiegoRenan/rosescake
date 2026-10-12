@@ -3,7 +3,6 @@ class Ingredient < ApplicationRecord
   include SearchableByCategory
 
   belongs_to :category, class_name: "IngredientCategory", optional: true, inverse_of: :ingredients
-  delegate :name, to: :category, prefix: true, allow_nil: true
 
   has_many :purchases, dependent: :destroy
   # The polymorphic component references carry no foreign key, so restricting
@@ -23,24 +22,10 @@ class Ingredient < ApplicationRecord
   validate :base_unit_stays_compatible
 
   scope :active, -> { where(active: true) }
-  # Sem categoria por último, como o `ORDER BY category` da coluna texto fazia.
-  scope :ordered, -> {
-    with_category.order(category_attribute.asc.nulls_last, arel_table[:name].asc)
-  }
 
   # Ransack 4 exige a allowlist explícita. `notes` fica de fora, como nas receitas.
   def self.ransackable_attributes(auth_object = nil)
     %w[name active] + _ransackers.keys
-  end
-
-  # O nome da categoria mora em ingredient_categories; o SearchableByCategory
-  # filtra, busca e lista por ele através do join.
-  def self.category_attribute
-    IngredientCategory.arel_table[:name]
-  end
-
-  def self.with_category
-    left_joins(:category)
   end
 
   def latest_purchase

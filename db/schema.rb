@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_12_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -229,6 +229,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
     t.check_constraint "quantity > 0::numeric", name: "purchases_quantity_positive"
   end
 
+  create_table "recipe_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_recipe_categories_on_lower_name", unique: true
+  end
+
   create_table "recipe_items", force: :cascade do |t|
     t.bigint "component_id", null: false
     t.string "component_type", null: false
@@ -247,7 +254,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
 
   create_table "recipes", force: :cascade do |t|
     t.boolean "active", default: true, null: false
-    t.string "category"
     t.datetime "created_at", null: false
     t.text "instructions"
     t.string "name", null: false
@@ -257,7 +263,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
     t.datetime "updated_at", null: false
     t.decimal "yield_quantity", precision: 12, scale: 4, default: "1.0", null: false
     t.string "yield_unit", default: "porcao", null: false
+    t.bigint "category_id"
     t.index ["active"], name: "index_recipes_on_active"
+    t.index ["category_id"], name: "index_recipes_on_category_id"
     t.index ["name"], name: "index_recipes_on_name", unique: true
     t.index ["status"], name: "index_recipes_on_status"
     t.check_constraint "yield_quantity > 0::numeric", name: "recipes_yield_quantity_positive"
@@ -305,4 +313,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_12_120000) do
   add_foreign_key "products", "categories"
   add_foreign_key "purchases", "ingredients"
   add_foreign_key "recipe_items", "recipes"
+  add_foreign_key "recipes", "recipe_categories", column: "category_id"
 end

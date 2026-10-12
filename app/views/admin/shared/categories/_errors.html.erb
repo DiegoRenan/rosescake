@@ -1,7 +1,7 @@
-<% if ingredient_category.errors.any? %>
+<% if category.errors.any? %>
   <div class="bg-red-50 border border-red-200 rounded-xl p-4">
     <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
-      <% ingredient_category.errors.full_messages.each do |message| %>
+      <% category.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>
     </ul>

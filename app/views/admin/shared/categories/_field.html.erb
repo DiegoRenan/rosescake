@@ -1,0 +1,20 @@
+<%# Select de categoria do formulário de ingrediente ou receita (`owner`). Usa
+    `select_tag`, sem o builder do form, porque o dialog "Nova categoria" o
+    re-renderiza por Turbo Stream já com a categoria criada selecionada.
+    locals: owner %>
+<% key = owner.model_name.param_key %>
+<% categories = owner.class.reflect_on_association(:category).klass.ordered %>
+<div id="<%= key %>_category_field">
+  <label for="<%= key %>_category_id" class="block text-sm font-medium text-stone-700 mb-1">Categoria</label>
+  <div class="flex items-center gap-2">
+    <%= select_tag "#{key}[category_id]",
+          options_from_collection_for_select(categories, :id, :name, owner.category_id),
+          include_blank: "Sem categoria", id: "#{key}_category_id",
+          data: { inline_create_target: "field" },
+          class: "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+    <button type="button" data-action="inline-create#open" aria-haspopup="dialog"
+            class="shrink-0 min-h-11 sm:min-h-0 px-3 py-2 rounded-lg border border-stone-300 text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
+      + Nova
+    </button>
+  </div>
+</div>

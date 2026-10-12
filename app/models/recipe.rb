@@ -18,6 +18,8 @@ class Recipe < ApplicationRecord
 
   has_one_attached :image
 
+  belongs_to :category, class_name: "RecipeCategory", optional: true, inverse_of: :recipes
+
   has_many :items, -> { ordered }, class_name: "RecipeItem", dependent: :destroy, inverse_of: :recipe
   # This recipe used as a component of something else.
   has_many :recipe_items, as: :component, dependent: :restrict_with_error
@@ -34,7 +36,6 @@ class Recipe < ApplicationRecord
   validate :yield_unit_stays_compatible
 
   scope :active, -> { where(active: true) }
-  scope :ordered, -> { order(:category, :name) }
   # `complete`/`incomplete`/`review` come from the enum; this is the one grouping
   # it cannot generate.
   scope :usable, -> { where(status: USABLE_STATUSES) }
@@ -43,7 +44,7 @@ class Recipe < ApplicationRecord
   # fora de propósito: são parágrafos inteiros da apostila e casariam com quase
   # qualquer termo digitado.
   def self.ransackable_attributes(auth_object = nil)
-    %w[name category status active] + _ransackers.keys
+    %w[name status active] + _ransackers.keys
   end
 
   # Every recipe reachable from this one, at any depth. `Set#add?` short-circuits

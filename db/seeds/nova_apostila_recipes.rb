@@ -1645,7 +1645,7 @@ NOVA_APOSTILA_RECIPES = [
 
 puts "Seeding recipes from the new apostilas..."
 
-RECIPE_ATTRIBUTES = %i[category yield_quantity yield_unit prep_time_minutes instructions].freeze
+RECIPE_ATTRIBUTES = %i[yield_quantity yield_unit prep_time_minutes instructions].freeze
 
 NOVA_APOSTILA_RECIPES.each do |attrs|
   components = attrs[:items].map do |entry|
@@ -1665,6 +1665,7 @@ NOVA_APOSTILA_RECIPES.each do |attrs|
 
   recipe = Recipe.find_or_create_by!(name: attrs[:name]) do |record|
     record.assign_attributes(attrs.slice(*RECIPE_ATTRIBUTES))
+    record.category = attrs[:category] && RecipeCategory.find_by!(name: attrs[:category])
     record.status = incomplete ? "incomplete" : "complete"
     record.notes = NovaApostila.notes(attrs, incomplete: incomplete, sem_compra: sem_compra,
                                              sub_incompletas: sub_incompletas)

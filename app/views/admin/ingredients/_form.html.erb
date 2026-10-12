@@ -16,7 +16,7 @@
   </div>
 
   <div class="grid grid-cols-2 gap-4">
-    <%= render "admin/ingredients/category_field", selected_id: ingredient.category_id %>
+    <%= render "admin/shared/categories/field", owner: ingredient %>
     <div>
       <%= f.label :base_unit, "Unidade base", class: "block text-sm font-medium text-stone-700 mb-1" %>
       <%= f.select :base_unit, MeasurementUnit.options_for_select, {},

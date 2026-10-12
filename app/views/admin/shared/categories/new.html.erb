@@ -1,0 +1,4 @@
+<% title = "Nova #{category_class.model_name.human.downcase}" %>
+<% content_for :title, "#{title} — Admin" %>
+<h1 class="text-2xl font-bold text-stone-800 mb-6"><%= title %></h1>
+<%= render "admin/shared/categories/form", category: @category %>

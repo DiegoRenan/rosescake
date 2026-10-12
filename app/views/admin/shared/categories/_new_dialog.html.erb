@@ -1,0 +1,18 @@
+<%# "Nova categoria" sem sair do formulário do `owner`. O <dialog> fica fora do
+    form do owner porque HTML não aceita form dentro de form; o controller
+    inline-create, que envolve os dois, abre o dialog e o fecha quando a
+    categoria é salva.
+    locals: owner %>
+<% category = owner.class.reflect_on_association(:category).klass.new %>
+<% title_id = "new-#{category.model_name.param_key.dasherize}-title" %>
+<dialog data-inline-create-target="dialog" aria-labelledby="<%= title_id %>"
+        class="m-auto rounded-2xl p-0 shadow-xl backdrop:bg-stone-900/40">
+  <div class="p-6 w-[min(24rem,90vw)]">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="<%= title_id %>" class="text-lg font-semibold text-stone-800">Nova categoria</h2>
+      <button type="button" data-action="inline-create#close" aria-label="Fechar"
+              class="text-stone-400 hover:text-stone-600 cursor-pointer text-xl leading-none">&times;</button>
+    </div>
+    <%= render "admin/shared/categories/dialog_form", category: category %>
+  </div>
+</dialog>

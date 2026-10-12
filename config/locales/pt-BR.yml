@@ -64,9 +64,14 @@ pt-BR:
       product: Produto
       category: Categoria
       ingredient: Ingrediente
-      ingredient_category: Categoria de ingrediente
+      ingredient_category:
+        one: Categoria de ingrediente
+        other: Categorias de ingredientes
       purchase: Compra
       recipe: Receita
+      recipe_category:
+        one: Categoria de receita
+        other: Categorias de receitas
       recipe_item: Item da receita
       product_component: Item da composição
       indirect_cost: Custo indireto
@@ -112,6 +117,7 @@ pt-BR:
       recipe:
         name: Nome
         category: Categoria
+        category_id: Categoria
         yield_quantity: Rendimento
         yield_unit: Unidade de rendimento
         prep_time_minutes: Tempo de preparo
@@ -128,6 +134,9 @@ pt-BR:
       ingredient_category:
         name: Nome
         ingredients: Ingredientes
+      recipe_category:
+        name: Nome
+        recipes: Receitas
       ingredient:
         name: Nome
         category: Categoria

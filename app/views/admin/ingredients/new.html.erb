@@ -2,5 +2,5 @@
 <h1 class="text-2xl font-bold text-stone-800 mb-6">Novo ingrediente</h1>
 <div data-controller="inline-create">
   <%= render "form", ingredient: @ingredient %>
-  <%= render "new_category_dialog" %>
+  <%= render "admin/shared/categories/new_dialog", owner: @ingredient %>
 </div>

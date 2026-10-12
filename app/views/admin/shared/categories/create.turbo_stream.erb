@@ -1,0 +1,10 @@
+<% form_id = "new_#{@category.model_name.param_key}_form" %>
+<% if @category.persisted? %>
+  <% owner = owner_class.new(category: @category) %>
+  <%= turbo_stream.replace "#{owner.model_name.param_key}_category_field",
+        partial: "admin/shared/categories/field", locals: { owner: owner } %>
+  <%= turbo_stream.replace form_id, partial: "admin/shared/categories/dialog_form",
+        locals: { category: @category.class.new, saved: true } %>
+<% else %>
+  <%= turbo_stream.replace form_id, partial: "admin/shared/categories/dialog_form", locals: { category: @category } %>
+<% end %>
