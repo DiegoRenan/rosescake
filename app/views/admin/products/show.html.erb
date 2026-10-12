@@ -179,7 +179,7 @@
             </div>
             <% if pricing.suggested_price != @product.price %>
               <%= button_to "Usar como preço de venda", admin_product_path(@product), method: :patch,
-                    params: { product: { price: pricing.suggested_price }, return_to: "composition" },
+                    params: { product: { price: pricing.suggested_price } },
                     class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
             <% end %>
           </div>
