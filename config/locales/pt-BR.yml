@@ -64,6 +64,7 @@ pt-BR:
       product: Produto
       category: Categoria
       ingredient: Ingrediente
+      ingredient_category: Categoria de ingrediente
       purchase: Compra
       recipe: Receita
       recipe_item: Item da receita
@@ -124,9 +125,13 @@ pt-BR:
         quantity: Quantidade
         unit: Unidade
         measured_cooked: Quantidade já pronta
+      ingredient_category:
+        name: Nome
+        ingredients: Ingredientes
       ingredient:
         name: Nome
         category: Categoria
+        category_id: Categoria
         base_unit: Unidade base
         waste_percentage: Perda (%)
         cooking_factor: Fator de cocção

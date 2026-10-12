@@ -4,8 +4,10 @@
     filtros da página. `records` já vem ordenado por (category, name), então
     group_by preserva a ordem e os grupos saem alfabéticos.
 
-    locals: records, card (partial), as (nome do local no card), card_locals: {} %>
-<% records.group_by { |record| record.category.presence }.each do |category, group| %>
+    locals: records, card (partial), as (nome do local no card), card_locals: {},
+    category_of: :category (método que dá o nome da categoria do registro) %>
+<% category_of = local_assigns.fetch(:category_of, :category) %>
+<% records.group_by { |record| record.public_send(category_of).presence }.each do |category, group| %>
   <details open class="group mb-10">
     <summary class="flex items-center gap-2 mb-4 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
       <svg class="size-4 text-stone-400 transition-transform group-open:rotate-90"

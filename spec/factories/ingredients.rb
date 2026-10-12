@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :ingredient do
     sequence(:name) { |n| "Ingrediente #{n}" }
-    category { "Secos" }
+    category { association :ingredient_category }
     base_unit { "kg" }
     waste_percentage { 0 }
     cooking_factor { 1.0 }

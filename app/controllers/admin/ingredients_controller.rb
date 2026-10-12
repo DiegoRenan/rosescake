@@ -60,7 +60,7 @@ module Admin
     end
 
     def ingredient_params
-      params.require(:ingredient).permit(:name, :category, :base_unit, :waste_percentage,
+      params.require(:ingredient).permit(:name, :category_id, :base_unit, :waste_percentage,
                                          :cooking_factor, :notes, :active)
     end
   end

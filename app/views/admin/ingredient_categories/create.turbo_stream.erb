@@ -1,0 +1,10 @@
+<% if @ingredient_category.persisted? %>
+  <%= turbo_stream.replace "ingredient_category_field",
+        partial: "admin/ingredients/category_field", locals: { selected_id: @ingredient_category.id } %>
+  <%= turbo_stream.replace "new_ingredient_category_form",
+        partial: "admin/ingredient_categories/dialog_form",
+        locals: { ingredient_category: IngredientCategory.new, saved: true } %>
+<% else %>
+  <%= turbo_stream.replace "new_ingredient_category_form",
+        partial: "admin/ingredient_categories/dialog_form", locals: { ingredient_category: @ingredient_category } %>
+<% end %>
