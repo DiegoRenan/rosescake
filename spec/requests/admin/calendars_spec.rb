@@ -26,7 +26,7 @@ RSpec.describe "Admin::Calendars" do
       chip = month_grid.at_css("a[href='#{admin_order_path(order)}']")
       expect(chip.text).to eq("Ana Souza · R$ 150,00")
       expect(response.body).not_to include("Cancelada", "Sem data")
-      expect(response.body).to include("1 encomenda para entregar")
+      expect(response.body).to include("1 encomenda no mês")
     end
 
     it "lays out whole weeks from Sunday and counts only the month's orders" do
@@ -85,12 +85,13 @@ RSpec.describe "Admin::Calendars" do
       create_list(:order, 2, status: "confirmed", event_date: Date.new(2027, 12, 18))
       create(:order, status: "pending", event_date: Date.new(2027, 12, 18))
       create(:order, status: "pending", event_date: Date.new(2027, 12, 4))
+      create(:order, status: "completed", event_date: Date.new(2027, 12, 2))
       create(:order, status: "confirmed", event_date: Date.new(2028, 1, 1)) # on the grid, not in the month
 
       get admin_calendar_path(month: "2027-12")
 
       summary = Nokogiri::HTML(response.body).at_css("#calendar-month-summary").text.squish
-      expect(summary).to eq("4 encomendas para entregar 2 confirmadas 2 pendentes Esconder orçamentos")
+      expect(summary).to eq("5 encomendas no mês 1 concluída 2 confirmadas 2 pendentes Esconder orçamentos")
       day = month_grid.at_css("a[href='#{admin_calendar_path(date: "2027-12-18")}']").parent
       expect(day.at_css("span[title]").text).to eq("3")
     end

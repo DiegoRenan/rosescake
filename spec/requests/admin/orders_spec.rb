@@ -71,4 +71,40 @@ RSpec.describe "Admin::Orders" do
       expect(response.body).not_to include("tel:", "WhatsApp")
     end
   end
+
+  describe "PATCH /admin/orders/:id" do
+    it "marks an order as delivered" do
+      order = create(:order, status: "confirmed")
+
+      patch admin_order_path(order), params: { order: { status: "completed" } }
+
+      expect(order.reload.status).to eq("completed")
+      expect(response).to redirect_to(admin_order_path(order))
+    end
+  end
+
+  describe "status buttons" do
+    it "offers one button per status, each saving it, with the current one pressed" do
+      order = create(:order, status: "confirmed")
+
+      get admin_order_path(order)
+
+      buttons = Nokogiri::HTML(response.body).css("section[aria-labelledby=order-status] form")
+      expect(buttons.map { |form| form.at_css("button").text.squish.delete_suffix(" ✓ atual") })
+        .to eq(%w[Pendente Contatado Confirmado Concluído Cancelado])
+      expect(buttons.map { |form| form.at_css("input[name='order[status]']")["value"] }).to eq(Order::STATUSES)
+      expect(buttons).to all(satisfy { |form| form["action"] == admin_order_path(order) })
+
+      current = buttons.find { |form| form.at_css("button[aria-pressed=true]") }
+      expect(current.at_css("input[name='order[status]']")["value"]).to eq("confirmed")
+      expect(current.at_css("button")).to have_attribute("disabled")
+    end
+
+    it "asks before cancelling" do
+      get admin_order_path(create(:order))
+
+      cancel = Nokogiri::HTML(response.body).at_css("form:has(input[name='order[status]'][value=cancelled])")
+      expect(cancel["data-turbo-confirm"]).to eq("Cancelar esta encomenda?")
+    end
+  end
 end

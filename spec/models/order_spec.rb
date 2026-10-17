@@ -202,9 +202,10 @@ RSpec.describe Order do
       undated = create(:order, event_date: nil)
       happened = create(:order, event_date: Date.yesterday)
       cancelled = create(:order, status: "cancelled", event_date: Date.tomorrow)
+      delivered = create(:order, status: "completed", event_date: Date.current)
 
       expect(described_class.in_progress).to contain_exactly(upcoming, undated)
-      expect(described_class.past).to contain_exactly(happened, cancelled)
+      expect(described_class.past).to contain_exactly(happened, cancelled, delivered)
     end
   end
 
