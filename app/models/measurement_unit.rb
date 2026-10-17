@@ -45,6 +45,18 @@ class MeasurementUnit < Data.define(:code, :label, :dimension, :factor, :singula
     BigDecimal(quantity.to_s).abs >= 2 ? unit.plural : unit.singular
   end
 
+  # Weights and volumes in the unit that reads best: grams (or ml) under a
+  # thousand, kg (or l) from there on. 4036 g is "4,036 kg" and 0,25 kg is
+  # "250 g". Any other unit comes back as it is.
+  def self.readable(quantity, unit)
+    quantity = BigDecimal(quantity.to_s)
+    small, big = { mass: %w[g kg], volume: %w[ml l] }[BY_CODE[unit.to_s]&.dimension]
+    return [ quantity, unit ] unless small
+
+    grams = convert(quantity, from: unit, to: small)
+    grams >= 1000 ? [ convert(grams, from: small, to: big), big ] : [ grams, small ]
+  end
+
   def self.compatible?(from, to)
     return false unless exists?(from) && exists?(to)
 

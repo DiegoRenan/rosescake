@@ -70,6 +70,13 @@ module CostingHelper
     "#{number_with_precision(quantity, precision: 4, strip_insignificant_zeros: true)} #{label}"
   end
 
+  # The simulation's amounts: in g under a kilo and kg from there on (ml/l
+  # alike), to three decimals, where the scaled 0,83333 kg only gets in the way.
+  def rounded_quantity_with_unit(quantity, unit)
+    quantity, unit = MeasurementUnit.readable(quantity, unit)
+    quantity_with_unit(quantity.round(3), unit)
+  end
+
   # "≈ 850 g" under a kilo (or litre), "≈ 1,58 kg" from there on.
   def approximate_amount(quantity, unit)
     big_unit = unit == "ml" ? "l" : "kg"

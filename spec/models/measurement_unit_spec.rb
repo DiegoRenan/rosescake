@@ -25,6 +25,23 @@ RSpec.describe MeasurementUnit do
     end
   end
 
+  describe ".readable" do
+    it "turns a thousand grams or more into kg, and ml into l" do
+      expect(described_class.readable(4036, "g")).to eq([ BigDecimal("4.036"), "kg" ])
+      expect(described_class.readable(1000, "ml")).to eq([ BigDecimal(1), "l" ])
+    end
+
+    it "turns less than a kg into grams, and less than a litre into ml" do
+      expect(described_class.readable("0.25", "kg")).to eq([ BigDecimal(250), "g" ])
+      expect(described_class.readable("0.56", "l")).to eq([ BigDecimal(560), "ml" ])
+      expect(described_class.readable(999, "g")).to eq([ BigDecimal(999), "g" ])
+    end
+
+    it "leaves other units as they are" do
+      expect(described_class.readable(2500, "unidade")).to eq([ BigDecimal(2500), "unidade" ])
+    end
+  end
+
   describe ".compatible?" do
     it "is true inside the same dimension" do
       expect(described_class.compatible?("kg", "g")).to be(true)

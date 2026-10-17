@@ -7,9 +7,23 @@
   <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
 </div>
 
+<%# A yield in units says little about how much it is: next to it, what the
+    ingredients weigh, which is also what simulating in g/kg scales from. %>
+<% if Costing::Scaling.weighable?(@recipe, @estimate) %>
+  <% base_label = "#{quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit)} (#{approximate_amount(@estimate.total, @estimate.unit)})" %>
+<% else %>
+  <% base_label = quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit) %>
+<% end %>
+
 <%= render layout: "admin/shared/scaling",
       locals: { url: admin_recipe_simulation_path(@recipe), record_label: "receita",
-                base_label: quantity_with_unit(@recipe.yield_quantity, @recipe.yield_unit),
-                units: MeasurementUnit.options_compatible_with(@recipe.yield_unit),
+                base_label: base_label,
+                units: @units,
                 quantity: @quantity, unit: @unit, scaling: @scaling, error: @error } do %>
+  <% if Costing::Scaling.weighable?(@recipe, @estimate) %>
+    <p class="text-xs text-stone-500">
+      Em <%= @estimate.liquid? ? "ml ou l" : "g ou kg" %>, a simulação parte do peso dos ingredientes crus<% if @estimate.uncounted.any? %>,
+      sem contar <%= @estimate.uncounted.map { |entry| entry[:name] }.to_sentence %><% end %>.
+    </p>
+  <% end %>
 <% end %>

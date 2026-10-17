@@ -1,0 +1,39 @@
+<%# The lines of a simulated recipe, in the drawer: each at the simulated
+    amount, with its weight when counted in units. Sub-recipes open inline at
+    theirs; `seen` stops a recipe that (through bad data) contains itself. %>
+<% if scaling.rows.any? %>
+  <ul class="space-y-2">
+    <% scaling.rows.each do |row| %>
+      <li>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span class="text-stone-700">
+            <%= row.component.name %>
+            <% if row.component.is_a?(Recipe) %><span class="ml-1 text-xs text-stone-500">receita</span><% end %>
+          </span>
+          <span class="text-right whitespace-nowrap">
+            <span class="font-semibold text-stone-800"><%= rounded_quantity_with_unit(row.quantity, row.unit) %></span>
+            <% if row.weight %>
+              <span class="ml-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">
+                <%= approximate_amount(row.weight.total, row.weight.unit) %>
+              </span>
+            <% end %>
+          </span>
+        </div>
+        <% if row.component.is_a?(Recipe) && !seen.include?(row.component.id) %>
+          <% nested = begin
+               Costing::Scaling.for_recipe(row.component, quantity: row.quantity, unit: row.unit)
+             rescue *Costing::RESCUABLE
+               nil
+             end %>
+          <% if nested %>
+            <div class="mt-1 ml-3 pl-3 border-l border-stone-200 text-xs">
+              <%= render "admin/shared/scaling_items", scaling: nested, seen: seen | [ row.component.id ] %>
+            </div>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="text-stone-500">Esta receita ainda não tem itens.</p>
+<% end %>

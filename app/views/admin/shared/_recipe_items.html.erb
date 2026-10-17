@@ -1,5 +1,5 @@
-<%# What goes into a recipe, opened from the product's composition so the admin
-    does not have to leave the product. Sub-recipes open inline too; `seen`
+<%# What goes into a recipe, opened from a product's or a recipe's composition
+    so the admin does not have to leave the page. Sub-recipes open inline too; `seen`
     stops a recipe that (through bad data) contains itself. %>
 <% seen = local_assigns.fetch(:seen, Set.new) | [ recipe.id ] %>
 <% items = recipe.items.includes(:component) %>
@@ -17,7 +17,7 @@
         </div>
         <% if item.component.is_a?(Recipe) && !seen.include?(item.component_id) %>
           <div class="mt-1 ml-3 pl-3 border-l border-stone-200 text-xs">
-            <%= render "recipe_items", recipe: item.component, seen: seen %>
+            <%= render "admin/shared/recipe_items", recipe: item.component, seen: seen %>
           </div>
         <% end %>
       </li>

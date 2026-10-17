@@ -23,6 +23,35 @@ RSpec.describe "Admin::ProductSimulations" do
     expect(row[0..2]).to eq([ "Farinha", "2 kg", "1 kg" ])
   end
 
+  it "opens on the weight the composition adds up to" do
+    get admin_product_simulation_path(product)
+
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("input#quantity")["value"]).to eq("2")
+    expect(page.at_css("select#unit option[selected]")["value"]).to eq("kg")
+    row = page.css("table").first.css("tbody tr").first.css("td").map { |cell| cell.text.squish }
+    expect(row[0..2]).to eq([ "Farinha", "2 kg", "2 kg" ])
+  end
+
+  it "shows what a line counted in units weighs, as registered and simulated" do
+    sponge = create(:recipe, name: "Pão de Ló", yield_quantity: 1, yield_unit: "unidade")
+    create(:recipe_item, recipe: sponge, component: create(:ingredient, name: "Ovos e farinha"), quantity: 500, unit: "g")
+    create(:product_component, product: product, component: sponge, quantity: 1, unit: "unidade")
+
+    get admin_product_simulation_path(product, quantity: "1250", unit: "g")
+
+    rows = Nokogiri::HTML(response.body).css("table").first.css("tbody tr").map { |tr| tr.css("td").map { |cell| cell.text.squish } }
+    expect(rows[0][1..2]).to eq([ "2 kg", "1 kg" ])
+    expect(rows[1][1]).to eq("1 unidade ≈ 500 g")
+    expect(rows[1][2]).to start_with("0,5 unidade ≈ 250 g")
+  end
+
+  it "shows a simulated measure of a thousand grams or more in kg, to three decimals" do
+    get admin_product_simulation_path(product, quantity: "4036", unit: "g")
+
+    expect(Nokogiri::HTML(response.body).text.squish).to include("Medida simulada 4,036 kg")
+  end
+
   it "offers litres for a mostly liquid composition" do
     component.update!(component: create(:ingredient, :liquid), unit: "l")
 

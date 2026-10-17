@@ -11,7 +11,7 @@ RSpec.describe Costing::Scaling do
 
       expect(scaling.factor).to be_within(BigDecimal("0.0001")).of(BigDecimal(1) / BigDecimal("1.2"))
       expect(scaling.rows.map(&:line)).to eq([ flour, sugar ])
-      expect(scaling.rows.map(&:quantity)).to eq([ BigDecimal("0.5"), BigDecimal("250") ])
+      expect(scaling.rows.map { |row| row.quantity.round(3) }).to eq([ BigDecimal("0.5"), BigDecimal("250") ])
       expect(scaling.rows.map(&:unit)).to eq(%w[kg g])
       expect(scaling.rows.map(&:original)).to eq([ BigDecimal("0.6"), BigDecimal("300") ])
     end
@@ -43,6 +43,29 @@ RSpec.describe Costing::Scaling do
 
       expect(described_class.for_recipe(recipe, quantity: "1,5", unit: "kg").factor).to eq(BigDecimal("1.5"))
       expect(described_class.for_recipe(recipe, quantity: "1/2", unit: "kg").factor).to eq(BigDecimal("0.5"))
+    end
+
+    it "scales a recipe yielding in units by what its ingredients weigh" do
+      recipe = create(:recipe, yield_quantity: 1, yield_unit: "unidade")
+      create(:recipe_item, recipe: recipe, quantity: 400, unit: "g")
+      create(:recipe_item, recipe: recipe, component: create(:ingredient, :discrete), quantity: 2, unit: "unidade")
+
+      scaling = described_class.for_recipe(recipe, quantity: "1", unit: "kg")
+
+      expect(scaling.base_quantity).to eq(400)
+      expect(scaling.base_unit).to eq("g")
+      expect(scaling.rows.map(&:quantity)).to eq([ BigDecimal("1000"), BigDecimal("5") ])
+    end
+
+    it "offers g/kg only to a unit yield whose ingredients weigh something" do
+      weighed = create(:recipe, yield_unit: "unidade")
+      create(:recipe_item, recipe: weighed, quantity: 1, unit: "kg")
+      by_weight = create(:recipe, yield_unit: "g")
+
+      expect(described_class.recipe_units(weighed, weighed.yield_estimate).map(&:last)).to eq(%w[unidade kg g])
+      expect(described_class.recipe_units(by_weight, by_weight.yield_estimate).map(&:last)).to eq(%w[kg g])
+      expect { described_class.for_recipe(create(:recipe, name: "Vazia", yield_unit: "unidade"), quantity: "1", unit: "kg") }
+        .to raise_error(described_class::Error, "Vazia rende em unidades: informe em unidades.")
     end
 
     it "refuses a measure of another kind than the yield" do

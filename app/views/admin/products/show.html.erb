@@ -54,7 +54,10 @@
                         <%= component.component_name %>
                       </button>
                       <span class="ml-1 text-xs text-stone-500">receita</span>
-                      <%= render "recipe_drawer", component: component, recipe: component.component %>
+                      <%= render "admin/shared/recipe_drawer", line: component, recipe: component.component,
+                            usage: "Neste produto: #{quantity_with_unit(component.quantity, component.unit)} " \
+                                   "#{component.per_person? ? "por pessoa" : "por unidade vendida"}",
+                            open_path: admin_recipe_path(component.component, **RecipeTrail.new.push(@product).to_params) %>
                     <% else %>
                       <%= component.component_name %>
                     <% end %>
