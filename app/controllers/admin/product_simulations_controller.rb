@@ -4,6 +4,22 @@ module Admin
   # measure, it starts at the weight the composition adds up to.
   class ProductSimulationsController < BaseController
     def show
+      simulate
+    end
+
+    # The same simulation on a sheet of its own, without the panel around it.
+    # Without a measure to print (a headcount still missing, an error) it goes
+    # back to the simulation, which says what is wrong.
+    def printable
+      simulate
+      return redirect_to(admin_product_simulation_path(@product, request.query_parameters)) unless @scaling
+
+      render layout: "admin_print"
+    end
+
+    private
+
+    def simulate
       @product = Product.find(params[:product_id])
       authorize @product, :show?
 
@@ -22,8 +38,6 @@ module Admin
     rescue *Costing::RESCUABLE => e
       @error = e.message
     end
-
-    private
 
     # Without a weight to start from, whether to offer g/kg or ml/l: whatever
     # the composition is mostly made of, the per-person part included.

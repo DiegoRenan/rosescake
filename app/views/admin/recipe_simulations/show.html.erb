@@ -17,6 +17,7 @@
 
 <%= render layout: "admin/shared/scaling",
       locals: { url: admin_recipe_simulation_path(@recipe), record_label: "receita",
+                print_url: print_admin_recipe_simulation_path(@recipe, quantity: @quantity, unit: @unit),
                 base_label: base_label,
                 units: @units,
                 quantity: @quantity, unit: @unit, scaling: @scaling, error: @error } do %>

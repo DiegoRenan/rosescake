@@ -1,0 +1,4 @@
+<% content_for :title, "Imprimir: #{@recipe.name} — Admin" %>
+<%= render "admin/shared/scaling_print", scaling: @scaling, name: @recipe.name, record_label: "Receita",
+      measure: rounded_quantity_with_unit(@scaling.quantity, @scaling.unit),
+      back_url: admin_recipe_simulation_path(@recipe, quantity: @quantity, unit: @unit) %>

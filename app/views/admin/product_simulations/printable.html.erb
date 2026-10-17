@@ -1,0 +1,5 @@
+<% content_for :title, "Imprimir: #{@product.name} — Admin" %>
+<% measure = rounded_quantity_with_unit(@scaling.quantity, @scaling.unit) %>
+<% measure += " · #{@people_count} #{@people_count == 1 ? "pessoa" : "pessoas"}" if @product.requires_people_count? && @people_count %>
+<%= render "admin/shared/scaling_print", scaling: @scaling, name: @product.name, record_label: "Produto", measure: measure,
+      back_url: admin_product_simulation_path(@product, quantity: @quantity, unit: @unit, people_count: @people_count) %>

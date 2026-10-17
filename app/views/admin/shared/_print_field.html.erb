@@ -1,0 +1,6 @@
+<%# One amount on the print sheet: a field while editing, its text once
+    confirmed (print_sheet_controller). `label` names it for screen readers. %>
+<input type="text" value="<%= value %>" aria-label="<%= label %>" autocomplete="off"
+       data-print-sheet-target="field"
+       class="<%= local_assigns[:input_class] || "w-40" %> rounded-lg border border-stone-300 bg-surface px-2 py-1 text-right focus:border-rose-500 focus:ring-rose-500 print:hidden">
+<span data-print-sheet-target="output" class="hidden print:inline"><%= value %></span>
