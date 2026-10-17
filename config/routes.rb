@@ -46,6 +46,8 @@ Rails.application.routes.draw do
       resource :shopping_list, only: [ :show ]
     end
     resources :inquiries, only: [ :index, :show, :update ]
+    # Orders laid out by event date, a month at a time (`?month=2026-10`).
+    resource :calendar, only: :show
     resource :site_settings, only: [ :edit, :update ]
     resources :measure_conversions, only: %i[create update destroy]
 

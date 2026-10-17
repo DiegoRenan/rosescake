@@ -1,4 +1,17 @@
 module OrdersHelper
+  # Background and text colours of each status, shared by the status badge and
+  # the admin calendar.
+  ORDER_STATUS_COLORS = {
+    "pending"   => "bg-amber-100 text-amber-800",
+    "contacted" => "bg-blue-100 text-blue-800",
+    "confirmed" => "bg-green-100 text-green-800",
+    "cancelled" => "bg-stone-200 text-stone-600"
+  }.freeze
+
+  def order_status_colors(status)
+    ORDER_STATUS_COLORS[status]
+  end
+
   # What the status means for the customer, in a sentence: the headline of an
   # order on "Minhas encomendas", with a line on what happens next.
   def order_headline(order)
