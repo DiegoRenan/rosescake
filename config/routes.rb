@@ -52,6 +52,14 @@ Rails.application.routes.draw do
     resources :measure_conversions, only: %i[create update destroy]
 
     resources :ingredients
+    # "Nova receita" from the ingredients page: a draft in the session collects
+    # ingredients while the admin searches and filters there; `show` is the
+    # review screen, where amounts and the name are filled in and the recipe
+    # is created (`completion`).
+    resource :recipe_draft, only: %i[show create destroy] do
+      resources :items, only: %i[create destroy], controller: "recipe_draft_items"
+      resource :completion, only: :create, controller: "recipe_draft_completions"
+    end
     resources :ingredient_categories, except: [ :show ]
     resources :purchases, except: [ :show ]
     resources :recipes do

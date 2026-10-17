@@ -1,0 +1,22 @@
+<%# Botão do card de ingrediente enquanto há uma receita em montagem: põe o
+    ingrediente nela ou tira. Ingrediente inativo não entra em receita nova,
+    como no seletor da tela da receita. Sem rascunho, só o alvo vazio. %>
+<% if recipe_draft.open? && ingredient.active? %>
+  <div id="<%= dom_id(ingredient, :recipe_draft) %>" class="mb-3">
+    <% if recipe_draft.include?(ingredient) %>
+      <%= button_to admin_recipe_draft_item_path(ingredient), method: :delete,
+            "aria-label": "#{ingredient.name} está na receita. Tirar da receita",
+            class: "w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 px-4 py-2 text-sm font-medium cursor-pointer transition-colors" do %>
+        <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.58l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
+        </svg>
+        Na receita · tirar
+      <% end %>
+    <% else %>
+      <%= button_to "+ Adicionar à receita", admin_recipe_draft_items_path, params: { ingredient_id: ingredient.id },
+            class: "w-full rounded-full bg-stone-800 hover:bg-stone-900 text-stone-50 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors" %>
+    <% end %>
+  </div>
+<% else %>
+  <div id="<%= dom_id(ingredient, :recipe_draft) %>"></div>
+<% end %>
