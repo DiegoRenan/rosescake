@@ -1,7 +1,21 @@
 <% content_for :title, "Minhas Encomendas — Rosescake" %>
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <div class="max-w-3xl mx-auto">
-    <h1 class="text-3xl font-bold text-stone-800 mb-8 font-display">Minhas Encomendas</h1>
+    <%= render "shared/account_breadcrumbs", crumbs: [ [ "Minhas encomendas" ] ] %>
+    <h1 class="text-3xl font-bold text-stone-800 mb-6 font-display">Minhas Encomendas</h1>
+
+    <% tabs = [ [ "Todas", nil ], [ "Em andamento", "in_progress" ], [ "Anteriores", "past" ] ] %>
+    <nav aria-label="Filtrar encomendas" class="flex gap-1 mb-6 border-b border-rose-100 text-sm overflow-x-auto">
+      <% tabs.each do |label, tab| %>
+        <% current = @tab == tab %>
+        <%= link_to orders_path(tab: tab),
+              class: "inline-flex items-center gap-1.5 min-h-11 px-4 -mb-px border-b-2 whitespace-nowrap transition-colors #{current ? "border-rose-600 text-rose-700 font-semibold" : "border-transparent text-stone-600 hover:text-rose-600"}",
+              aria: { current: (current ? "page" : nil) } do %>
+          <%= label %>
+          <% if tab %><span class="text-xs <%= current ? "text-rose-600" : "text-stone-400" %>">(<%= @counts[tab] %>)</span><% end %>
+        <% end %>
+      <% end %>
+    </nav>
 
     <% if @orders.any? %>
       <% label_class = "text-xs font-medium uppercase tracking-wide text-stone-500" %>
@@ -81,7 +95,14 @@
       </div>
     <% else %>
       <div class="bg-surface rounded-2xl border border-rose-100 p-8 text-center text-stone-500">
-        <p>Você ainda não fez nenhuma encomenda.</p>
+        <% case @tab %>
+        <% when "in_progress" %>
+          <p>Nenhuma encomenda em andamento.</p>
+        <% when "past" %>
+          <p>Nenhuma encomenda anterior ainda.</p>
+        <% else %>
+          <p>Você ainda não fez nenhuma encomenda.</p>
+        <% end %>
         <%= link_to "Ver o cardápio", products_path, class: "inline-block mt-3 text-rose-600 hover:text-rose-700 font-medium" %>
       </div>
     <% end %>

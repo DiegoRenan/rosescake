@@ -398,6 +398,57 @@ RSpec.describe "Orders" do
       expect(page.at_css("article:has(a[href='#{order_path(without_items)}']) form")).to be_nil
     end
 
+    describe "tabs" do
+      let(:user) { create(:user) }
+      let!(:upcoming) { create(:order, user: user, event_date: Date.current + 7, customer_name: "Futura") }
+      let!(:undated) { create(:order, user: user, event_date: nil, customer_name: "Sem data") }
+      let!(:happened) { create(:order, user: user, event_date: Date.current - 7, customer_name: "Passada") }
+      let!(:cancelled) { create(:order, user: user, status: "cancelled", event_date: Date.current + 7, customer_name: "Cancelada") }
+
+      before { sign_in user }
+
+      def listed
+        Nokogiri::HTML(response.body).css("article a[href^='/orders/']").map { |a| a["href"] }
+      end
+
+      it "lists every order without a tab, with the count on each tab" do
+        get orders_path
+
+        expect(listed).to contain_exactly(*[ upcoming, undated, happened, cancelled ].map { |o| order_path(o) })
+        tabs = Nokogiri::HTML(response.body).css("nav[aria-label='Filtrar encomendas'] a").map { |a| a.text.squish }
+        expect(tabs).to eq([ "Todas", "Em andamento (2)", "Anteriores (2)" ])
+      end
+
+      it "keeps the ones still to happen under Em andamento" do
+        get orders_path(tab: "in_progress")
+
+        expect(listed).to contain_exactly(order_path(upcoming), order_path(undated))
+      end
+
+      it "keeps the cancelled and the past under Anteriores" do
+        get orders_path(tab: "past")
+
+        expect(listed).to contain_exactly(order_path(happened), order_path(cancelled))
+      end
+
+      it "says so when a tab is empty" do
+        [ happened, cancelled ].each(&:destroy)
+
+        get orders_path(tab: "past")
+
+        expect(response.body).to include("Nenhuma encomenda anterior ainda.")
+      end
+    end
+
+    it "starts from Minha conta" do
+      sign_in create(:user)
+
+      get orders_path
+
+      crumbs = Nokogiri::HTML(response.body).css("nav[aria-label='Você está em'] li").map { |li| li.text.squish }
+      expect(crumbs).to eq([ "Minha conta", "›", "Minhas encomendas" ])
+    end
+
     it "counts the items beyond the first three" do
       user = create(:user)
       order = create(:order, user: user)

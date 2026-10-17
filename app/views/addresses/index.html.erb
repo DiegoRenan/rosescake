@@ -1,7 +1,7 @@
 <% content_for :title, "Meus endereços — Rosescake" %>
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <div class="max-w-5xl mx-auto">
-    <%= render "breadcrumbs" %>
+    <%= render "shared/account_breadcrumbs", crumbs: [ [ "Meus endereços" ] ] %>
     <h1 class="text-3xl font-bold text-stone-800 mb-8 font-display">Meus endereços</h1>
 
     <% action_class = "inline-flex items-center min-h-11 text-sm font-medium text-rose-600 hover:text-rose-700 cursor-pointer" %>
