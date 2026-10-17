@@ -1,78 +1,111 @@
 <% content_for :title, "Dados da conta — Rosescake" %>
 <% field_class = "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400" %>
-<div class="container mx-auto px-4 py-12">
-  <div class="max-w-md mx-auto">
-    <%= link_to "← Minha conta", account_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
-    <h2 class="text-2xl font-bold text-stone-800 mt-3 mb-2 text-center font-display">Dados da conta</h2>
-    <p class="text-center text-sm text-stone-500 mb-6">Seu nome e telefone já vêm preenchidos nas próximas encomendas.</p>
+<% label_class = "block text-sm font-medium text-stone-700 mb-1.5" %>
+<% submit_class = "inline-flex items-center justify-center min-h-11 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+<%# One row per piece of the account, each with its own form behind "Editar".
+    A form sends `section` so that, back with errors, its row opens again.
+    The values shown are the saved ones, not what a failed form tried. %>
+<% open_section = (params[:section] if resource.errors.any?) %>
+<% sections = [
+     { key: "personal", title: "Nome e telefone",
+       value: safe_join([ resource.name_in_database.presence || "—", (resource.phone_in_database.presence || "Sem telefone") ], tag.br),
+       hint: "Já vêm preenchidos nas próximas encomendas." },
+     { key: "email", title: "E-mail", value: resource.email_in_database,
+       hint: "Onde recebe os avisos da conta. Também é o seu login." },
+     { key: "password", title: "Senha", value: "••••••••", hint: nil }
+   ] %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="max-w-2xl mx-auto">
+    <%= render "shared/account_breadcrumbs", crumbs: [ [ "Dados da conta" ] ] %>
+    <h1 class="text-3xl font-bold text-stone-800 mb-8 font-display">Dados da conta</h1>
 
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name),
-          html: { method: :put, class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-8 space-y-5" }) do |f| %>
-      <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="bg-surface rounded-2xl border border-rose-100 divide-y divide-rose-100">
+      <% sections.each do |section| %>
+        <details class="group p-5" <%= "open" if open_section == section[:key] %>>
+          <summary class="flex items-start justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0">
+              <span class="block font-semibold text-stone-800"><%= section[:title] %></span>
+              <span class="block mt-0.5 text-sm text-stone-600 break-words group-open:hidden"><%= section[:value] %></span>
+            </span>
+            <span class="shrink-0 inline-flex items-center min-h-11 -my-3 px-4 rounded-full border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50">
+              <span class="group-open:hidden">Editar</span><span class="hidden group-open:inline">Cancelar</span>
+            </span>
+          </summary>
 
-      <div>
-        <%= f.label :name, class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.text_field :name, autofocus: true, required: true, autocomplete: "name", class: field_class %>
-      </div>
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name),
+                html: { method: :put, class: "mt-4 space-y-4", id: "account_#{section[:key]}" }) do |f| %>
+            <%= hidden_field_tag :section, section[:key], id: nil %>
+            <% if open_section == section[:key] %>
+              <%= render "devise/shared/error_messages", resource: resource %>
+            <% end %>
 
-      <div>
-        <%= f.label :phone, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
-          Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
-        <% end %>
-        <%= f.telephone_field :phone, autocomplete: "tel",
-              data: { controller: "phone-mask", action: "input->phone-mask#format" },
-              placeholder: "(11) 98765-4321", class: field_class %>
-      </div>
+            <% case section[:key] %>
+            <% when "personal" %>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <%= f.label :name, class: label_class %>
+                  <%= f.text_field :name, required: true, autocomplete: "name", class: field_class %>
+                </div>
+                <div>
+                  <%= f.label :phone, class: label_class do %>
+                    Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
+                  <% end %>
+                  <%= f.telephone_field :phone, autocomplete: "tel",
+                        data: { controller: "phone-mask", action: "input->phone-mask#format" },
+                        placeholder: "(11) 98765-4321", class: field_class %>
+                </div>
+              </div>
+            <% when "email" %>
+              <div>
+                <%= f.label :email, "Novo e-mail", class: label_class %>
+                <%= f.email_field :email, required: true, autocomplete: "email", class: field_class %>
+              </div>
+              <div>
+                <%= f.label :current_password, "Senha atual", class: label_class, for: "email_current_password" %>
+                <%= f.password_field :current_password, required: true, autocomplete: "current-password",
+                      id: "email_current_password", class: field_class %>
+              </div>
+              <p class="text-sm text-stone-500">Enviaremos um link para o novo e-mail; ele passa a valer depois de confirmado.</p>
+            <% when "password" %>
+              <div>
+                <%= f.label :current_password, "Senha atual", class: label_class, for: "password_current_password" %>
+                <%= f.password_field :current_password, required: true, autocomplete: "current-password",
+                      id: "password_current_password", class: field_class %>
+              </div>
+              <div>
+                <%= f.label :password, "Nova senha", class: label_class %>
+                <% if @minimum_password_length %>
+                  <p class="text-xs text-stone-500 mb-1"><%= t("devise.shared.minimum_password_length", count: @minimum_password_length) %></p>
+                <% end %>
+                <%= f.password_field :password, required: true, autocomplete: "new-password", class: field_class %>
+              </div>
+              <div>
+                <%= f.label :password_confirmation, "Confirme a nova senha", class: label_class %>
+                <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: field_class %>
+              </div>
+            <% end %>
 
-      <div>
-        <%= f.label :email, class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.email_field :email, autocomplete: "email", class: field_class %>
-        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-          <p class="text-xs text-amber-700 mt-1.5">
-            <%= t('.currently_waiting_confirmation_for_email', email: resource.unconfirmed_email) %>
-          </p>
-        <% end %>
-      </div>
-
-      <fieldset class="border-t border-stone-200 pt-5 space-y-5">
-        <legend class="sr-only">Trocar a senha</legend>
-        <div>
-          <%= f.label :password, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
-            Nova senha <span class="font-normal text-stone-500">(deixe em branco para manter a atual)</span>
+            <%= f.submit "Salvar", class: submit_class %>
           <% end %>
-          <% if @minimum_password_length %>
-            <p class="text-xs text-stone-500 mb-1"><%= t('devise.shared.minimum_password_length', count: @minimum_password_length) %></p>
+
+          <% if section[:key] == "email" && devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+            <p class="mt-2 text-sm text-amber-700">
+              Aguardando a confirmação de <span class="font-medium"><%= resource.unconfirmed_email %></span>. Veja a caixa de entrada desse e-mail.
+            </p>
           <% end %>
-          <%= f.password_field :password, autocomplete: "new-password", class: field_class %>
-        </div>
-
-        <div>
-          <%= f.label :password_confirmation, "Confirme a nova senha", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: field_class %>
-        </div>
-      </fieldset>
-
-      <div class="border-t border-stone-200 pt-5">
-        <%= f.label :current_password, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
-          Senha atual <span class="font-normal text-stone-500">(para confirmar as alterações)</span>
-        <% end %>
-        <%= f.password_field :current_password, required: true, autocomplete: "current-password", class: field_class %>
-      </div>
-
-      <%= f.submit "Salvar alterações",
-            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer" %>
-    <% end %>
-
-    <div class="mt-8 bg-surface rounded-2xl border border-stone-200 p-6 text-sm">
-      <h3 class="font-semibold text-stone-800"><%= t('.cancel_my_account') %></h3>
-      <p class="text-stone-500 mt-1">Apaga a conta e o histórico de encomendas. Não dá para desfazer.</p>
-      <%= button_to t('.cancel_my_account'), registration_path(resource_name), method: :delete,
-            data: { turbo_confirm: t('.are_you_sure') },
-            class: "mt-3 min-h-11 text-red-600 hover:text-red-700 font-medium cursor-pointer" %>
+          <% if section[:hint] %>
+            <p class="mt-2 text-xs text-stone-500 group-open:hidden"><%= section[:hint] %></p>
+          <% end %>
+        </details>
+      <% end %>
     </div>
 
-    <div class="mt-6 text-center text-sm">
-      <%= link_to "Voltar", root_path, class: "text-rose-600 hover:text-rose-700 font-medium" %>
+    <div class="mt-8 bg-surface rounded-2xl border border-red-100 p-5">
+      <h2 class="font-semibold text-stone-800">Excluir conta</h2>
+      <p class="mt-1 text-sm text-stone-500">Apaga a conta, os endereços e o histórico de encomendas. Não dá para desfazer.</p>
+      <%= button_to "Excluir minha conta", registration_path(resource_name), method: :delete,
+            form: { data: { turbo_confirm: "Excluir sua conta? Isso apaga também o histórico de encomendas e não dá para desfazer." } },
+            class: "mt-3 inline-flex items-center min-h-11 px-4 -mx-4 rounded-full text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer" %>
     </div>
   </div>
 </div>
