@@ -3,6 +3,8 @@
 <% title = "#{t("date.month_names")[@month.month].capitalize} de #{@month.year}" %>
 <% nav_class = "inline-flex items-center justify-center min-h-11 rounded-full border border-stone-300 bg-surface text-stone-700 hover:bg-stone-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
 <% chip = ->(order) { "#{order.customer_name.presence || order.user.email} · #{brl(order.total)}" } %>
+<%# Pedidos de orçamento are not orders yet: dashed, in their own colour. %>
+<% inquiry_chip_class = "block truncate rounded-md px-1.5 py-0.5 text-xs font-medium border border-dashed border-violet-400 bg-violet-50 text-violet-800 hover:brightness-95" %>
 
 <div class="flex flex-wrap items-center gap-3 mb-6">
   <%= link_to "Hoje", admin_calendar_path, class: "#{nav_class} px-5 text-sm font-medium" %>
@@ -17,12 +19,22 @@
   <h1 class="text-2xl font-bold text-stone-800"><%= title %></h1>
 </div>
 
+<% if @undated_count.positive? %>
+  <p id="calendar-undated" class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+    <span>
+      <strong><%= pluralize(@undated_count, "encomenda", plural: "encomendas") %></strong>
+      em aberto <%= @undated_count == 1 ? "está" : "estão" %> sem data do evento e não <%= @undated_count == 1 ? "aparece" : "aparecem" %> no calendário.
+    </span>
+    <%= link_to "Ver quais são", admin_orders_path(undated: 1), class: "inline-flex items-center min-h-11 -my-3 font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-700" %>
+  </p>
+<% end %>
+
 <%# The month at a glance: how many deliveries and how many of them are firm. %>
 <% status_words = { "confirmed" => %w[confirmada confirmadas], "contacted" => %w[contatada contatadas], "pending" => %w[pendente pendentes] } %>
 <% status_dots = { "confirmed" => "bg-green-500", "contacted" => "bg-blue-500", "pending" => "bg-amber-400" } %>
 <p id="calendar-month-summary" class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6 text-sm text-stone-600">
   <% if @month_count.zero? %>
-    Nenhuma encomenda neste mês.
+    <span>Nenhuma encomenda neste mês.</span>
   <% else %>
     <span class="font-semibold text-stone-800"><%= pluralize(@month_count, "encomenda", plural: "encomendas") %> para entregar</span>
     <% status_words.each do |status, (one, many)| %>
@@ -33,6 +45,15 @@
       </span>
     <% end %>
   <% end %>
+  <% if @month_inquiry_count.positive? %>
+    <span class="inline-flex items-center gap-1.5">
+      <span class="size-2.5 rounded-full border border-dashed border-violet-500 bg-violet-100" aria-hidden="true"></span>
+      <%= pluralize(@month_inquiry_count, "orçamento", plural: "orçamentos") %> em aberto
+    </span>
+  <% end %>
+  <%= link_to (@show_inquiries ? "Esconder orçamentos" : "Mostrar orçamentos"),
+        url_for(request.query_parameters.merge(inquiries: @show_inquiries ? "hide" : "show")),
+        class: "sm:ml-auto inline-flex items-center min-h-11 -my-3 font-medium text-rose-600 hover:text-rose-700" %>
 </p>
 
 <%# Straight to a month and year (the arrows go one at a time), or to a day,
@@ -69,7 +90,9 @@
       Entregas em <%= l(@selected, format: :long) %><%= " (hoje)" if @selected == today %>
     </h2>
     <% if @selected_orders.empty? %>
-      <p class="px-5 py-4 text-sm text-stone-500">Nenhuma entrega agendada para este dia.</p>
+      <p class="px-5 py-4 text-sm text-stone-500">
+        Nenhuma entrega agendada para este dia.<%= " Há pedido de orçamento para ele, abaixo." if @selected_inquiries.any? %>
+      </p>
     <% else %>
       <ul class="divide-y divide-stone-100">
         <% @selected_orders.each do |order| %>
@@ -85,6 +108,19 @@
                 <span class="text-sm text-stone-700"><%= brl(order.total) %></span>
                 <%= render "admin/orders/status_badge", status: order.status %>
               </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if @selected_inquiries.any? %>
+      <h3 class="px-5 pt-3 pb-1 text-xs font-medium uppercase tracking-wide text-violet-700 border-t border-stone-100">Pedidos de orçamento</h3>
+      <ul class="divide-y divide-stone-100">
+        <% @selected_inquiries.each do |inquiry| %>
+          <li>
+            <%= link_to admin_inquiry_path(inquiry), class: "flex flex-wrap items-center justify-between gap-3 px-5 min-h-11 py-3 hover:bg-violet-50" do %>
+              <span class="text-sm font-medium text-stone-800 truncate"><%= inquiry.name %></span>
+              <%= render "admin/orders/status_badge", status: inquiry.status %>
             <% end %>
           </li>
         <% end %>
@@ -125,19 +161,28 @@
                     class: "block truncate rounded-md px-1.5 py-0.5 text-xs font-medium hover:brightness-95 #{order_status_colors(order.status)} #{"opacity-60" unless in_month}" %>
             </li>
           <% end %>
+          <% @inquiries_by_day.fetch(day, []).each do |inquiry| %>
+            <li>
+              <%= link_to "Orçamento · #{inquiry.name}", admin_inquiry_path(inquiry),
+                    title: "Pedido de orçamento de #{inquiry.name} — #{t("orders.status.#{inquiry.status}")}",
+                    class: "#{inquiry_chip_class} #{"opacity-60" unless in_month}" %>
+            </li>
+          <% end %>
         </ul>
       </div>
     <% end %>
   </div>
 </div>
 
-<%# On a phone seven columns do not fit: the days with orders, as a list. %>
+<%# On a phone seven columns do not fit: the days with orders or
+    orçamentos, as a list. %>
 <div id="calendar-agenda" class="md:hidden space-y-3">
-  <% month_days = @orders_by_day.select { |day, _| day.month == @month.month }.sort_by(&:first) %>
+  <% month_days = (@orders_by_day.keys | @inquiries_by_day.keys).select { |day| day.month == @month.month }.sort %>
   <% if month_days.empty? %>
     <p class="bg-surface rounded-2xl border border-stone-200 px-5 py-6 text-sm text-stone-500">Nenhuma encomenda neste mês.</p>
   <% end %>
-  <% month_days.each do |day, orders| %>
+  <% month_days.each do |day| %>
+    <% orders = @orders_by_day.fetch(day, []) %>
     <section class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
       <h2 class="px-4 py-2 bg-stone-50 border-b border-stone-200 text-sm font-semibold <%= day == today ? "text-rose-700" : "text-stone-700" %>">
         <%= l(day, format: "%a, %d/%m").capitalize %><%= " · hoje" if day == today %>
@@ -155,6 +200,11 @@
             <% end %>
           </li>
         <% end %>
+        <% @inquiries_by_day.fetch(day, []).each do |inquiry| %>
+          <li class="px-4 py-2">
+            <%= link_to "Orçamento · #{inquiry.name}", admin_inquiry_path(inquiry), class: "#{inquiry_chip_class} py-2 text-sm" %>
+          </li>
+        <% end %>
       </ul>
     </section>
   <% end %>
@@ -164,5 +214,8 @@
   <% (Order::STATUSES - %w[cancelled]).each do |status| %>
     <%= render "admin/orders/status_badge", status: status %>
   <% end %>
-  <span>Encomendas canceladas não aparecem.</span>
+  <% if @show_inquiries %>
+    <span class="inline-block rounded-md px-2 py-0.5 border border-dashed border-violet-400 bg-violet-50 text-violet-800 font-semibold">Orçamento</span>
+  <% end %>
+  <span>Encomendas e orçamentos cancelados não aparecem.</span>
 </p>
