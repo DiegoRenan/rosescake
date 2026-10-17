@@ -1,100 +1,145 @@
 <% content_for :title, "Fazer Encomenda — Rosescake" %>
+<% input_class = "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400" %>
+<% label_class = "block text-sm font-medium text-stone-700 mb-1.5" %>
+<% step_class = "flex items-center gap-3 text-lg font-semibold text-stone-800 mb-4" %>
+<% number_class = "size-7 shrink-0 rounded-full bg-rose-600 text-white text-sm flex items-center justify-center" %>
+<% submit_class = "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="max-w-2xl mx-auto">
-    <div class="text-center mb-10">
+  <% if @cart.empty? %>
+    <%# "Encomendas" in the menu lands here, so an empty cart gets a way on
+        instead of a form it cannot send. %>
+    <div class="max-w-xl mx-auto text-center">
       <h1 class="text-3xl font-bold text-stone-800 mb-3 font-display">Fazer Encomenda</h1>
-      <p class="text-stone-500">Confira seu pedido e finalize. Entraremos em contato para confirmar.</p>
-    </div>
-
-    <% if @cart.items.any? %>
-      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 mb-8">
-        <h2 class="font-semibold text-stone-700 mb-3">Resumo do pedido</h2>
-        <ul class="space-y-2 text-sm text-stone-600">
-          <% @cart.items.each do |item| %>
-            <li class="flex justify-between">
-              <span>
-                <%= item.quantity %>x <%= item.name %>
-                <% if item.by_weight? %><span class="text-stone-500">(<%= Cart.format_kg(item.weight) %> kg)</span><% end %>
-              </span>
-              <span class="font-medium text-rose-600">
-                <%= brl(item.subtotal) %>
-              </span>
-            </li>
-          <% end %>
-        </ul>
-        <div class="border-t border-rose-200 mt-3 pt-3 flex justify-between font-semibold">
-          <span>Total estimado</span>
-          <span class="text-rose-600">
-            <%= brl(@cart.total) %>
-          </span>
+      <div class="mt-8 bg-surface rounded-2xl border border-rose-100 p-8">
+        <span class="text-5xl" aria-hidden="true">🎂</span>
+        <p class="mt-4 text-lg font-semibold text-stone-800">Seu carrinho está vazio</p>
+        <p class="mt-1 text-stone-500">Escolha os doces no cardápio e volte aqui para finalizar.</p>
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <%= link_to "Ver o cardápio", products_path,
+                class: "inline-flex items-center justify-center min-h-11 w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 rounded-full transition-colors" %>
+          <%= link_to "Pedir um bolo personalizado", new_inquiry_path,
+                class: "inline-flex items-center justify-center min-h-11 w-full sm:w-auto border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold px-6 rounded-full transition-colors" %>
         </div>
+        <% if current_user.orders.exists? %>
+          <p class="mt-6 text-sm text-stone-500">
+            Já encomendou antes? Em <%= link_to "Minhas encomendas", orders_path, class: "font-medium text-rose-600 hover:text-rose-700" %> dá para pedir de novo.
+          </p>
+        <% end %>
       </div>
-    <% else %>
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8 text-center text-stone-600">
-        <p>Seu carrinho está vazio.</p>
-        <%= link_to "Ver o cardápio", products_path, class: "inline-block mt-2 text-rose-600 hover:text-rose-700 font-medium" %>
-        <p class="mt-1 text-sm">
-          ou <%= link_to "peça um bolo personalizado", new_inquiry_path, class: "text-rose-700 hover:text-rose-800 font-medium underline underline-offset-4" %>
-        </p>
-      </div>
-    <% end %>
+    </div>
+  <% else %>
+    <div class="max-w-5xl mx-auto">
+      <h1 class="text-3xl font-bold text-stone-800 font-display">Fazer Encomenda</h1>
+      <p class="mt-2 mb-8 text-stone-500">Nada é cobrado agora: entraremos em contato para confirmar os detalhes.</p>
 
-    <p class="text-sm text-stone-500 mb-4">
-      Encomenda na conta <span class="font-medium text-stone-700"><%= current_user.email %></span>.
-    </p>
+      <div class="grid lg:grid-cols-[1fr_22rem] gap-8 items-start">
+        <%= form_with model: @order, url: orders_path, id: "checkout", class: "space-y-6" do |f| %>
+          <% if @order.errors.any? %>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+              <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
+              <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+                <% @order.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
 
-    <%= form_with model: @order, url: orders_path,
-          class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-8 space-y-6" do |f| %>
+          <section class="bg-surface rounded-2xl border border-rose-100 p-6">
+            <h2 class="<%= step_class %>"><span class="<%= number_class %>">1</span> Seus dados</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <%= f.label :customer_name, "Seu nome", class: label_class %>
+                <%= f.text_field :customer_name, required: true, autocomplete: "name", class: input_class %>
+              </div>
+              <div>
+                <%= f.label :customer_phone, class: label_class do %>
+                  Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
+                <% end %>
+                <%= f.telephone_field :customer_phone, autocomplete: "tel",
+                      data: { controller: "phone-mask", action: "input->phone-mask#format" },
+                      placeholder: "(11) 98765-4321", class: input_class %>
+              </div>
+            </div>
+            <p class="mt-3 text-sm text-stone-500">
+              Encomenda na conta <span class="font-medium text-stone-700"><%= current_user.email %></span>.
+            </p>
+          </section>
 
-      <% if @order.errors.any? %>
-        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
-          <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
-          <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
-            <% @order.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
+          <section class="bg-surface rounded-2xl border border-rose-100 p-6">
+            <h2 class="<%= step_class %>"><span class="<%= number_class %>">2</span> Endereço de entrega</h2>
+            <%# A known address (the default or the last order's) shows as a
+                card; "Alterar" opens the fields, which are sent either way. It
+                opens by itself when there is nothing yet or the address has
+                errors. %>
+            <% address_errors = Order::DELIVERY_ATTRIBUTES.any? { |attribute| @order.errors.include?(attribute) } %>
+            <% known = @order.delivery_address_lines.any? && !address_errors %>
+            <details class="group" <%= "open" unless known %>>
+              <summary class="<%= known ? "flex" : "hidden" %> items-start justify-between gap-4 p-4 rounded-xl border border-rose-200 bg-rose-50/60 cursor-pointer list-none [&::-webkit-details-marker]:hidden group-open:mb-4 group-open:border-transparent group-open:bg-transparent group-open:p-0">
+                <span class="group-open:hidden">
+                  <span class="block text-xs font-medium uppercase tracking-wide text-stone-500 mb-1">Entregar em</span>
+                  <address class="not-italic text-sm text-stone-800 leading-relaxed">
+                    <% @order.delivery_address_lines.each do |line| %><%= line %><br><% end %>
+                  </address>
+                </span>
+                <span class="hidden group-open:inline text-sm text-stone-500">Escolha um endereço salvo ou digite outro.</span>
+                <span class="shrink-0 inline-flex items-center min-h-11 -my-3 text-sm font-medium text-rose-600 hover:text-rose-700">
+                  <span class="group-open:hidden">Alterar</span><span class="hidden group-open:inline">Fechar</span>
+                </span>
+              </summary>
+              <%= render "shared/address_fields", f: f, prefix: "delivery_", default_field: :save_address,
+                    saved: @addresses %>
+            </details>
+          </section>
+
+          <section class="bg-surface rounded-2xl border border-rose-100 p-6 space-y-4">
+            <h2 class="<%= step_class %>"><span class="<%= number_class %>">3</span> Data e observações</h2>
+            <div class="sm:w-1/2">
+              <%= f.label :event_date, "Data do evento", class: label_class %>
+              <%= f.date_field :event_date, min: Date.current, class: input_class %>
+            </div>
+            <div>
+              <%= f.label :message, "Mensagem / Observações", class: label_class %>
+              <%= f.text_area :message, rows: 4,
+                    placeholder: "Quantidade de convidados, sabores preferidos, alergias...",
+                    class: "#{input_class} resize-none" %>
+            </div>
+          </section>
+
+          <%# On a phone the summary comes after the form, so the button sits here too. %>
+          <%= f.submit "Enviar Encomenda", class: "lg:hidden #{submit_class}" %>
+        <% end %>
+
+        <%# Uma consulta para todos os itens, com as imagens, em vez de uma por item. %>
+        <% products = Product.where(id: @cart.items.map(&:product_id)).with_attached_image.index_by(&:id) %>
+        <aside class="lg:sticky lg:top-28 bg-surface rounded-2xl border border-rose-100 p-6" aria-labelledby="checkout-summary">
+          <h2 id="checkout-summary" class="text-lg font-semibold text-stone-800 mb-4">Resumo do pedido</h2>
+          <ul class="space-y-3">
+            <% @cart.items.each do |item| %>
+              <% product = products[item.product_id] %>
+              <li class="flex items-center gap-3">
+                <span class="size-12 shrink-0 rounded-lg overflow-hidden bg-rose-50" aria-hidden="true">
+                  <% if product&.image&.attached? %>
+                    <%= image_tag product.image.variant(resize_to_fill: [ 96, 96 ]), class: "size-full object-cover", alt: "", loading: "lazy" %>
+                  <% else %>
+                    <span class="size-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-pink-100 text-xl opacity-40">🎂</span>
+                  <% end %>
+                </span>
+                <span class="flex-1 min-w-0 text-sm">
+                  <span class="block text-stone-800"><%= item.quantity %>x <%= item.name %></span>
+                  <% if item.by_weight? %><span class="block text-stone-500"><%= Cart.format_kg(item.weight) %> kg</span><% end %>
+                </span>
+                <span class="text-sm font-medium text-stone-800 whitespace-nowrap"><%= brl(item.subtotal) %></span>
+              </li>
             <% end %>
           </ul>
-        </div>
-      <% end %>
-
-      <div class="grid sm:grid-cols-2 gap-4">
-        <div>
-          <%= f.label :customer_name, "Seu nome", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-          <%= f.text_field :customer_name, required: true, autocomplete: "name",
-                class: "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent" %>
-        </div>
-        <div>
-          <%= f.label :customer_phone, class: "block text-sm font-medium text-stone-700 mb-1.5" do %>
-            Telefone / WhatsApp <span class="font-normal text-stone-500">(opcional)</span>
-          <% end %>
-          <%= f.telephone_field :customer_phone, autocomplete: "tel",
-                data: { controller: "phone-mask", action: "input->phone-mask#format" },
-                placeholder: "(11) 98765-4321",
-                class: "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400" %>
-        </div>
+          <div class="mt-4 pt-4 border-t border-rose-100 flex justify-between font-semibold">
+            <span>Total estimado</span>
+            <span class="text-rose-600"><%= brl(@cart.total) %></span>
+          </div>
+          <%= submit_tag "Enviar Encomenda", form: "checkout", class: "hidden lg:block mt-5 #{submit_class}" %>
+        </aside>
       </div>
-
-      <fieldset class="space-y-4">
-        <legend class="text-base font-semibold text-stone-800 mb-4">Endereço de entrega</legend>
-        <%= render "shared/address_fields", f: f, prefix: "delivery_", default_field: :save_address,
-              saved: @addresses %>
-      </fieldset>
-
-      <div>
-        <%= f.label :event_date, "Data do evento", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.date_field :event_date,
-              class: "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent" %>
-      </div>
-
-      <div>
-        <%= f.label :message, "Mensagem / Observações", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.text_area :message, rows: 4,
-              placeholder: "Quantidade de convidados, sabores preferidos, alergias...",
-              class: "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400 resize-none" %>
-      </div>
-
-      <%= f.submit "Enviar Encomenda",
-            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 </div>
