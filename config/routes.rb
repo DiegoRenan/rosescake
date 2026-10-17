@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   # Email preview inbox in development (Devise confirmation, reset, etc.)
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
   devise_for :admin_users, path: "admin", skip: [ :registrations ]
 
   root "pages#home"

@@ -210,3 +210,16 @@ pt-BR:
         slug: Slug
         description: Descrição
         position: Posição
+
+  # Devise's messages for the account screens, which otherwise fall back to
+  # English (config.i18n.fallbacks).
+  devise:
+    registrations:
+      destroyed: Sua conta foi excluída. Esperamos ver você de novo em breve.
+      update_needs_confirmation: Dados salvos. Enviamos um link para o novo e-mail; ele passa a valer depois de confirmado.
+      updated: Dados da conta salvos.
+      updated_but_not_signed_in: Senha alterada. Entre de novo com a nova senha.
+    shared:
+      minimum_password_length:
+        one: "(mínimo de %{count} caractere)"
+        other: "(mínimo de %{count} caracteres)"
