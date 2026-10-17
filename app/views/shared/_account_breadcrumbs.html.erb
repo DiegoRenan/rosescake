@@ -1,0 +1,16 @@
+<%# "Minha conta › …" at the top of the customer's account screens. `crumbs`
+    are [label, path] pairs after "Minha conta"; the last is the current
+    screen and takes no path. %>
+<nav aria-label="Você está em" class="mb-3 text-sm text-stone-500">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li><%= link_to "Minha conta", account_path, class: "hover:text-rose-600" %></li>
+    <% crumbs.each_with_index do |(label, path), index| %>
+      <li aria-hidden="true">›</li>
+      <% if index == crumbs.size - 1 %>
+        <li class="text-rose-600" aria-current="page"><%= label %></li>
+      <% else %>
+        <li><%= link_to label, path, class: "hover:text-rose-600" %></li>
+      <% end %>
+    <% end %>
+  </ol>
+</nav>

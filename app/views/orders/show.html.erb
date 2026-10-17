@@ -4,15 +4,7 @@
 <% label_class = "text-xs font-medium uppercase tracking-wide text-stone-500" %>
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <div class="max-w-3xl mx-auto">
-    <nav aria-label="Você está em" class="mb-3 text-sm text-stone-500">
-      <ol class="flex flex-wrap items-center gap-1.5">
-        <li><%= link_to "Minha conta", account_path, class: "hover:text-rose-600" %></li>
-        <li aria-hidden="true">›</li>
-        <li><%= link_to "Minhas encomendas", orders_path, class: "hover:text-rose-600" %></li>
-        <li aria-hidden="true">›</li>
-        <li class="text-rose-600" aria-current="page">Nº <%= @order.id %></li>
-      </ol>
-    </nav>
+    <%= render "shared/account_breadcrumbs", crumbs: [ [ "Minhas encomendas", orders_path ], [ "Nº #{@order.id}" ] ] %>
     <h1 class="text-3xl font-bold text-stone-800 font-display">Encomenda nº <%= @order.id %></h1>
 
     <div class="mt-6 bg-surface rounded-2xl border border-rose-100 overflow-hidden">

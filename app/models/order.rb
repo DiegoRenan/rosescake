@@ -34,6 +34,10 @@ class Order < ApplicationRecord
   attribute :save_address, :boolean, default: false
 
   scope :recent, -> { order(created_at: :desc) }
+  # "Minhas encomendas" tabs. Still on: not cancelled and the event not past
+  # (or not set yet). Past: cancelled, or the event already happened.
+  scope :in_progress, -> { where.not(status: "cancelled").where("event_date IS NULL OR event_date >= ?", Date.current) }
+  scope :past, -> { where(status: "cancelled").or(where(event_date: ...Date.current)) }
 
   def self.from_cart(cart, user, params)
     settings = SiteSetting.instance

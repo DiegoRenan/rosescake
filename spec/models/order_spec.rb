@@ -195,4 +195,16 @@ RSpec.describe Order do
       expect(order.pricing_value).to eq(BigDecimal("2.8"))
     end
   end
+
+  describe ".in_progress and .past" do
+    it "splits orders by status and event date" do
+      upcoming = create(:order, event_date: Date.current)
+      undated = create(:order, event_date: nil)
+      happened = create(:order, event_date: Date.yesterday)
+      cancelled = create(:order, status: "cancelled", event_date: Date.tomorrow)
+
+      expect(described_class.in_progress).to contain_exactly(upcoming, undated)
+      expect(described_class.past).to contain_exactly(happened, cancelled)
+    end
+  end
 end

@@ -2,9 +2,16 @@ class OrdersController < ApplicationController
   before_action :authenticate_user!
   before_action :require_confirmed_email, only: %i[new create]
 
+  # `?tab=` picks "Em andamento" or "Anteriores"; anything else lists them all.
+  ORDER_TABS = %w[in_progress past].freeze
+
   def index
+    @tab = params[:tab].presence_in(ORDER_TABS)
+    orders = current_user.orders
+    @counts = ORDER_TABS.index_with { |tab| orders.public_send(tab).count }
     # Each card shows its items with the product's photo.
-    @orders = current_user.orders.recent.includes(items: { product: { image_attachment: :blob } })
+    @orders = (@tab ? orders.public_send(@tab) : orders).recent
+                .includes(items: { product: { image_attachment: :blob } })
   end
 
   def show
