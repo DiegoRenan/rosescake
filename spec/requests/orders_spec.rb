@@ -2,7 +2,10 @@ require "rails_helper"
 
 RSpec.describe "Orders" do
   let(:order_params) do
-    { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", message: "Para uma festa", event_date: "2026-07-15" } }
+    { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321",
+                 delivery_zip: "01310-100", delivery_street: "Avenida Paulista", delivery_number: "1000",
+                 delivery_complement: "Apto 42", delivery_neighborhood: "Bela Vista",
+                 delivery_city: "São Paulo", delivery_state: "SP", message: "Para uma festa", event_date: "2026-07-15" } }
   end
 
   def add_to_cart(product)
@@ -56,7 +59,8 @@ RSpec.describe "Orders" do
     it "falls back to the last order for an account without a name or phone" do
       user = create(:user)
       user.update_columns(name: nil, phone: nil)
-      create(:order, user: user, customer_name: "Ana Souza", customer_phone: "(11) 98765-4321")
+      create(:order, user: user, customer_name: "Ana Souza", customer_phone: "(11) 98765-4321",
+                     delivery_street: "Rua das Flores")
       sign_in user
 
       get new_order_path
@@ -64,6 +68,29 @@ RSpec.describe "Orders" do
       form = Nokogiri::HTML(response.body)
       expect(form.at_css("input[name='order[customer_name]']")["value"]).to eq("Ana Souza")
       expect(form.at_css("input[name='order[customer_phone]']")["value"]).to eq("(11) 98765-4321")
+      expect(form.at_css("input[name='order[delivery_street]']")["value"]).to eq("Rua das Flores")
+    end
+
+    it "fills in the address from the account's default before the last order's" do
+      user = create(:user, address_zip: "01310100", address_street: "Avenida Paulista", address_city: "São Paulo")
+      create(:order, user: user, delivery_street: "Rua das Flores")
+      sign_in user
+
+      get new_order_path
+
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("input[name='order[delivery_street]']")["value"]).to eq("Avenida Paulista")
+      expect(form.at_css("input[name='order[delivery_city]']")["value"]).to eq("São Paulo")
+      expect(form.at_css("input[type=checkbox][name='order[save_address]']")["checked"]).to be_nil
+    end
+
+    it "offers to save the address when the account has no default yet" do
+      sign_in create(:user)
+
+      get new_order_path
+
+      form = Nokogiri::HTML(response.body)
+      expect(form.at_css("input[type=checkbox][name='order[save_address]']")["checked"]).to eq("checked")
     end
   end
 
@@ -83,6 +110,8 @@ RSpec.describe "Orders" do
         expect(order.cart_summary).to include(product.name)
         expect(order.customer_name).to eq("Ana Souza")
         expect(order.customer_phone).to eq("(11) 98765-4321")
+        expect(order.delivery_zip).to eq("01310100")
+        expect(order.delivery_complement).to eq("Apto 42")
         expect(user.reload.phone).to eq("(11) 98765-4321")
         expect(response).to redirect_to(orders_path)
 
@@ -223,6 +252,20 @@ RSpec.describe "Orders" do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("Nome não pode ficar em branco")
+      end
+    end
+
+    context "without a delivery address" do
+      it "re-renders the form with the error" do
+        sign_in create(:user)
+        add_to_cart(create(:product))
+
+        expect {
+          post orders_path, params: { order: order_params[:order].merge(delivery_street: "") }
+        }.not_to change(Order, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Endereço não pode ficar em branco")
       end
     end
 

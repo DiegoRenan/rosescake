@@ -23,6 +23,16 @@ RSpec.describe "Admin::Orders" do
       expect(response.body).to include('href="tel:11987654321"', 'href="https://wa.me/5511987654321"')
     end
 
+    it "offers a tab for each status" do
+      get admin_orders_path
+
+      expect(response.body).to include(
+        %(href="#{admin_orders_path}"),
+        %(href="#{admin_orders_path(status: "pending")}"),
+        %(href="#{admin_orders_path(status: "cancelled")}")
+      )
+    end
+
     it "says so when no order has that status" do
       create(:order, status: "confirmed")
 

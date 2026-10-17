@@ -20,4 +20,18 @@ class User < ApplicationRecord
     self.phone = order.customer_phone if phone.blank?
     save if changed?
   end
+
+  def default_address?
+    address_street.present?
+  end
+
+  # The default address in the order's field names, to pre-fill checkout.
+  def default_delivery_attributes
+    Order::ADDRESS_FIELDS.to_h { |field| [ :"delivery_#{field}", self[:"address_#{field}"] ] }
+  end
+
+  # "Tornar este o meu endereço padrão" at checkout.
+  def save_address_from(order)
+    update(Order::ADDRESS_FIELDS.to_h { |field| [ :"address_#{field}", order[:"delivery_#{field}"] ] })
+  end
 end

@@ -2,7 +2,7 @@ module Orders
   # Turns the customer's cart into an order: drops what left the menu, builds
   # the order from the cart (prices as they were when added, see
   # Order.from_cart), saves it and fills the account's blank name and phone
-  # from it.
+  # from it, and its default address when the customer asked for that.
   #
   # The session stays with the controller: this changes the Cart it is given,
   # and the controller writes it back or clears it.
@@ -29,6 +29,7 @@ module Orders
       return Result.new(status: :invalid, order:, removed:) unless order.save
 
       user.fill_contact_from(order)
+      user.save_address_from(order) if order.save_address
       Result.new(status: :placed, order:, removed:)
     end
 

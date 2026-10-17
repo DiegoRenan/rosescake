@@ -1,47 +1,90 @@
 <% content_for :title, "Encomendas — Admin" %>
 <h1 class="text-2xl font-bold text-stone-800 mb-6">Encomendas</h1>
 
-<%= render "admin/shared/status_notice", status: @status_filter, all_path: admin_orders_path %>
+<%# Same tabs as the product list. `?status=` also comes from the dashboard
+    ("pendentes"), so that link lands with the right tab already selected. %>
+<div class="flex flex-wrap items-center gap-1 mb-4 text-sm">
+  <% tabs = [ [ "Todas", nil ] ] + Order::STATUSES.map { |s| [ t("orders.status.#{s}"), s ] } %>
+  <% tabs.each do |label, status| %>
+    <% current = @status_filter == status %>
+    <%= link_to label, admin_orders_path(status: status),
+          class: "px-3 py-1.5 rounded-full transition-colors #{current ? "bg-rose-600 text-white font-medium" : "text-stone-600 hover:bg-stone-100"}" %>
+  <% end %>
+</div>
 
 <div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
   <% if @orders.any? %>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="text-left text-stone-500 bg-stone-50">
-          <tr>
-            <th class="px-5 py-2 font-medium">Cliente</th>
-            <th class="px-5 py-2 font-medium">Data do evento</th>
-            <th class="px-5 py-2 font-medium">Total</th>
-            <th class="px-5 py-2 font-medium">Status</th>
-            <th class="px-5 py-2 font-medium"></th>
+    <%# As on the product list, the customer's name is stretched over the whole
+        row or card (after:inset-0), so a tap anywhere opens the order. The
+        e-mail, phone and WhatsApp links sit above it (relative z-10) and still
+        work on their own. %>
+    <% open_link_class = "after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500" %>
+    <% contact_link_class = "relative z-10 hover:text-rose-700" %>
+
+    <ul class="md:hidden divide-y divide-stone-100">
+      <% @orders.each do |order| %>
+        <li class="relative p-4 active:bg-rose-50 transition-colors">
+          <div class="flex items-start justify-between gap-3">
+            <%= link_to order.customer_name.presence || order.user.email, admin_order_path(order),
+                  class: "font-semibold text-base text-stone-800 #{open_link_class}",
+                  aria: { label: "Ver encomenda de #{order.customer_name.presence || order.user.email}" } %>
+            <span class="font-medium text-stone-800 whitespace-nowrap"><%= brl(order.total) %></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-sm text-stone-500">
+            <span><%= order.event_date ? "Evento em #{l(order.event_date)}" : "Sem data do evento" %></span>
+            <%= render "admin/orders/status_badge", status: order.status %>
+          </div>
+          <div class="mt-2 text-sm text-stone-500">
+            <%= mail_to order.user.email, class: contact_link_class %>
+            <% if order.customer_phone.present? %>
+              <br><%= link_to order.customer_phone, tel_url(order.customer_phone), class: contact_link_class %>
+              <% if (whatsapp = whatsapp_url(order.customer_phone)) %>
+                · <%= link_to "WhatsApp", whatsapp, target: "_blank", rel: "noopener", class: "#{contact_link_class} font-medium text-rose-600" %>
+              <% end %>
+            <% end %>
+          </div>
+          <p class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100 text-rose-600 font-semibold" aria-hidden="true">
+            Ver encomenda <span class="text-xl leading-none">›</span>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+
+    <table class="hidden md:table w-full text-sm">
+      <thead class="text-left text-stone-500 bg-stone-50">
+        <tr>
+          <th class="px-5 py-2 font-medium">Cliente</th>
+          <th class="px-5 py-2 font-medium">Data do evento</th>
+          <th class="px-5 py-2 font-medium">Total</th>
+          <th class="px-5 py-2 font-medium">Status</th>
+          <th class="px-5 py-2"><span class="sr-only">Abrir</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% @orders.each do |order| %>
+          <tr class="relative hover:bg-rose-50 transition-colors">
+            <td class="px-5 py-4 text-stone-500">
+              <%= link_to order.customer_name.presence || order.user.email, admin_order_path(order),
+                    class: "font-medium text-stone-800 #{open_link_class}",
+                    aria: { label: "Ver encomenda de #{order.customer_name.presence || order.user.email}" } %><br>
+              <%= mail_to order.user.email, class: contact_link_class %>
+              <% if order.customer_phone.present? %>
+                <br><%= link_to order.customer_phone, tel_url(order.customer_phone), class: contact_link_class %>
+                <% if (whatsapp = whatsapp_url(order.customer_phone)) %>
+                  · <%= link_to "WhatsApp", whatsapp, target: "_blank", rel: "noopener", class: "#{contact_link_class} font-medium text-rose-600" %>
+                <% end %>
+              <% end %>
+            </td>
+            <td class="px-5 py-4 text-stone-500"><%= order.event_date ? l(order.event_date) : "—" %></td>
+            <td class="px-5 py-4"><%= brl(order.total) %></td>
+            <td class="px-5 py-4"><%= render "admin/orders/status_badge", status: order.status %></td>
+            <td class="px-5 py-4 text-right whitespace-nowrap text-rose-600 font-semibold" aria-hidden="true">
+              Ver encomenda <span class="text-lg leading-none">›</span>
+            </td>
           </tr>
-        </thead>
-        <tbody class="divide-y divide-stone-100">
-          <% @orders.each do |order| %>
-            <tr>
-              <td class="px-5 py-3 text-stone-500">
-                <% if order.customer_name.present? %>
-                  <span class="font-medium text-stone-800"><%= order.customer_name %></span><br>
-                <% end %>
-                <%= mail_to order.user.email, class: "hover:text-rose-700" %>
-                <% if order.customer_phone.present? %>
-                  <br><%= link_to order.customer_phone, tel_url(order.customer_phone), class: "hover:text-rose-700" %>
-                  <% if (whatsapp = whatsapp_url(order.customer_phone)) %>
-                    · <%= link_to "WhatsApp", whatsapp, target: "_blank", rel: "noopener", class: "font-medium text-rose-600 hover:text-rose-700" %>
-                  <% end %>
-                <% end %>
-              </td>
-              <td class="px-5 py-3 text-stone-500"><%= order.event_date ? l(order.event_date) : "—" %></td>
-              <td class="px-5 py-3"><%= brl(order.total) %></td>
-              <td class="px-5 py-3"><%= render "admin/orders/status_badge", status: order.status %></td>
-              <td class="px-5 py-3 text-right">
-                <%= link_to "Ver", admin_order_path(order), class: "text-rose-600 hover:text-rose-700 font-medium" %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+        <% end %>
+      </tbody>
+    </table>
   <% else %>
     <p class="px-5 py-6 text-stone-500 text-sm"><%= @status_filter ? "Nenhuma encomenda com esse status." : "Nenhuma encomenda ainda." %></p>
   <% end %>

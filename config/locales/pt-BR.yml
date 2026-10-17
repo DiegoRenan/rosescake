@@ -156,6 +156,14 @@ pt-BR:
       order:
         customer_name: Nome
         customer_phone: Telefone
+        delivery_zip: CEP
+        delivery_street: Endereço
+        delivery_number: Número da residência
+        delivery_complement: Complemento
+        delivery_neighborhood: Bairro
+        delivery_city: Cidade
+        delivery_state: Estado
+        delivery_instructions: Instruções de entrega
         status: Status
         event_date: Data do evento
         message: Mensagem

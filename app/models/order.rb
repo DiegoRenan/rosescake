@@ -3,6 +3,10 @@ class Order < ApplicationRecord
   # "margin" is profit as a share of the selling price, "markup" a multiplier on
   # the cost. See Costing::OrderCost for why they are not interchangeable.
   PRICING_MODES = %w[margin markup].freeze
+  # The address is kept in the same fields on the order (`delivery_*`) and on
+  # the account's default (`address_*`, see User).
+  ADDRESS_FIELDS = %i[zip street number complement neighborhood city state instructions].freeze
+  DELIVERY_ATTRIBUTES = ADDRESS_FIELDS.map { |field| :"delivery_#{field}" }.freeze
 
   belongs_to :user
   has_many :items, -> { ordered }, class_name: "OrderItem", dependent: :destroy, inverse_of: :order
@@ -14,6 +18,20 @@ class Order < ApplicationRecord
   # Only on create: orders placed before checkout asked for a name have none,
   # and the admin still has to move them through the statuses.
   validates :customer_name, presence: true, on: :create
+  # Same reason: orders from before checkout asked where to deliver have none.
+  # Complement and instructions are optional.
+  validates :delivery_zip, :delivery_street, :delivery_number, :delivery_neighborhood,
+            :delivery_city, :delivery_state, presence: true, on: :create
+  validates :delivery_zip, format: { with: /\A\d{8}\z/, message: "deve ter 8 números" }, allow_blank: true
+  validates :delivery_state, format: { with: /\A[A-Z]{2}\z/, message: "deve ser a sigla, como SP" }, allow_blank: true
+
+  # The CEP is typed as "12345-678" but stored as digits.
+  normalizes :delivery_zip, with: ->(zip) { zip.gsub(/\D/, "") }
+  normalizes :delivery_state, with: ->(state) { state.strip.upcase }
+
+  # Asked at checkout: copy this address to the account as its default. Not a
+  # column, only carried from the form to Orders::PlaceOrder.
+  attribute :save_address, :boolean, default: false
 
   scope :recent, -> { order(created_at: :desc) }
 
@@ -25,6 +43,8 @@ class Order < ApplicationRecord
       user:           user,
       customer_name:  params[:customer_name],
       customer_phone: params[:customer_phone].presence,
+      **DELIVERY_ATTRIBUTES.index_with { |attribute| params[attribute] },
+      save_address:   params[:save_address],
       message:        params[:message],
       event_date:     params[:event_date],
       cart_summary:   cart.to_summary_text,
@@ -72,5 +92,21 @@ class Order < ApplicationRecord
     return nil unless total.to_d.positive? && total_cost.present?
 
     (BigDecimal(total.to_s) - BigDecimal(total_cost.to_s)) / BigDecimal(total.to_s) * 100
+  end
+
+  def delivery_attributes
+    DELIVERY_ATTRIBUTES.index_with { |attribute| self[attribute] }
+  end
+
+  # The address as it goes on a label: street and number, neighbourhood and
+  # city, CEP. Empty for orders placed before checkout asked for one.
+  def delivery_address_lines
+    return [] if delivery_street.blank?
+
+    [
+      [ "#{delivery_street}, #{delivery_number}", delivery_complement.presence ].compact.join(" — "),
+      "#{delivery_neighborhood} — #{delivery_city}/#{delivery_state}",
+      "CEP #{delivery_zip.to_s.sub(/\A(\d{5})(\d{3})\z/, '\\1-\\2')}"
+    ]
   end
 end

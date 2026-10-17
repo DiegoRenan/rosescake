@@ -19,6 +19,30 @@ RSpec.describe Order do
       expect(build(:order, customer_phone: nil)).to be_valid
     end
 
+    it "asks a new order where to deliver it, with complement and instructions optional" do
+      %i[delivery_zip delivery_street delivery_number delivery_neighborhood delivery_city delivery_state].each do |field|
+        expect(build(:order, field => "")).not_to be_valid, "expected #{field} to be required"
+      end
+      expect(build(:order, delivery_complement: nil, delivery_instructions: nil)).to be_valid
+    end
+
+    it "keeps the CEP as digits and the state as an upper-case abbreviation" do
+      order = build(:order, delivery_zip: "01310-100", delivery_state: " sp ")
+
+      expect(order.delivery_zip).to eq("01310100")
+      expect(order.delivery_state).to eq("SP")
+      expect(build(:order, delivery_zip: "0131010")).not_to be_valid
+      expect(build(:order, delivery_state: "São Paulo")).not_to be_valid
+    end
+
+    it "still lets an order placed before the address was asked change status" do
+      order = create(:order)
+      order.update_columns(delivery_zip: nil, delivery_street: nil, delivery_number: nil,
+                           delivery_neighborhood: nil, delivery_city: nil, delivery_state: nil)
+
+      expect(order.update(status: "contacted")).to be(true)
+    end
+
     it "still lets an order placed before the name was asked change status" do
       order = create(:order)
       order.update_columns(customer_name: nil)
@@ -117,12 +141,15 @@ RSpec.describe Order do
 
       order = Order.from_cart(cart, user, {
         customer_name: "Ana Souza", customer_phone: "",
+        delivery_zip: "01310-100", delivery_street: "Avenida Paulista", delivery_number: "1000",
+        delivery_neighborhood: "Bela Vista", delivery_city: "São Paulo", delivery_state: "SP",
         message: "Para uma festa", event_date: "2026-07-01"
       })
 
       expect(order.user).to eq(user)
       expect(order.customer_name).to eq("Ana Souza")
       expect(order.customer_phone).to be_nil
+      expect(order.delivery_address_lines).to eq([ "Avenida Paulista, 1000", "Bela Vista — São Paulo/SP", "CEP 01310-100" ])
       expect(order.message).to eq("Para uma festa")
       expect(order.cart_summary).to include(product.name)
       expect(order.total).to eq(cart.total)
