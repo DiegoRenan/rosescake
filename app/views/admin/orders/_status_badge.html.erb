@@ -1,17 +1,3 @@
-<%
-  classes = {
-    "pending"   => "bg-amber-100 text-amber-800",
-    "contacted" => "bg-blue-100 text-blue-800",
-    "confirmed" => "bg-green-100 text-green-800",
-    "cancelled" => "bg-stone-200 text-stone-600"
-  }
-  labels = {
-    "pending"   => "Pendente",
-    "contacted" => "Contatado",
-    "confirmed" => "Confirmado",
-    "cancelled" => "Cancelado"
-  }
-%>
-<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold <%= classes[status] %>">
-  <%= labels[status] || status %>
+<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold <%= order_status_colors(status) %>">
+  <%= t("orders.status.#{status}", default: status) %>
 </span>
