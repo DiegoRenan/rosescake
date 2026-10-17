@@ -1,13 +1,19 @@
 <% content_for :title, "Ingredientes — Admin" %>
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
   <h1 class="text-2xl font-bold text-stone-800">Ingredientes</h1>
-  <div class="flex items-center gap-4">
+  <div class="flex flex-wrap items-center gap-4">
     <%= link_to "Categorias", admin_ingredient_categories_path,
           class: "text-sm font-medium text-stone-500 hover:text-rose-600" %>
+    <% unless recipe_draft.open? %>
+      <%= button_to "Nova receita", admin_recipe_draft_path,
+            class: "border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold px-4 py-2 rounded-full text-sm transition-colors cursor-pointer" %>
+    <% end %>
     <%= link_to "Novo ingrediente", new_admin_ingredient_path,
           class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
   </div>
 </div>
+
+<%= render "admin/recipe_drafts/panel" %>
 
 <%= render "admin/shared/search_form",
       search: @search, url: admin_ingredients_path, query: @query,

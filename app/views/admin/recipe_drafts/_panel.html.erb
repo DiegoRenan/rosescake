@@ -1,0 +1,50 @@
+<%# O "carrinho" da receita sendo montada, no topo da página de ingredientes.
+    Fica grudado ao rolar, para que o que já foi escolhido continue à vista
+    enquanto a busca e as categorias trocam a grade. Sem rascunho aberto, só o
+    alvo vazio para o Turbo Stream. %>
+<% if recipe_draft.open? %>
+  <% ingredients = recipe_draft.ingredients %>
+  <section id="recipe_draft" aria-labelledby="recipe_draft_title"
+           class="sticky top-2 z-20 mb-6 bg-surface rounded-2xl border border-rose-200 shadow-md px-4 py-3 sm:px-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="recipe_draft_title" class="font-semibold text-stone-800">Nova receita</h2>
+        <p class="text-sm text-stone-500" aria-live="polite">
+          <% if ingredients.empty? %>
+            Busque um ingrediente e clique em <strong>Adicionar à receita</strong>.
+          <% else %>
+            <%= pluralize(ingredients.size, "ingrediente escolhido", plural: "ingredientes escolhidos") %>
+          <% end %>
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <%= button_to "Descartar", admin_recipe_draft_path, method: :delete,
+              form: { data: { turbo_confirm: "Descartar a receita em montagem?" } },
+              class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-sm text-stone-500 hover:text-red-600 cursor-pointer" %>
+        <% if ingredients.any? %>
+          <%= link_to "Revisar e concluir", admin_recipe_draft_path,
+                class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+        <% end %>
+      </div>
+    </div>
+
+    <% if ingredients.any? %>
+      <ul class="mt-3 flex flex-wrap gap-2 max-h-32 overflow-y-auto">
+        <% ingredients.each do |ingredient| %>
+          <li class="inline-flex items-center gap-1 rounded-full bg-rose-50 text-rose-800 text-sm pl-3 pr-1 py-0.5">
+            <%= ingredient.name %>
+            <%= button_to admin_recipe_draft_item_path(ingredient), method: :delete,
+                  "aria-label": "Tirar #{ingredient.name} da receita",
+                  class: "size-7 inline-flex items-center justify-center rounded-full hover:bg-rose-100 cursor-pointer" do %>
+              <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+              </svg>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+<% else %>
+  <div id="recipe_draft"></div>
+<% end %>

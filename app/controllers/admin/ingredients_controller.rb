@@ -1,5 +1,8 @@
 module Admin
   class IngredientsController < BaseController
+    # The index doubles as the place to pick a new recipe's ingredients.
+    include RecipeDrafting
+
     before_action :set_ingredient, only: %i[edit update destroy]
 
     # Mesmo desenho do índice de receitas: categoria e termo se somam, e um só

@@ -1,0 +1,111 @@
+<%# Último passo da receita montada na página de ingredientes: quanto vai de
+    cada um, o nome e o rendimento. A receita e as linhas são salvas juntas;
+    com erro, a tela volta como foi digitada e o motivo aparece na linha. %>
+<% content_for :title, "Concluir nova receita — Admin" %>
+<% input_class = "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+<% recipe_errors = @recipe.errors.reject { |error| error.attribute == :items } %>
+
+<div class="mb-6">
+  <%= link_to "← Voltar aos ingredientes", admin_ingredients_path, class: "text-sm text-stone-500 hover:text-stone-700" %>
+  <h1 class="text-2xl font-bold text-stone-800 mt-2">Concluir nova receita</h1>
+  <p class="text-sm text-stone-500 mt-1">Confira os ingredientes, informe quanto vai de cada um e dê um nome à receita.</p>
+</div>
+
+<%# "Tirar" de cada linha é um form próprio, fora do form principal (form não
+    aninha); o botão aponta para ele pelo atributo `form`. O Turbo Stream da
+    resposta some com a linha sem perder o que já foi digitado nas outras. %>
+<% @lines.each do |line| %>
+  <%= form_with url: admin_recipe_draft_item_path(line.component_id), method: :delete,
+        id: "remove_recipe_draft_line_#{line.component_id}", class: "hidden" do %>
+  <% end %>
+<% end %>
+
+<%= form_with model: @recipe, url: admin_recipe_draft_completion_path, method: :post, class: "space-y-6 max-w-4xl" do |f| %>
+  <% if recipe_errors.any? %>
+    <div role="alert" class="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+      <%= recipe_errors.map(&:full_message).to_sentence %>
+    </div>
+  <% end %>
+
+  <section class="bg-surface rounded-2xl border border-stone-200" aria-labelledby="draft_lines_title">
+    <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
+      <h2 id="draft_lines_title" class="font-semibold text-stone-800">Ingredientes</h2>
+      <%= link_to "+ Adicionar mais", admin_ingredients_path, class: "text-sm font-medium text-rose-600 hover:text-rose-700" %>
+    </div>
+
+    <ul class="divide-y divide-stone-100">
+      <% @lines.each do |line| %>
+        <% ingredient = line.component %>
+        <li id="recipe_draft_line_<%= ingredient.id %>" class="px-5 py-4 space-y-2">
+          <%= fields_for "lines[#{ingredient.id}]", line do |lf| %>
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-3 items-end">
+              <div class="col-span-2 md:col-span-4">
+                <p class="font-medium text-stone-800"><%= ingredient.name %></p>
+                <p class="text-xs text-stone-500"><%= ingredient.category_name || "Sem categoria" %> · <%= ingredient.unit_label %></p>
+              </div>
+              <div class="md:col-span-2">
+                <%= lf.label :quantity, "Quantidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+                <%= quantity_field lf, :quantity, placeholder: "ex.: 1/2", required: true, class: input_class %>
+              </div>
+              <div class="md:col-span-3">
+                <%= lf.label :unit, "Unidade", class: "block text-xs font-medium text-stone-600 mb-1" %>
+                <%= lf.select :unit, item_unit_options(line), {}, class: input_class %>
+              </div>
+              <div class="col-span-2 md:col-span-3 flex items-center justify-between gap-3 md:pb-2">
+                <label class="flex items-center gap-2 text-sm text-stone-600">
+                  <%= lf.check_box :measured_cooked, class: "rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
+                  Já pronta/cozida
+                </label>
+                <button type="submit" form="remove_recipe_draft_line_<%= ingredient.id %>" formnovalidate
+                        aria-label="Tirar <%= ingredient.name %> da receita"
+                        class="inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-sm text-stone-400 hover:text-red-600 cursor-pointer">
+                  Tirar
+                </button>
+              </div>
+            </div>
+          <% end %>
+          <%= render "admin/shared/form_errors", record: line %>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="px-5 py-3 border-t border-stone-100 text-xs text-stone-500">
+      Medidas caseiras (colher, xícara…) são convertidas pela tabela de Configurações. Marque
+      &ldquo;Já pronta/cozida&rdquo; quando a quantidade for do ingrediente depois de cozido.
+    </p>
+  </section>
+
+  <section class="bg-surface rounded-2xl border border-stone-200 p-5 space-y-4" aria-labelledby="draft_recipe_title">
+    <h2 id="draft_recipe_title" class="font-semibold text-stone-800">Receita</h2>
+
+    <div>
+      <%= f.label :name, "Nome", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= f.text_field :name, required: true, class: input_class %>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <%= f.label :category_id, "Categoria", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= f.collection_select :category_id, RecipeCategory.ordered, :id, :name, { include_blank: "Sem categoria" },
+              class: input_class %>
+      </div>
+      <div>
+        <%= f.label :yield_quantity, "Rendimento", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= quantity_field f, :yield_quantity, class: input_class %>
+      </div>
+      <div>
+        <%= f.label :yield_unit, "Unidade de rendimento", class: "block text-sm font-medium text-stone-700 mb-1" %>
+        <%= f.select :yield_unit, MeasurementUnit.options_for_select, {}, class: input_class %>
+      </div>
+    </div>
+    <p class="text-xs text-stone-500">
+      A receita começa <strong>incompleta</strong>. Modo de preparo, foto e status ficam na tela da receita, que abre em seguida.
+    </p>
+  </section>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <%= f.submit "Concluir receita",
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <%= link_to "Continuar escolhendo", admin_ingredients_path, class: "text-stone-500 hover:text-stone-700" %>
+  </div>
+<% end %>
