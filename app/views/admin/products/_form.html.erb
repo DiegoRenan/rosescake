@@ -78,13 +78,45 @@
   </div>
 
   <div>
-    <%= f.label :image, "Imagem", class: "block text-sm font-medium text-stone-700 mb-1" %>
+    <%= f.label :image, "Foto principal", class: "block text-sm font-medium text-stone-700 mb-1" %>
     <% if product.image.attached? %>
       <%= image_tag product.image.variant(resize_to_fill: [120, 120]), class: "rounded-lg mb-2" %>
     <% end %>
     <%= f.file_field :image, accept: "image/png,image/jpeg,image/webp",
           class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer" %>
+    <p class="text-xs text-stone-500 mt-1">Aparece no cardápio, no carrinho e abre a galeria da página do produto.</p>
   </div>
+
+  <%# Saved photos go back by signed id: assigning `photos` replaces the set.
+      Only the saved ones — a photo just picked on a form with errors has no
+      blob yet and has to be picked again. %>
+  <% saved_photos = product.photos.select { |photo| photo.blob.persisted? } %>
+  <fieldset>
+    <legend class="block text-sm font-medium text-stone-700 mb-1">Mais fotos</legend>
+    <% if saved_photos.any? %>
+      <ul class="flex flex-wrap gap-3 mb-3">
+        <% saved_photos.each_with_index do |photo, index| %>
+          <li class="w-24">
+            <%= hidden_field_tag "product[photos][]", photo.signed_id, id: nil %>
+            <%= image_tag photo.variant(resize_to_fill: [96, 96]), class: "rounded-lg w-24 h-24 object-cover",
+                  alt: "Foto #{index + 1}" %>
+            <label class="mt-1 flex items-center gap-2 min-h-11 text-xs text-stone-600 cursor-pointer">
+              <%= check_box_tag "product[remove_photos][]", photo.signed_id, false, id: "remove_photo_#{photo.id}",
+                    class: "w-4 h-4 rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
+              Remover
+            </label>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= f.label :photos, "Adicionar fotos", class: "sr-only" %>
+    <%= f.file_field :photos, multiple: true, accept: "image/png,image/jpeg,image/webp",
+          class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer" %>
+    <p class="text-xs text-stone-500 mt-1">
+      Aparecem só na galeria da página do produto, depois da principal. Dá para escolher várias de uma vez
+      (até <%= Product::MAX_PHOTOS %>).
+    </p>
+  </fieldset>
 
   <div>
     <%= f.label :status, "Status", class: "block text-sm font-medium text-stone-700 mb-1" %>

@@ -67,12 +67,19 @@ module Admin
       authorize @product
     end
 
+    # The form sends back every photo already saved (by signed id) along with
+    # the new uploads, since assigning `photos` replaces the whole set; the ones
+    # ticked "Remover" are left out of it. A request without `photos` (the
+    # active toggle, the suggested price) leaves them alone.
     def product_params
-      params.require(:product).permit(
+      permitted = params.require(:product).permit(
         :name, :description, :price, :min_quantity, :unit,
         :position, :active, :status, :category_id, :image,
-        :sold_by, :weight_min, :weight_max, :weight_step
+        :sold_by, :weight_min, :weight_max, :weight_step, photos: []
       )
+      removed = Array(params[:product][:remove_photos])
+      permitted[:photos] -= removed if permitted[:photos] && removed.any?
+      permitted
     end
   end
 end

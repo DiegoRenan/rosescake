@@ -217,4 +217,37 @@ RSpec.describe Product do
       expect(build(:product, :review).status_label).to eq("Em revisão")
     end
   end
+
+  describe "#gallery" do
+    it "puts the main photo first, then the extra ones" do
+      product = create(:product)
+      product.image.attach(banner_file)
+      product.photos.attach(banner_file(fixture: "banner.png"), banner_file(fixture: "banner.png"))
+
+      expect(product.gallery.size).to eq(3)
+      expect(product.gallery.first).to eq(product.image.attachment)
+    end
+
+    it "is empty without photos" do
+      expect(build(:product).gallery).to be_empty
+    end
+  end
+
+  describe "photos" do
+    it "accepts only PNG, JPG or WEBP" do
+      product = build(:product)
+      product.photos.attach(banner_file(fixture: "banner.gif", type: "image/gif"))
+
+      expect(product).not_to be_valid
+      expect(product.errors[:photos]).to include("devem ser imagens PNG, JPG ou WEBP")
+    end
+
+    it "takes at most #{Product::MAX_PHOTOS}" do
+      product = build(:product)
+      product.photos.attach(Array.new(Product::MAX_PHOTOS + 1) { banner_file })
+
+      expect(product).not_to be_valid
+      expect(product.errors[:photos]).to include("podem ser no máximo #{Product::MAX_PHOTOS}")
+    end
+  end
 end
