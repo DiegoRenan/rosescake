@@ -207,4 +207,15 @@ RSpec.describe Order do
       expect(described_class.past).to contain_exactly(happened, cancelled)
     end
   end
+
+  describe ".undated_open" do
+    it "is the pending and contacted orders with no event date" do
+      pending = create(:order, status: "pending", event_date: nil)
+      contacted = create(:order, status: "contacted", event_date: nil)
+      create(:order, status: "confirmed", event_date: nil)
+      create(:order, status: "pending", event_date: Date.current)
+
+      expect(described_class.undated_open).to contain_exactly(pending, contacted)
+    end
+  end
 end
