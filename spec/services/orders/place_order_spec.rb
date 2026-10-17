@@ -3,7 +3,10 @@ require "rails_helper"
 RSpec.describe Orders::PlaceOrder do
   # An account from before sign up asked for a name and phone.
   let(:user) { create(:user).tap { |user| user.update_columns(name: nil, phone: nil) } }
-  let(:params) { { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", delivery_address: "Rua das Flores, 123", event_date: "2026-12-20" } }
+  let(:params) { { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321",
+                     delivery_zip: "01310-100", delivery_street: "Avenida Paulista", delivery_number: "1000",
+                     delivery_neighborhood: "Bela Vista", delivery_city: "São Paulo", delivery_state: "SP",
+                     event_date: "2026-12-20" } }
 
   def cart_with(*products)
     Cart.new.tap { |cart| products.each { |product| cart.add(product, product.min_quantity) } }
@@ -20,6 +23,15 @@ RSpec.describe Orders::PlaceOrder do
     expect(result.order.total).to eq(BigDecimal("62.50"))
     expect(user.reload).to have_attributes(name: "Ana Souza", phone: "(11) 98765-4321")
     expect(result.removed).to be_empty
+  end
+
+  it "saves the address as the account's default only when asked" do
+    described_class.call(cart: cart_with(create(:product)), user: user, params: params)
+    expect(user.reload).not_to be_default_address
+
+    described_class.call(cart: cart_with(create(:product)), user: user, params: params.merge(save_address: "1"))
+    expect(user.reload).to have_attributes(address_zip: "01310100", address_street: "Avenida Paulista",
+                                           address_city: "São Paulo", address_state: "SP")
   end
 
   it "leaves out what left the menu and names it" do

@@ -21,10 +21,15 @@
           <% end %>
         </div>
       </div>
-      <% if @order.delivery_address.present? %>
+      <% if @order.delivery_address_lines.any? %>
         <div>
           <p class="text-sm text-stone-500">Endereço de entrega</p>
-          <p class="font-medium text-stone-800 whitespace-pre-line"><%= @order.delivery_address %></p>
+          <address class="not-italic font-medium text-stone-800">
+            <% @order.delivery_address_lines.each do |line| %><%= line %><br><% end %>
+          </address>
+          <% if @order.delivery_instructions.present? %>
+            <p class="mt-1 text-sm text-stone-600"><%= @order.delivery_instructions %></p>
+          <% end %>
         </div>
       <% end %>
       <div>

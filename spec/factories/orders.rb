@@ -2,7 +2,12 @@ FactoryBot.define do
   factory :order do
     association :user
     customer_name { Faker::Name.name }
-    delivery_address { "Rua das Flores, 123 — Centro, São Paulo" }
+    delivery_zip { "01310100" }
+    delivery_street { "Avenida Paulista" }
+    delivery_number { "1000" }
+    delivery_neighborhood { "Bela Vista" }
+    delivery_city { "São Paulo" }
+    delivery_state { "SP" }
     status { "pending" }
     event_date { 1.week.from_now.to_date }
     message { Faker::Lorem.sentence }
