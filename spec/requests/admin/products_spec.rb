@@ -424,4 +424,53 @@ RSpec.describe "Admin::Products" do
       expect(response.body).to include("Nenhum produto com esse status")
     end
   end
+
+  describe "product photos" do
+    it "adds several photos at once" do
+      product = create(:product)
+
+      patch admin_product_path(product), params: { product: { photos: [ "", banner_file, banner_file ] } }
+
+      expect(response).to redirect_to(admin_product_path(product))
+      expect(product.reload.photos.count).to eq(2)
+    end
+
+    it "keeps the saved photos when more are added and drops the ones ticked to remove" do
+      product = create(:product)
+      product.photos.attach(banner_file, banner_file)
+      kept, removed = product.photos.to_a
+
+      patch admin_product_path(product), params: { product: {
+        photos: [ "", kept.signed_id, removed.signed_id, banner_file ],
+        remove_photos: [ removed.signed_id ]
+      } }
+
+      photos = product.reload.photos
+      expect(photos.count).to eq(2)
+      expect(photos.map(&:blob_id)).to include(kept.blob_id)
+      expect(photos.map(&:blob_id)).not_to include(removed.blob_id)
+    end
+
+    it "leaves the photos alone when the form does not send them" do
+      product = create(:product)
+      product.photos.attach(banner_file)
+
+      patch admin_product_path(product), params: { product: { active: false } }
+
+      expect(product.reload.photos.count).to eq(1)
+    end
+
+    it "shows the saved photos on the edit form, each with a way to remove it" do
+      product = create(:product)
+      product.photos.attach(banner_file)
+
+      get edit_admin_product_path(product)
+
+      form = Nokogiri::HTML(response.body)
+      photo = product.photos.first
+      expect(form.at_css("input[type=hidden][name='product[photos][]'][value='#{photo.signed_id}']")).to be_present
+      expect(form.at_css("input[type=checkbox][name='product[remove_photos][]'][value='#{photo.signed_id}']")).to be_present
+      expect(form.at_css("input[type=file][name='product[photos][]'][multiple]")).to be_present
+    end
+  end
 end

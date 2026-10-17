@@ -1,0 +1,72 @@
+<%# The product page's photos: the main one first, then the extras. Thumbnails
+    run down the side on wider screens and under the photo on phones. Only the
+    first photo loads up front; the others when picked. %>
+<% photos = product.gallery %>
+<% if photos.empty? %>
+  <div class="aspect-square overflow-hidden rounded-3xl bg-rose-50 shadow-sm">
+    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-pink-100">
+      <span class="text-9xl opacity-40">🍬</span>
+    </div>
+  </div>
+<% else %>
+  <% many = photos.size > 1 %>
+  <div data-controller="gallery" class="flex flex-col-reverse gap-3 sm:flex-row">
+    <% if many %>
+      <ul class="flex gap-2 overflow-x-auto pb-1 sm:flex-col sm:overflow-visible sm:pb-0" aria-label="Fotos do produto">
+        <% photos.each_with_index do |photo, index| %>
+          <li class="shrink-0">
+            <button type="button" data-gallery-target="thumb" data-index="<%= index %>"
+                    data-action="click->gallery#select mouseenter->gallery#select"
+                    aria-label="Ver foto <%= index + 1 %> de <%= photos.size %>"
+                    class="block w-16 h-16 overflow-hidden rounded-xl border-2 border-transparent bg-rose-50 hover:border-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer">
+              <%= image_tag photo.variant(resize_to_fill: [128, 128]), class: "w-full h-full object-cover", alt: "" %>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="flex-1 min-w-0">
+      <button type="button" data-action="gallery#open" aria-haspopup="dialog"
+              class="block w-full aspect-square overflow-hidden rounded-3xl bg-rose-50 shadow-sm cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+        <% photos.each_with_index do |photo, index| %>
+          <%= image_tag photo.variant(resize_to_fill: [800, 800]),
+                data: { gallery_target: "slide" }, loading: (index.zero? ? "eager" : "lazy"),
+                class: "w-full h-full object-cover #{"hidden" unless index.zero?}",
+                alt: many ? "#{product.name} — foto #{index + 1} de #{photos.size}" : product.name %>
+        <% end %>
+      </button>
+      <p class="mt-2 text-center text-sm text-stone-500">Clique na foto para ver a imagem completa</p>
+    </div>
+
+    <dialog data-gallery-target="dialog" aria-label="Fotos de <%= product.name %>"
+            data-action="click->gallery#backdrop keydown->gallery#key"
+            class="m-auto w-[calc(100%-2rem)] max-w-5xl rounded-2xl bg-surface p-0 shadow-xl backdrop:bg-black/80">
+      <div class="p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-4 mb-3">
+          <p class="text-sm text-stone-500" data-gallery-target="counter" aria-live="polite"></p>
+          <button type="button" data-action="gallery#close" aria-label="Fechar"
+                  class="min-w-11 min-h-11 flex items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">×</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <% if many %>
+            <button type="button" data-action="gallery#previous" aria-label="Foto anterior"
+                    class="shrink-0 min-w-11 min-h-11 flex items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">‹</button>
+          <% end %>
+          <div class="flex-1 min-w-0 flex justify-center">
+            <% photos.each_with_index do |photo, index| %>
+              <%= image_tag photo.variant(resize_to_limit: [1600, 1600]),
+                    data: { gallery_target: "full" }, loading: "lazy",
+                    class: "max-h-[75vh] w-auto max-w-full object-contain rounded-xl #{"hidden" unless index.zero?}",
+                    alt: many ? "#{product.name} — foto #{index + 1} de #{photos.size}" : product.name %>
+            <% end %>
+          </div>
+          <% if many %>
+            <button type="button" data-action="gallery#next" aria-label="Próxima foto"
+                    class="shrink-0 min-w-11 min-h-11 flex items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">›</button>
+          <% end %>
+        </div>
+      </div>
+    </dialog>
+  </div>
+<% end %>

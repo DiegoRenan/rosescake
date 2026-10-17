@@ -146,5 +146,30 @@ RSpec.describe "Products" do
       expect(related).to eq([ sibling.name ])
       expect(related).not_to include(other.name, product.name)
     end
+
+    it "shows a thumbnail for each photo, the main one first" do
+      product = create(:product, name: "Bolo Matilda")
+      product.image.attach(banner_file)
+      product.photos.attach(banner_file, banner_file)
+
+      get product_path(product)
+
+      page = Nokogiri::HTML(response.body)
+      thumbs = page.css("[data-controller=gallery] [data-gallery-target=thumb]")
+      expect(thumbs.map { |thumb| thumb["aria-label"] }).to eq([ "Ver foto 1 de 3", "Ver foto 2 de 3", "Ver foto 3 de 3" ])
+      expect(page.css("[data-gallery-target=slide]").first["alt"]).to eq("Bolo Matilda — foto 1 de 3")
+      expect(page.at_css("dialog[data-gallery-target=dialog]")).to be_present
+    end
+
+    it "skips the thumbnails when there is a single photo" do
+      product = create(:product)
+      product.image.attach(banner_file)
+
+      get product_path(product)
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("[data-gallery-target=slide]").size).to eq(1)
+      expect(page.css("[data-gallery-target=thumb]")).to be_empty
+    end
   end
 end

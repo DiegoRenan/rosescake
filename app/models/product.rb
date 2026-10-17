@@ -4,7 +4,10 @@ class Product < ApplicationRecord
   include CostingStatus
 
   belongs_to :category
+  # `image` is the main photo: the one on the menu card, the cart and orders.
+  # `photos` are the extra ones, seen only in the product page's gallery.
   has_one_attached :image
+  has_many_attached :photos
   # What this product is made of, for costing. A product with no components
   # simply has no known cost yet.
   has_many :components, -> { ordered }, class_name: "ProductComponent",
@@ -16,6 +19,11 @@ class Product < ApplicationRecord
   validates :min_quantity, numericality: { only_integer: true, greater_than: 0 }
   validates :unit, presence: true
   validates :category, presence: true
+  validate :acceptable_photos
+
+  ALLOWED_PHOTO_TYPES = %w[image/png image/jpeg image/webp].freeze
+  MAX_PHOTO_SIZE = 10.megabytes
+  MAX_PHOTOS = 10
 
   # "unit": priced and ordered by the unit, as always. "weight": `price` is per
   # kg and the customer picks a weight from `weight_options`.
@@ -55,6 +63,11 @@ class Product < ApplicationRecord
   # once someone turns it on again.
   def restore!
     update_columns(archived_at: nil, updated_at: Time.current)
+  end
+
+  # Every photo of the product page's gallery, the main one first.
+  def gallery
+    [ image.attachment, *photos ].compact
   end
 
   def image_or_placeholder
@@ -147,6 +160,18 @@ class Product < ApplicationRecord
   end
 
   private
+
+  def acceptable_photos
+    if photos.size > MAX_PHOTOS
+      errors.add(:photos, "podem ser no máximo #{MAX_PHOTOS}")
+    end
+    if photos.any? { |photo| !photo.blob.content_type.in?(ALLOWED_PHOTO_TYPES) }
+      errors.add(:photos, "devem ser imagens PNG, JPG ou WEBP")
+    end
+    if photos.any? { |photo| photo.blob.byte_size > MAX_PHOTO_SIZE }
+      errors.add(:photos, "devem ter no máximo 10 MB cada")
+    end
+  end
 
   def weight_range_fits_steps
     return unless weight_min.to_d.positive? && weight_step.to_d.positive? && weight_max.to_d >= weight_min.to_d
