@@ -57,6 +57,7 @@ pt-BR:
 
   activerecord:
     models:
+      address: Endereço
       user: Cliente
       admin_user: Colaborador
       order: Encomenda
@@ -84,6 +85,15 @@ pt-BR:
         phone: WhatsApp
         event_date: Data do evento
         message: Descrição do bolo
+      address:
+        zip: CEP
+        street: Endereço
+        number: Número da residência
+        complement: Complemento
+        neighborhood: Bairro
+        city: Cidade
+        state: Estado
+        instructions: Instruções de entrega
       user:
         name: Nome
         phone: Telefone

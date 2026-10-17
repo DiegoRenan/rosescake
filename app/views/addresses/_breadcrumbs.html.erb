@@ -1,0 +1,15 @@
+<%# "Minha conta › Meus endereços › <current>": `current` is the last crumb,
+    nil on the list itself. %>
+<nav aria-label="Você está em" class="mb-3 text-sm text-stone-500">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li><%= link_to "Minha conta", account_path, class: "hover:text-rose-600" %></li>
+    <li aria-hidden="true">›</li>
+    <% if local_assigns[:current] %>
+      <li><%= link_to "Meus endereços", addresses_path, class: "hover:text-rose-600" %></li>
+      <li aria-hidden="true">›</li>
+      <li class="text-rose-600" aria-current="page"><%= current %></li>
+    <% else %>
+      <li class="text-rose-600" aria-current="page">Meus endereços</li>
+    <% end %>
+  </ol>
+</nav>

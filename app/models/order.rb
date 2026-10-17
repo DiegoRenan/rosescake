@@ -3,10 +3,9 @@ class Order < ApplicationRecord
   # "margin" is profit as a share of the selling price, "markup" a multiplier on
   # the cost. See Costing::OrderCost for why they are not interchangeable.
   PRICING_MODES = %w[margin markup].freeze
-  # The address is kept in the same fields on the order (`delivery_*`) and on
-  # the account's default (`address_*`, see User).
-  ADDRESS_FIELDS = %i[zip street number complement neighborhood city state instructions].freeze
-  DELIVERY_ATTRIBUTES = ADDRESS_FIELDS.map { |field| :"delivery_#{field}" }.freeze
+  # The order keeps its own copy of the address (`delivery_*`), taken from the
+  # form or a saved Address, so later edits to that Address leave it alone.
+  DELIVERY_ATTRIBUTES = Address::FIELDS.map { |field| :"delivery_#{field}" }.freeze
 
   belongs_to :user
   has_many :items, -> { ordered }, class_name: "OrderItem", dependent: :destroy, inverse_of: :order
@@ -22,15 +21,16 @@ class Order < ApplicationRecord
   # Complement and instructions are optional.
   validates :delivery_zip, :delivery_street, :delivery_number, :delivery_neighborhood,
             :delivery_city, :delivery_state, presence: true, on: :create
-  validates :delivery_zip, format: { with: /\A\d{8}\z/, message: "deve ter 8 números" }, allow_blank: true
-  validates :delivery_state, format: { with: /\A[A-Z]{2}\z/, message: "deve ser a sigla, como SP" }, allow_blank: true
+  validates :delivery_zip, format: { with: Address::ZIP_FORMAT, message: "deve ter 8 números" }, allow_blank: true
+  validates :delivery_state, format: { with: Address::STATE_FORMAT, message: "deve ser a sigla, como SP" }, allow_blank: true
 
-  # The CEP is typed as "12345-678" but stored as digits.
+  # Same normalising as Address, so a saved address and an order's copy compare equal.
   normalizes :delivery_zip, with: ->(zip) { zip.gsub(/\D/, "") }
   normalizes :delivery_state, with: ->(state) { state.strip.upcase }
+  normalizes :delivery_complement, :delivery_instructions, with: ->(value) { value.strip.presence }
 
-  # Asked at checkout: copy this address to the account as its default. Not a
-  # column, only carried from the form to Orders::PlaceOrder.
+  # Asked at checkout: keep this address in "Meus endereços" as the default.
+  # Not a column, only carried from the form to Orders::PlaceOrder.
   attribute :save_address, :boolean, default: false
 
   scope :recent, -> { order(created_at: :desc) }
@@ -98,15 +98,11 @@ class Order < ApplicationRecord
     DELIVERY_ATTRIBUTES.index_with { |attribute| self[attribute] }
   end
 
-  # The address as it goes on a label: street and number, neighbourhood and
-  # city, CEP. Empty for orders placed before checkout asked for one.
+  # The address as it goes on a label (Address#lines). Empty for orders placed
+  # before checkout asked for one.
   def delivery_address_lines
     return [] if delivery_street.blank?
 
-    [
-      [ "#{delivery_street}, #{delivery_number}", delivery_complement.presence ].compact.join(" — "),
-      "#{delivery_neighborhood} — #{delivery_city}/#{delivery_state}",
-      "CEP #{delivery_zip.to_s.sub(/\A(\d{5})(\d{3})\z/, '\\1-\\2')}"
-    ]
+    Address.new(Address::FIELDS.index_with { |field| self[:"delivery_#{field}"] }).lines
   end
 end

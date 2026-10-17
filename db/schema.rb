@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_17_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -41,6 +41,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_120000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "addresses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "zip", null: false
+    t.string "street", null: false
+    t.string "number", null: false
+    t.string "complement"
+    t.string "neighborhood", null: false
+    t.string "city", null: false
+    t.string "state", null: false
+    t.text "instructions"
+    t.boolean "default", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_addresses_on_user_id"
+    t.index ["user_id"], name: "index_addresses_on_user_id_default", unique: true, where: "\"default\""
   end
 
   create_table "admin_users", force: :cascade do |t|
@@ -311,14 +328,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_120000) do
     t.string "phone"
     t.string "theme"
     t.string "font_size"
-    t.string "address_zip"
-    t.string "address_street"
-    t.string "address_number"
-    t.string "address_complement"
-    t.string "address_neighborhood"
-    t.string "address_city"
-    t.string "address_state"
-    t.text "address_instructions"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -326,6 +335,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "addresses", "users"
   add_foreign_key "ingredients", "ingredient_categories", column: "category_id"
   add_foreign_key "measure_conversions", "ingredients"
   add_foreign_key "order_items", "orders"

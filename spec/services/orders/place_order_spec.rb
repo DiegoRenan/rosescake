@@ -27,11 +27,11 @@ RSpec.describe Orders::PlaceOrder do
 
   it "saves the address as the account's default only when asked" do
     described_class.call(cart: cart_with(create(:product)), user: user, params: params)
-    expect(user.reload).not_to be_default_address
+    expect(user.addresses).to be_empty
 
     described_class.call(cart: cart_with(create(:product)), user: user, params: params.merge(save_address: "1"))
-    expect(user.reload).to have_attributes(address_zip: "01310100", address_street: "Avenida Paulista",
-                                           address_city: "São Paulo", address_state: "SP")
+    expect(user.reload.default_address).to have_attributes(zip: "01310100", street: "Avenida Paulista",
+                                                           city: "São Paulo", state: "SP")
   end
 
   it "leaves out what left the menu and names it" do

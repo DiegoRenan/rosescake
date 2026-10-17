@@ -15,14 +15,15 @@ class OrdersController < ApplicationController
     @cart = current_cart
     # A returning customer does not retype who they are: the account first,
     # then the last order for an account created before it had a name. The
-    # address works the same way: the default saved on the account, else the
+    # address works the same way: the default from "Meus endereços", else the
     # last order's. With no default yet, offer to save this one.
     last = current_user.orders.recent.first
-    address = current_user.default_address? ? current_user.default_delivery_attributes : last&.delivery_attributes
+    default = current_user.default_address
     @order = Order.new(customer_name: current_user.name.presence || last&.customer_name,
                        customer_phone: current_user.phone.presence || last&.customer_phone,
-                       save_address: !current_user.default_address?,
-                       **address.to_h)
+                       save_address: default.nil?,
+                       **(default || last)&.delivery_attributes.to_h)
+    @addresses = current_user.addresses.default_first
   end
 
   def create
@@ -38,6 +39,7 @@ class OrdersController < ApplicationController
     else
       @order = result.order
       @cart = current_cart
+      @addresses = current_user.addresses.default_first
       render :new, status: :unprocessable_entity
     end
   end
