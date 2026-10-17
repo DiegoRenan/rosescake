@@ -1,0 +1,66 @@
+<% content_for :title, "#{@product.name} — Rosescake" %>
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <nav class="mb-6 text-sm text-stone-500" aria-label="Você está em">
+    <ol class="flex flex-wrap items-center gap-2">
+      <li><%= link_to "Cardápio", products_path, class: "hover:text-rose-600 transition-colors" %></li>
+      <li aria-hidden="true">›</li>
+      <li><%= link_to @product.category.name, products_path(category_id: @product.category_id),
+                class: "hover:text-rose-600 transition-colors" %></li>
+      <li aria-hidden="true">›</li>
+      <li class="text-stone-700 font-medium" aria-current="page"><%= @product.name %></li>
+    </ol>
+  </nav>
+
+  <div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
+    <div class="aspect-square overflow-hidden rounded-3xl bg-rose-50 shadow-sm">
+      <% if @product.image.attached? %>
+        <%= image_tag @product.image.variant(resize_to_fill: [800, 800]),
+              class: "w-full h-full object-cover", alt: @product.name %>
+      <% else %>
+        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-pink-100">
+          <span class="text-9xl opacity-40">🍬</span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex flex-col">
+      <p class="text-xs text-rose-500 font-medium uppercase tracking-wide mb-2">
+        <%= @product.category.name %>
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-stone-800 font-display mb-4"><%= @product.name %></h1>
+
+      <p class="flex items-baseline gap-3 mb-6">
+        <span class="text-2xl font-bold text-rose-600"><%= @product.formatted_price %></span>
+        <span class="text-sm text-stone-500"><%= @product.display_unit %></span>
+      </p>
+
+      <% if @product.description.present? %>
+        <div class="text-stone-600 leading-relaxed space-y-3 mb-8">
+          <%= simple_format @product.description %>
+        </div>
+      <% end %>
+
+      <div class="bg-surface rounded-2xl border border-rose-100 p-4 sm:p-6 max-w-md">
+        <%= render "products/add_to_cart_form", product: @product %>
+      </div>
+
+      <p class="mt-6 text-xs text-stone-500">
+        Imagens ilustrativas. Por serem feitos à mão, nossos produtos podem variar na cor, no acabamento e nos detalhes.
+      </p>
+
+      <%= link_to "← Voltar ao cardápio", products_path,
+            class: "mt-6 inline-flex items-center min-h-11 text-sm font-medium text-rose-600 hover:text-rose-700 self-start" %>
+    </div>
+  </div>
+
+  <% if @related.any? %>
+    <section class="mt-16" aria-labelledby="related-heading">
+      <h2 id="related-heading" class="text-2xl font-bold text-stone-800 font-display mb-6">Recomendamos</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <% @related.each do |product| %>
+          <%= render "products/product_card", product: product %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

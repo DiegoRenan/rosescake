@@ -1,0 +1,34 @@
+<% if product.by_weight? %>
+  <%= render "products/weight_form", product: product %>
+<% else %>
+<%# Add to cart form with Stimulus quantity counter %>
+<%= form_with url: cart_items_path, method: :post,
+      data: { controller: "add-to-cart", turbo_stream: true,
+              action: "turbo:submit-end->add-to-cart#added" } do |f| %>
+  <%= f.hidden_field :product_id, value: product.id %>
+  <div class="flex items-center gap-2">
+    <div class="flex items-center border border-rose-200 rounded-full overflow-hidden">
+      <button type="button"
+              class="min-w-11 min-h-11 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500"
+              data-action="click->add-to-cart#decrement"
+              aria-label="Diminuir quantidade">−</button>
+      <input type="number"
+             name="quantity"
+             aria-label="Quantidade"
+             class="w-12 text-center text-sm font-medium border-0 outline-none bg-transparent"
+             value="<%= product.min_quantity %>"
+             min="<%= product.min_quantity %>"
+             data-add-to-cart-target="quantity"
+             data-min-value="<%= product.min_quantity %>">
+      <button type="button"
+              class="min-w-11 min-h-11 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500"
+              data-action="click->add-to-cart#increment"
+              aria-label="Aumentar quantidade">+</button>
+    </div>
+    <button type="submit"
+            class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+      Adicionar
+    </button>
+  </div>
+<% end %>
+<% end %>

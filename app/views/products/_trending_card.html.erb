@@ -1,5 +1,5 @@
 <%# Compact showcase card for the trending products row (dark theme). %>
-<%= link_to products_path(category_id: product.category_id), class: "group block" do %>
+<%= link_to product_path(product), class: "group block" do %>
   <div class="aspect-square overflow-hidden rounded-2xl bg-rose-50 shadow-sm group-hover:shadow-md transition-shadow">
     <% if product.image.attached? %>
       <%= image_tag product.image.variant(resize_to_fill: [400, 400]),

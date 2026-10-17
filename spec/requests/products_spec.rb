@@ -84,5 +84,67 @@ RSpec.describe "Products" do
       expect(page.at_css("h1").text).to eq("Cardápio")
       expect(page.at_css("nav[aria-label=Categorias] a[aria-current=page]").text).to eq("Todos")
     end
+
+    it "links each card's name to its product page" do
+      product = create(:product, name: "Bolo Matilda")
+
+      get products_path
+
+      link = Nokogiri::HTML(response.body).at_css("h3 a[href='#{product_path(product)}']")
+      expect(link.text.strip).to eq("Bolo Matilda")
+    end
+  end
+
+  describe "GET /products/:id" do
+    it "shows the product with its full description and price" do
+      product = create(:product, name: "Bolo Matilda", description: "Massa de chocolate e recheio de brigadeiro.", price: 120)
+
+      get product_path(product)
+
+      expect(response).to have_http_status(:success)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("h1").text).to eq("Bolo Matilda")
+      expect(page.at_css("title").text).to eq("Bolo Matilda — Rosescake")
+      expect(response.body).to include("Massa de chocolate e recheio de brigadeiro.", Product.new(price: 120).formatted_price)
+    end
+
+    it "is not found for an inactive product" do
+      product = create(:product, active: false)
+
+      get product_path(product)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is not found for an archived product" do
+      product = create(:product, archived_at: Time.current)
+
+      get product_path(product)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "asks for a weight and the acknowledgement on a cake sold by the kg" do
+      cake = create(:product, :by_weight)
+
+      get product_path(cake)
+
+      html = Nokogiri::HTML(response.body)
+      expect(html.at_css("select#weight_#{cake.id}[required]")).to be_present
+      expect(html.at_css("input#weight_acknowledged_#{cake.id}[required]")).to be_present
+    end
+
+    it "recommends other products of the same category only" do
+      category = create(:category)
+      product = create(:product, category: category, name: "Bolo Matilda")
+      sibling = create(:product, category: category, name: "Bolo Alpino")
+      other = create(:product, name: "Coxinha")
+
+      get product_path(product)
+
+      related = Nokogiri::HTML(response.body).css("section[aria-labelledby=related-heading] h3").map { |h| h.text.strip }
+      expect(related).to eq([ sibling.name ])
+      expect(related).not_to include(other.name, product.name)
+    end
   end
 end
