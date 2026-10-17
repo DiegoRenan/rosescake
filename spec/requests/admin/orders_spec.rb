@@ -33,6 +33,17 @@ RSpec.describe "Admin::Orders" do
       )
     end
 
+    it "lists only the open orders without an event date, from the calendar" do
+      create(:order, status: "pending", event_date: nil, user: create(:user, email: "semdata@example.com"))
+      create(:order, status: "pending", event_date: Date.current, user: create(:user, email: "comdata@example.com"))
+      create(:order, status: "confirmed", event_date: nil, user: create(:user, email: "confirmada@example.com"))
+
+      get admin_orders_path(undated: 1)
+
+      expect(response.body).to include("semdata@example.com", "sem data do evento")
+      expect(response.body).not_to include("comdata@example.com", "confirmada@example.com")
+    end
+
     it "says so when no order has that status" do
       create(:order, status: "confirmed")
 

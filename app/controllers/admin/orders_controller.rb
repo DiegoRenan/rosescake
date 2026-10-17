@@ -8,6 +8,9 @@ module Admin
       @status_filter = params[:status].presence_in(Order::STATUSES)
       @orders = policy_scope(Order).includes(:user).recent
       @orders = @orders.where(status: @status_filter) if @status_filter
+      # `?undated=1` comes from the calendar's "sem data do evento" notice.
+      @undated = params[:undated].present?
+      @orders = @orders.undated_open if @undated
     end
 
     def show

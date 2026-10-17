@@ -90,7 +90,7 @@ RSpec.describe "Admin::Calendars" do
       get admin_calendar_path(month: "2027-12")
 
       summary = Nokogiri::HTML(response.body).at_css("#calendar-month-summary").text.squish
-      expect(summary).to eq("4 encomendas para entregar 2 confirmadas 2 pendentes")
+      expect(summary).to eq("4 encomendas para entregar 2 confirmadas 2 pendentes Esconder orçamentos")
       day = month_grid.at_css("a[href='#{admin_calendar_path(date: "2027-12-18")}']").parent
       expect(day.at_css("span[title]").text).to eq("3")
     end
@@ -132,6 +132,67 @@ RSpec.describe "Admin::Calendars" do
         page = Nokogiri::HTML(response.body)
         expect(page.at_css("h1").text).to eq("Outubro de 2026")
         expect(page.at_css("#calendar-selected-day")).to be_nil
+      end
+    end
+
+    describe "pedidos de orçamento" do
+      it "shows them apart on their event date, leaving cancelled ones out" do
+        inquiry = create(:inquiry, name: "Beatriz", event_date: Date.new(2026, 10, 24))
+        create(:inquiry, name: "Desistiu", status: "cancelled", event_date: Date.new(2026, 10, 24))
+
+        get admin_calendar_path(month: "2026-10")
+
+        chip = month_grid.at_css("a[href='#{admin_inquiry_path(inquiry)}']")
+        expect(chip.text).to eq("Orçamento · Beatriz")
+        expect(chip["class"]).to include("border-dashed")
+        expect(response.body).not_to include("Desistiu")
+        expect(Nokogiri::HTML(response.body).at_css("#calendar-month-summary").text.squish).to include("1 orçamento em aberto")
+      end
+
+      it "lists them under the picked day, after its deliveries" do
+        create(:inquiry, name: "Beatriz", event_date: Date.new(2026, 10, 24))
+
+        get admin_calendar_path(date: "2026-10-24")
+
+        day = Nokogiri::HTML(response.body).at_css("#calendar-selected-day").text.squish
+        expect(day).to include("Nenhuma entrega agendada para este dia. Há pedido de orçamento para ele", "Pedidos de orçamento", "Beatriz")
+      end
+
+      it "hides them for the session when asked" do
+        create(:inquiry, name: "Beatriz", event_date: Date.new(2026, 10, 24))
+
+        get admin_calendar_path(month: "2026-10", inquiries: "hide")
+        expect(response.body).not_to include("Orçamento · Beatriz")
+        expect(response.body).to include("Mostrar orçamentos")
+
+        get admin_calendar_path(month: "2026-10")
+        expect(response.body).not_to include("Orçamento · Beatriz")
+
+        get admin_calendar_path(month: "2026-10", inquiries: "show")
+        expect(response.body).to include("Orçamento · Beatriz")
+      end
+    end
+
+    describe "orders without an event date" do
+      it "warns about the open ones and links to them" do
+        create_list(:order, 2, status: "pending", event_date: nil)
+        create(:order, status: "contacted", event_date: nil)
+        create(:order, status: "confirmed", event_date: nil)
+        create(:order, status: "cancelled", event_date: nil)
+
+        get admin_calendar_path
+
+        notice = Nokogiri::HTML(response.body).at_css("#calendar-undated")
+        expect(notice.text.squish).to start_with("3 encomendas em aberto estão sem data do evento")
+        expect(notice.at_css("a")["href"]).to eq(admin_orders_path(undated: 1))
+      end
+
+      it "says nothing when every open order has a date" do
+        create(:order, status: "pending", event_date: Date.current)
+
+        get admin_calendar_path
+
+        expect(Nokogiri::HTML(response.body).at_css("#calendar-undated")).to be_nil
       end
     end
 

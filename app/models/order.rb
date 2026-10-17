@@ -38,6 +38,9 @@ class Order < ApplicationRecord
   # (or not set yet). Past: cancelled, or the event already happened.
   scope :in_progress, -> { where.not(status: "cancelled").where("event_date IS NULL OR event_date >= ?", Date.current) }
   scope :past, -> { where(status: "cancelled").or(where(event_date: ...Date.current)) }
+  # Not settled yet and with no event date: on no day of the admin calendar.
+  # Confirmed ones are left out, since nothing marks an order as delivered.
+  scope :undated_open, -> { where(event_date: nil, status: %w[pending contacted]) }
 
   def self.from_cart(cart, user, params)
     settings = SiteSetting.instance

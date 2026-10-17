@@ -12,6 +12,13 @@
   <% end %>
 </div>
 
+<% if @undated %>
+  <p class="mb-4 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+    Mostrando só as encomendas pendentes ou contatadas sem data do evento.
+    <%= link_to "Ver todas", admin_orders_path, class: "inline-flex items-center min-h-11 font-medium text-rose-600 hover:text-rose-700" %>
+  </p>
+<% end %>
+
 <div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
   <% if @orders.any? %>
     <%# As on the product list, the customer's name is stretched over the whole
