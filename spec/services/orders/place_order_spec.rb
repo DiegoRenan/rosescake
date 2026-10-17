@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Orders::PlaceOrder do
   # An account from before sign up asked for a name and phone.
   let(:user) { create(:user).tap { |user| user.update_columns(name: nil, phone: nil) } }
-  let(:params) { { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", event_date: "2026-12-20" } }
+  let(:params) { { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", delivery_address: "Rua das Flores, 123", event_date: "2026-12-20" } }
 
   def cart_with(*products)
     Cart.new.tap { |cart| products.each { |product| cart.add(product, product.min_quantity) } }

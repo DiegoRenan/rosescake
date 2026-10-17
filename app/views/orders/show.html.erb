@@ -8,6 +8,12 @@
     </div>
 
     <div class="bg-surface rounded-2xl border border-rose-100 p-6 space-y-4">
+      <% if @order.delivery_address.present? %>
+        <div>
+          <p class="text-sm text-stone-500">Endereço de entrega</p>
+          <p class="font-medium text-stone-800 whitespace-pre-line"><%= @order.delivery_address %></p>
+        </div>
+      <% end %>
       <div>
         <p class="text-sm text-stone-500">Data do evento</p>
         <p class="font-medium text-stone-800"><%= @order.event_date ? l(@order.event_date) : "—" %></p>

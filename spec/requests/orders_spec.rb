@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Orders" do
   let(:order_params) do
-    { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", message: "Para uma festa", event_date: "2026-07-15" } }
+    { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", delivery_address: "Rua das Flores, 123", message: "Para uma festa", event_date: "2026-07-15" } }
   end
 
   def add_to_cart(product)
@@ -56,7 +56,8 @@ RSpec.describe "Orders" do
     it "falls back to the last order for an account without a name or phone" do
       user = create(:user)
       user.update_columns(name: nil, phone: nil)
-      create(:order, user: user, customer_name: "Ana Souza", customer_phone: "(11) 98765-4321")
+      create(:order, user: user, customer_name: "Ana Souza", customer_phone: "(11) 98765-4321",
+                     delivery_address: "Rua das Flores, 123")
       sign_in user
 
       get new_order_path
@@ -64,6 +65,7 @@ RSpec.describe "Orders" do
       form = Nokogiri::HTML(response.body)
       expect(form.at_css("input[name='order[customer_name]']")["value"]).to eq("Ana Souza")
       expect(form.at_css("input[name='order[customer_phone]']")["value"]).to eq("(11) 98765-4321")
+      expect(form.at_css("textarea[name='order[delivery_address]']").text.strip).to eq("Rua das Flores, 123")
     end
   end
 
@@ -83,6 +85,7 @@ RSpec.describe "Orders" do
         expect(order.cart_summary).to include(product.name)
         expect(order.customer_name).to eq("Ana Souza")
         expect(order.customer_phone).to eq("(11) 98765-4321")
+        expect(order.delivery_address).to eq("Rua das Flores, 123")
         expect(user.reload.phone).to eq("(11) 98765-4321")
         expect(response).to redirect_to(orders_path)
 
@@ -223,6 +226,20 @@ RSpec.describe "Orders" do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("Nome não pode ficar em branco")
+      end
+    end
+
+    context "without a delivery address" do
+      it "re-renders the form with the error" do
+        sign_in create(:user)
+        add_to_cart(create(:product))
+
+        expect {
+          post orders_path, params: { order: order_params[:order].merge(delivery_address: "") }
+        }.not_to change(Order, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Endereço de entrega não pode ficar em branco")
       end
     end
 

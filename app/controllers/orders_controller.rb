@@ -14,10 +14,12 @@ class OrdersController < ApplicationController
     save_cart if current_cart.drop_unavailable_items.any?
     @cart = current_cart
     # A returning customer does not retype who they are: the account first,
-    # then the last order for an account created before it had a name.
+    # then the last order for an account created before it had a name. The
+    # address only lives on orders, so it always comes from the last one.
     last = current_user.orders.recent.first
     @order = Order.new(customer_name: current_user.name.presence || last&.customer_name,
-                       customer_phone: current_user.phone.presence || last&.customer_phone)
+                       customer_phone: current_user.phone.presence || last&.customer_phone,
+                       delivery_address: last&.delivery_address)
   end
 
   def create
@@ -48,7 +50,7 @@ class OrdersController < ApplicationController
   end
 
   def order_params
-    params.require(:order).permit(:customer_name, :customer_phone, :message, :event_date)
+    params.require(:order).permit(:customer_name, :customer_phone, :delivery_address, :message, :event_date)
   end
 
   def require_confirmed_email

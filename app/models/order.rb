@@ -14,6 +14,8 @@ class Order < ApplicationRecord
   # Only on create: orders placed before checkout asked for a name have none,
   # and the admin still has to move them through the statuses.
   validates :customer_name, presence: true, on: :create
+  # Same reason: orders from before checkout asked where to deliver have none.
+  validates :delivery_address, presence: true, on: :create
 
   scope :recent, -> { order(created_at: :desc) }
 
@@ -25,6 +27,7 @@ class Order < ApplicationRecord
       user:           user,
       customer_name:  params[:customer_name],
       customer_phone: params[:customer_phone].presence,
+      delivery_address: params[:delivery_address],
       message:        params[:message],
       event_date:     params[:event_date],
       cart_summary:   cart.to_summary_text,

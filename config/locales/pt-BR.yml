@@ -156,6 +156,7 @@ pt-BR:
       order:
         customer_name: Nome
         customer_phone: Telefone
+        delivery_address: Endereço de entrega
         status: Status
         event_date: Data do evento
         message: Mensagem
