@@ -1,0 +1,89 @@
+<%# The address fields of checkout (`prefix: "delivery_"` on an Order) and of
+    "Meus endereços" (no prefix, on an Address). Typing the CEP fills street,
+    neighbourhood, city and state (cep-lookup); city and state start locked and
+    unlock when the CEP is not found. `default_field` is the "Tornar este o meu
+    endereço padrão" checkbox; `saved`, the customer's addresses to pick from. %>
+<% saved = local_assigns.fetch(:saved, []) %>
+<% input_class = "w-full px-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent placeholder:text-stone-400 read-only:bg-stone-100 read-only:text-stone-600" %>
+<% label_class = "block text-sm font-medium text-stone-700 mb-1.5" %>
+<% field = ->(name, target = nil) { { address_field: name, cep_lookup_target: target }.compact } %>
+
+<div class="space-y-4" data-controller="cep-lookup">
+  <% if saved.size > 1 %>
+    <div>
+      <label for="saved_address" class="<%= label_class %>">Usar um endereço salvo</label>
+      <select id="saved_address" data-action="cep-lookup#choose" class="<%= input_class %> bg-surface">
+        <option value="">Escolha um endereço…</option>
+        <% saved.each do |address| %>
+          <option value="<%= address.id %>" data-address="<%= address.slice(*Address::FIELDS).to_json %>">
+            <%= address.lines.first %> — <%= address.neighborhood %><%= " (padrão)" if address.default? %>
+          </option>
+        <% end %>
+      </select>
+    </div>
+  <% end %>
+
+  <div class="sm:w-1/2">
+    <%= f.label :"#{prefix}zip", "CEP", class: label_class %>
+    <%= f.text_field :"#{prefix}zip", required: true, inputmode: "numeric", autocomplete: "postal-code",
+          maxlength: 9, placeholder: "Ex. 12345-678", class: input_class,
+          data: field.(:zip, "zip").merge(action: "input->cep-lookup#input") %>
+    <p class="mt-1.5 text-sm text-stone-500 empty:hidden" data-cep-lookup-target="message" aria-live="polite"></p>
+  </div>
+
+  <div>
+    <%= f.label :"#{prefix}street", "Endereço", class: label_class %>
+    <%= f.text_field :"#{prefix}street", required: true, autocomplete: "address-line1",
+          placeholder: "Rua, avenida…", class: input_class, data: field.(:street, "street") %>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :"#{prefix}number", "Número da residência", class: label_class %>
+      <%= f.text_field :"#{prefix}number", required: true, placeholder: "Número da casa",
+            class: input_class, data: field.(:number, "number") %>
+    </div>
+    <div>
+      <%= f.label :"#{prefix}complement", class: label_class do %>
+        Complemento <span class="font-normal text-stone-500">(opcional)</span>
+      <% end %>
+      <%= f.text_field :"#{prefix}complement", autocomplete: "address-line2",
+            placeholder: "Apartamento, bloco, andar…", class: input_class, data: field.(:complement) %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :"#{prefix}neighborhood", "Bairro", class: label_class %>
+    <%= f.text_field :"#{prefix}neighborhood", required: true, class: input_class,
+          data: field.(:neighborhood, "neighborhood") %>
+  </div>
+
+  <div class="grid grid-cols-[1fr_6rem] gap-4">
+    <div>
+      <%= f.label :"#{prefix}city", "Cidade", class: label_class %>
+      <%= f.text_field :"#{prefix}city", required: true, readonly: true, autocomplete: "address-level2",
+            placeholder: "Preenchida pelo CEP", class: input_class, data: field.(:city, "city") %>
+    </div>
+    <div>
+      <%= f.label :"#{prefix}state", "Estado", class: label_class %>
+      <%= f.text_field :"#{prefix}state", required: true, readonly: true, autocomplete: "address-level1",
+            maxlength: 2, placeholder: "UF", class: "#{input_class} uppercase", data: field.(:state, "state") %>
+    </div>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+    <%= f.check_box default_field, class: "size-4 rounded border-stone-300 text-rose-600 focus:ring-rose-400" %>
+    Tornar este o meu endereço padrão
+  </label>
+
+  <details class="group" data-cep-lookup-target="instructions" <%= "open" if f.object[:"#{prefix}instructions"].present? %>>
+    <summary class="inline-flex items-center gap-1 min-h-11 cursor-pointer text-sm font-medium text-rose-600 hover:text-rose-700 list-none [&::-webkit-details-marker]:hidden">
+      Adicionar instruções de entrega <span class="font-normal text-stone-500">(opcional)</span>
+      <span class="transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+    </summary>
+    <%= f.label :"#{prefix}instructions", "Instruções de entrega", class: "sr-only" %>
+    <%= f.text_area :"#{prefix}instructions", rows: 3,
+          placeholder: "Portaria, ponto de referência, melhor horário…",
+          class: "#{input_class} mt-2 resize-none", data: field.(:instructions) %>
+  </details>
+</div>

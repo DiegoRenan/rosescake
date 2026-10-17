@@ -29,7 +29,7 @@ RSpec.describe "Shop navigation" do
 
     expect(phone_menu(response.body)).to eq(desktop_menu(response.body).drop(1))
     menu = Nokogiri::HTML(response.body).at_css("#shop-mobile-nav")
-    expect(phone_menu(response.body)).to include(orders_path, edit_user_registration_path)
+    expect(phone_menu(response.body)).to include(orders_path, account_path)
     expect(menu.at_css("form[action='#{destroy_user_session_path}'] button").text).to eq("Sair")
   end
 

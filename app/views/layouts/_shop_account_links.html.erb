@@ -5,7 +5,7 @@
 <% end %>
 <% if user_signed_in? %>
   <%= link_to "Minhas Encomendas", orders_path, class: link_class %>
-  <%= link_to "Minha conta", edit_user_registration_path, class: link_class %>
+  <%= link_to "Minha conta", account_path, class: link_class %>
   <%= button_to "Sair", destroy_user_session_path, method: :delete, class: "#{link_class} cursor-pointer" %>
 <% else %>
   <%= link_to "Entrar", new_user_session_path, class: link_class %>

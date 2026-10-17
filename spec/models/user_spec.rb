@@ -39,8 +39,33 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#save_address_from" do
+    let(:user) { create(:user) }
+
+    it "adds the order's address as the default" do
+      create(:address, user: user, street: "Rua Augusta")
+
+      user.save_address_from(build(:order, delivery_street: "Avenida Paulista", delivery_complement: "Apto 42"))
+
+      expect(user.reload.default_address).to have_attributes(street: "Avenida Paulista", complement: "Apto 42")
+      expect(user.addresses.count).to eq(2)
+    end
+
+    it "reuses an address already saved instead of adding it again" do
+      saved = create(:address, user: user)
+      create(:address, user: user, street: "Rua Augusta", default: true)
+
+      user.save_address_from(build(:order, delivery_complement: "", delivery_instructions: "Portaria 24h"))
+
+      expect(user.addresses.count).to eq(2)
+      expect(user.reload.default_address).to eq(saved)
+      expect(saved.reload.instructions).to eq("Portaria 24h")
+    end
+  end
+
   describe "associations" do
     it { is_expected.to have_many(:orders).dependent(:destroy) }
+    it { is_expected.to have_many(:addresses).dependent(:delete_all) }
   end
 
   describe "confirmable" do

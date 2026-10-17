@@ -72,7 +72,8 @@ RSpec.describe "Orders" do
     end
 
     it "fills in the address from the account's default before the last order's" do
-      user = create(:user, address_zip: "01310100", address_street: "Avenida Paulista", address_city: "São Paulo")
+      user = create(:user)
+      create(:address, user: user, street: "Avenida Paulista", city: "São Paulo")
       create(:order, user: user, delivery_street: "Rua das Flores")
       sign_in user
 
@@ -82,6 +83,18 @@ RSpec.describe "Orders" do
       expect(form.at_css("input[name='order[delivery_street]']")["value"]).to eq("Avenida Paulista")
       expect(form.at_css("input[name='order[delivery_city]']")["value"]).to eq("São Paulo")
       expect(form.at_css("input[type=checkbox][name='order[save_address]']")["checked"]).to be_nil
+    end
+
+    it "offers the saved addresses to pick from when there are several" do
+      user = create(:user)
+      create(:address, user: user, street: "Avenida Paulista")
+      create(:address, user: user, street: "Rua Augusta")
+      sign_in user
+
+      get new_order_path
+
+      options = Nokogiri::HTML(response.body).css("#saved_address option").map(&:text).map(&:squish)
+      expect(options).to include("Avenida Paulista, 1000 — Bela Vista (padrão)", "Rua Augusta, 1000 — Bela Vista")
     end
 
     it "offers to save the address when the account has no default yet" do

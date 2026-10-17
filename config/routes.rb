@@ -16,6 +16,12 @@ Rails.application.routes.draw do
     # "Pedir de novo": puts the order's items back in the cart.
     resource :repeat, only: [ :create ], controller: "order_repeats"
   end
+  # "Minha conta": a hub with links to the customer's orders, details and addresses.
+  resource :account, only: :show
+  # "Meus endereços". `default` makes one the address checkout starts from.
+  resources :addresses, except: :show do
+    patch :default, on: :member
+  end
   # Bolo personalizado: pedido de orçamento, sem precisar de conta.
   resources :inquiries, only: [ :new, :create ]
 

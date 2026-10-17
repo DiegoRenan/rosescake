@@ -3,9 +3,12 @@ import { Controller } from "@hotwired/stimulus"
 // Fills the delivery address from the CEP, through ViaCEP. City and state are
 // locked while they come from the lookup; when the CEP is not found or ViaCEP
 // cannot be reached they unlock, so the customer can still type them. The
-// server validates the result either way (Order).
+// server validates the result either way (Order, Address).
+//
+// At checkout, "Usar um endereço salvo" fills every field from one of the
+// customer's addresses instead (`choose`).
 export default class extends Controller {
-  static targets = ["zip", "street", "number", "neighborhood", "city", "state", "message"]
+  static targets = ["zip", "street", "number", "neighborhood", "city", "state", "message", "instructions"]
 
   connect() {
     this.format()
@@ -17,6 +20,23 @@ export default class extends Controller {
   input() {
     this.format()
     if (this.zipDigits.length === 8 && this.zipDigits !== this.lastLookup) this.lookup()
+  }
+
+  // A saved address was picked: its fields, by their `data-address-field`.
+  choose(event) {
+    const json = event.target.selectedOptions[0]?.dataset.address
+    if (!json) return
+
+    const address = JSON.parse(json)
+    for (const [name, value] of Object.entries(address)) {
+      const input = this.element.querySelector(`[data-address-field="${name}"]`)
+      if (input) input.value = value ?? ""
+    }
+    this.format()
+    this.lastLookup = this.zipDigits
+    this.lock()
+    this.say("")
+    if (address.instructions) this.instructionsTarget.open = true
   }
 
   async lookup() {

@@ -8,6 +8,9 @@ class User < ApplicationRecord
   include FontSizePreference
 
   has_many :orders, dependent: :destroy
+  # delete_all: destroying them one by one would hand the default around first.
+  has_many :addresses, dependent: :delete_all
+  has_one :default_address, -> { where(default: true) }, class_name: "Address", inverse_of: :user
 
   # Required at sign-up and never cleared afterwards, but an account created
   # before the name was asked can still change its password without one.
@@ -21,17 +24,11 @@ class User < ApplicationRecord
     save if changed?
   end
 
-  def default_address?
-    address_street.present?
-  end
-
-  # The default address in the order's field names, to pre-fill checkout.
-  def default_delivery_attributes
-    Order::ADDRESS_FIELDS.to_h { |field| [ :"delivery_#{field}", self[:"address_#{field}"] ] }
-  end
-
-  # "Tornar este o meu endereço padrão" at checkout.
+  # "Tornar este o meu endereço padrão" at checkout: the address becomes the
+  # default, reusing the saved one when it is already there.
   def save_address_from(order)
-    update(Order::ADDRESS_FIELDS.to_h { |field| [ :"address_#{field}", order[:"delivery_#{field}"] ] })
+    fields = Address::FIELDS.excluding(:instructions).index_with { |field| order[:"delivery_#{field}"] }
+    address = addresses.find_or_initialize_by(fields)
+    address.update(instructions: order.delivery_instructions, default: true)
   end
 end
