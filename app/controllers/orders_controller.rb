@@ -3,11 +3,12 @@ class OrdersController < ApplicationController
   before_action :require_confirmed_email, only: %i[new create]
 
   def index
-    @orders = current_user.orders.recent
+    # Each card shows its items with the product's photo.
+    @orders = current_user.orders.recent.includes(items: { product: { image_attachment: :blob } })
   end
 
   def show
-    @order = current_user.orders.find(params[:id])
+    @order = current_user.orders.includes(items: { product: { image_attachment: :blob } }).find(params[:id])
   end
 
   def new

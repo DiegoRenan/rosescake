@@ -311,12 +311,82 @@ RSpec.describe "Orders" do
     it "lists only the current user's orders" do
       user = create(:user)
       own = create(:order, user: user)
-      create(:order)
+      other = create(:order)
       sign_in user
 
       get orders_path
 
-      expect(response.body).to include("Encomenda ##{own.id}")
+      expect(response.body).to include(%(href="#{order_path(own)}"))
+      expect(response.body).not_to include(%(href="#{order_path(other)}"))
+    end
+
+    it "shows what was ordered and what the status means" do
+      user = create(:user)
+      order = create(:order, user: user, status: "confirmed", event_date: Date.new(2026, 10, 24))
+      create(:order_item, order: order, product_name: "Bolo de Morango", quantity: 2)
+      create(:order_item, order: order, product_name: "Bolo de Abacaxi", weight: 1.5, position: 1)
+      sign_in user
+
+      get orders_path
+
+      card = Nokogiri::HTML(response.body).at_css("a[href='#{order_path(order)}']").text.squish
+      expect(card).to include("Confirmada para 24 de outubro de 2026", "2x Bolo de Morango", "1x Bolo de Abacaxi · 1,5 kg")
+    end
+
+    it "counts the items beyond the first three" do
+      user = create(:user)
+      order = create(:order, user: user)
+      5.times { |i| create(:order_item, order: order, product_name: "Item #{i}", position: i) }
+      sign_in user
+
+      get orders_path
+
+      expect(response.body).to include("Item 2", "e mais 2 itens")
+      expect(response.body).not_to include("Item 3")
+    end
+  end
+
+  describe "GET /orders/:id" do
+    let(:user) { create(:user) }
+
+    before { sign_in user }
+
+    it "shows the status in a sentence and each item with its price" do
+      order = create(:order, user: user, status: "pending")
+      create(:order_item, order: order, product_name: "Bolo de Morango", quantity: 2, unit_price: "45.00")
+      create(:order_item, order: order, product_name: "Bolo de Abacaxi", weight: 1.5, unit_price: "80.00", position: 1)
+
+      get order_path(order)
+
+      page = Nokogiri::HTML(response.body).text.squish
+      expect(page).to include("Encomenda recebida", "Vamos entrar em contato")
+      expect(page).to include("Bolo de Morango", "2x R$ 45,00", "R$ 90,00")
+      expect(page).to include("Bolo de Abacaxi", "1x 1,5 kg · R$ 80,00/kg", "R$ 120,00")
+    end
+
+    it "does not show another customer's order" do
+      get order_path(create(:order))
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "opens a WhatsApp chat about the order when the shop has a number" do
+      SiteSetting.instance.update!(whatsapp: "(11) 98765-4321")
+      order = create(:order, user: user)
+
+      get order_path(order)
+
+      link = Nokogiri::HTML(response.body).at_css("a[href^='https://wa.me/5511987654321']")
+      expect(link.text).to eq("Falar sobre esta encomenda")
+      expect(link["href"]).to include("encomenda%20n%C2%BA%20#{order.id}")
+    end
+
+    it "leaves the WhatsApp button out without a number" do
+      SiteSetting.instance.update!(whatsapp: "")
+
+      get order_path(create(:order, user: user))
+
+      expect(response.body).not_to include("Falar sobre esta encomenda")
     end
   end
 end

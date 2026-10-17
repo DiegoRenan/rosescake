@@ -1,0 +1,30 @@
+module OrdersHelper
+  # What the status means for the customer, in a sentence: the headline of an
+  # order on "Minhas encomendas", with a line on what happens next.
+  def order_headline(order)
+    case order.status
+    when "pending"
+      [ "Encomenda recebida", "Vamos entrar em contato para confirmar os detalhes." ]
+    when "contacted"
+      [ "Combinando os detalhes", "Já falamos com você; falta confirmar a encomenda." ]
+    when "confirmed"
+      [ order.event_date ? "Confirmada para #{l(order.event_date, format: :long)}" : "Encomenda confirmada",
+        "Está tudo certo, é só aguardar." ]
+    when "cancelled"
+      [ "Encomenda cancelada", nil ]
+    end
+  end
+
+  # "2x Bolo de Morango" and, for one sold by weight, "1,5 kg".
+  def order_item_label(item)
+    label = "#{item.quantity}x #{item.product_name}"
+    item.by_weight? ? "#{label} · #{Cart.format_kg(item.weight)} kg" : label
+  end
+
+  # The shop's WhatsApp with a first message naming the order, or nil when no
+  # number is set in Configurações > Contato.
+  def order_whatsapp_url(order)
+    url = whatsapp_url(SiteSetting.instance.whatsapp)
+    url && "#{url}?text=#{ERB::Util.url_encode("Olá! Quero falar sobre a encomenda nº #{order.id}.")}"
+  end
+end

@@ -1,0 +1,10 @@
+<%# The product's photo for an order item, or the cake placeholder when it has
+    none (or the product is gone). Decorative: the item's name sits beside it. %>
+<span class="<%= local_assigns.fetch(:size, "size-14") %> shrink-0 rounded-xl overflow-hidden bg-rose-50" aria-hidden="true">
+  <% if item.product&.image&.attached? %>
+    <%= image_tag item.product.image.variant(resize_to_fill: [ 160, 160 ]),
+          class: "size-full object-cover", alt: "", loading: "lazy" %>
+  <% else %>
+    <span class="size-full flex items-center justify-center bg-gradient-to-br from-rose-50 to-pink-100 text-2xl opacity-40">🎂</span>
+  <% end %>
+</span>
