@@ -366,7 +366,7 @@ RSpec.describe "Orders" do
 
       get orders_path
 
-      card = Nokogiri::HTML(response.body).at_css("a[href='#{order_path(order)}']").text.squish
+      card = Nokogiri::HTML(response.body).at_css("article:has(a[href='#{order_path(order)}'])").text.squish
       expect(card).to include("Confirmada para 24 de outubro de 2026", "2x Bolo de Morango", "1x Bolo de Abacaxi · 1,5 kg")
     end
 
@@ -378,9 +378,24 @@ RSpec.describe "Orders" do
 
       get orders_path
 
-      header = Nokogiri::HTML(response.body).at_css("a[href='#{order_path(order)}'] dl").text.squish
+      header = Nokogiri::HTML(response.body).at_css("article:has(a[href='#{order_path(order)}']) dl").text.squish
       expect(header).to include("Evento 24/10/2026", "Total R$ 150,00",
                                 "Entregar em Rua Augusta, 500 — Consolação", "Encomenda Nº #{order.id}")
+    end
+
+    it "offers to order again from the list, except for orders without items" do
+      user = create(:user)
+      with_items = create(:order, user: user)
+      create(:order_item, order: with_items)
+      without_items = create(:order, user: user)
+      sign_in user
+
+      get orders_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("article:has(a[href='#{order_path(with_items)}']) form[action='#{order_repeat_path(with_items)}'] button").text)
+        .to eq("Pedir de novo")
+      expect(page.at_css("article:has(a[href='#{order_path(without_items)}']) form")).to be_nil
     end
 
     it "counts the items beyond the first three" do

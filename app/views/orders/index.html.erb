@@ -11,8 +11,10 @@
           <%# Up to three items with their photos; the rest are counted. Orders
               from before structured items have only the summary text. %>
           <% shown = order.items.first(3) %>
-          <%= link_to order_path(order),
-                class: "block bg-surface rounded-2xl border border-rose-100 hover:border-rose-300 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" do %>
+          <%# The headline link is stretched over the whole card (after:inset-0),
+              so a tap anywhere opens the order; "Pedir de novo" sits above it
+              (relative z-10) and works on its own. %>
+          <article class="relative bg-surface rounded-2xl border border-rose-100 hover:border-rose-300 transition-colors overflow-hidden">
             <%# Header strip, as on Amazon's orders: when, for when, how much,
                 where to and which order, before what is in it. %>
             <dl class="grid grid-cols-2 sm:grid-cols-[auto_auto_auto_1fr_auto] gap-x-6 gap-y-3 px-5 py-3 bg-rose-50/60 border-b border-rose-100 text-sm">
@@ -41,7 +43,11 @@
             </dl>
 
             <div class="px-5 pt-4">
-              <p class="text-lg font-semibold text-stone-800"><%= title %></p>
+              <h2 class="text-lg font-semibold text-stone-800">
+                <%= link_to title, order_path(order),
+                      class: "after:absolute after:inset-0 after:content-[''] after:rounded-2xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-rose-500",
+                      aria: { label: "#{title} — encomenda nº #{order.id}" } %>
+              </h2>
               <% if detail %><p class="text-sm text-stone-500"><%= detail %></p><% end %>
             </div>
 
@@ -61,10 +67,16 @@
               <p class="px-5 pt-4 text-sm text-stone-600 line-clamp-2 whitespace-pre-line"><%= order.cart_summary %></p>
             <% end %>
 
-            <p class="flex items-center justify-end gap-1 mt-4 px-5 py-3 border-t border-rose-50 text-sm font-medium text-rose-600" aria-hidden="true">
-              Ver encomenda <span class="text-lg leading-none">›</span>
-            </p>
-          <% end %>
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 px-5 py-3 border-t border-rose-50 text-sm">
+              <%# Encomendas antigas, de antes dos itens estruturados, não têm o que repetir. %>
+              <% if order.items.any? %>
+                <%= button_to "Pedir de novo", order_repeat_path(order), form_class: "relative z-10",
+                      class: "inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+                      aria: { label: "Pedir de novo a encomenda nº #{order.id}" } %>
+              <% end %>
+              <span class="ml-auto flex items-center gap-1 font-medium text-rose-600" aria-hidden="true">Ver encomenda <span class="text-lg leading-none">›</span></span>
+            </div>
+          </article>
         <% end %>
       </div>
     <% else %>
