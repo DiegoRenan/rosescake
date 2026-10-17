@@ -40,15 +40,48 @@ RSpec.describe "Orders" do
       expect(response).to redirect_to(new_user_session_path)
     end
 
-    it "renders the form for a confirmed user" do
+    it "renders the form and the summary for a confirmed user with items" do
       sign_in create(:user)
+      add_to_cart(create(:product, name: "Bolo de Morango"))
       get new_order_path
       expect(response).to have_http_status(:success)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("form#checkout")).to be_present
+      expect(page.at_css("aside[aria-labelledby=checkout-summary]").text).to include("Bolo de Morango")
+    end
+
+    it "points an empty cart to the menu instead of showing the form" do
+      sign_in create(:user)
+      get new_order_path
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("form#checkout")).to be_nil
+      expect(page.text).to include("Seu carrinho está vazio")
+      expect(page.at_css("a[href='#{products_path}']")).to be_present
+    end
+
+    it "shows a known address as a card and the fields closed" do
+      user = create(:user)
+      create(:address, user: user)
+      sign_in user
+      add_to_cart(create(:product))
+      get new_order_path
+      details = Nokogiri::HTML(response.body).at_css("form#checkout details:has(input[name='order[delivery_zip]'])")
+      expect(details["open"]).to be_nil
+      expect(details.at_css("summary").text.squish).to include("Entregar em", "Avenida Paulista, 1000", "Alterar")
+    end
+
+    it "opens the address fields when there is no address yet" do
+      sign_in create(:user)
+      add_to_cart(create(:product))
+      get new_order_path
+      details = Nokogiri::HTML(response.body).at_css("form#checkout details:has(input[name='order[delivery_zip]'])")
+      expect(details["open"]).not_to be_nil
     end
 
     it "fills in the name and phone from the account" do
       sign_in create(:user, name: "Ana Souza", phone: "(11) 98765-4321")
 
+      add_to_cart(create(:product))
       get new_order_path
 
       form = Nokogiri::HTML(response.body)
@@ -63,6 +96,7 @@ RSpec.describe "Orders" do
                      delivery_street: "Rua das Flores")
       sign_in user
 
+      add_to_cart(create(:product))
       get new_order_path
 
       form = Nokogiri::HTML(response.body)
@@ -77,6 +111,7 @@ RSpec.describe "Orders" do
       create(:order, user: user, delivery_street: "Rua das Flores")
       sign_in user
 
+      add_to_cart(create(:product))
       get new_order_path
 
       form = Nokogiri::HTML(response.body)
@@ -91,6 +126,7 @@ RSpec.describe "Orders" do
       create(:address, user: user, street: "Rua Augusta")
       sign_in user
 
+      add_to_cart(create(:product))
       get new_order_path
 
       options = Nokogiri::HTML(response.body).css("#saved_address option").map(&:text).map(&:squish)
@@ -100,6 +136,7 @@ RSpec.describe "Orders" do
     it "offers to save the address when the account has no default yet" do
       sign_in create(:user)
 
+      add_to_cart(create(:product))
       get new_order_path
 
       form = Nokogiri::HTML(response.body)
@@ -331,6 +368,19 @@ RSpec.describe "Orders" do
 
       card = Nokogiri::HTML(response.body).at_css("a[href='#{order_path(order)}']").text.squish
       expect(card).to include("Confirmada para 24 de outubro de 2026", "2x Bolo de Morango", "1x Bolo de Abacaxi · 1,5 kg")
+    end
+
+    it "heads each card with the dates, total, address and number" do
+      user = create(:user)
+      order = create(:order, user: user, total: "150.00", event_date: Date.new(2026, 10, 24),
+                             delivery_street: "Rua Augusta", delivery_number: "500", delivery_neighborhood: "Consolação")
+      sign_in user
+
+      get orders_path
+
+      header = Nokogiri::HTML(response.body).at_css("a[href='#{order_path(order)}'] dl").text.squish
+      expect(header).to include("Evento 24/10/2026", "Total R$ 150,00",
+                                "Entregar em Rua Augusta, 500 — Consolação", "Encomenda Nº #{order.id}")
     end
 
     it "counts the items beyond the first three" do

@@ -18,6 +18,8 @@ RSpec.describe "Phone mask" do
 
   it "formats the phone at checkout" do
     sign_in create(:user)
+    product = create(:product)
+    post cart_items_path, params: { product_id: product.id, quantity: product.min_quantity }
     get new_order_path
     expect(masked?("order[customer_phone]")).to be(true)
   end
