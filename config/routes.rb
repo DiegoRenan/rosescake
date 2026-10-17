@@ -10,7 +10,7 @@ Rails.application.routes.draw do
   resource :theme, only: :update
   resource :font_size, only: :update
 
-  resources :products, only: [ :index ]
+  resources :products, only: [ :index, :show ]
   resources :cart_items, only: [ :create, :update, :destroy ]
   resources :orders, only: [ :index, :show, :new, :create ] do
     # "Pedir de novo": puts the order's items back in the cart.

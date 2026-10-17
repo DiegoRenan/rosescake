@@ -1,6 +1,9 @@
 <div class="bg-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-rose-100 hover:border-rose-200 transition-all duration-200 group flex flex-col">
-  <%# Product image %>
-  <div class="aspect-square overflow-hidden bg-rose-50">
+  <%# Product image: leads to the product page. Out of the grid's frame, so
+      the whole page changes, not just the grid. The name below is the
+      accessible link; this one is skipped by keyboard and screen readers. %>
+  <%= link_to product_path(product), class: "block aspect-square overflow-hidden bg-rose-50",
+        tabindex: -1, aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
     <% if product.image.attached? %>
       <%= image_tag product.image.variant(resize_to_fill: [400, 400]),
             class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300",
@@ -11,7 +14,7 @@
         <span class="text-5xl opacity-40">🍬</span>
       </div>
     <% end %>
-  </div>
+  <% end %>
 
   <%# Product info %>
   <div class="p-4 flex flex-col flex-1">
@@ -20,7 +23,8 @@
         <%= product.category.name %>
       </p>
       <h3 class="font-semibold text-stone-800 text-base mb-2 line-clamp-1">
-        <%= product.name %>
+        <%= link_to product.name, product_path(product), data: { turbo_frame: "_top" },
+              class: "hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded" %>
       </h3>
       <% if product.description.present? %>
         <p class="text-stone-500 text-sm line-clamp-2 mb-3">
@@ -35,40 +39,7 @@
         <span class="text-xs text-stone-500"><%= product.display_unit %></span>
       </div>
 
-      <% if product.by_weight? %>
-        <%= render "products/weight_form", product: product %>
-      <% else %>
-      <%# Add to cart form with Stimulus quantity counter %>
-      <%= form_with url: cart_items_path, method: :post,
-            data: { controller: "add-to-cart", turbo_stream: true,
-                    action: "turbo:submit-end->add-to-cart#added" } do |f| %>
-        <%= f.hidden_field :product_id, value: product.id %>
-        <div class="flex items-center gap-2">
-          <div class="flex items-center border border-rose-200 rounded-full overflow-hidden">
-            <button type="button"
-                    class="min-w-11 min-h-11 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500"
-                    data-action="click->add-to-cart#decrement"
-                    aria-label="Diminuir quantidade">−</button>
-            <input type="number"
-                   name="quantity"
-                   aria-label="Quantidade"
-                   class="w-12 text-center text-sm font-medium border-0 outline-none bg-transparent"
-                   value="<%= product.min_quantity %>"
-                   min="<%= product.min_quantity %>"
-                   data-add-to-cart-target="quantity"
-                   data-min-value="<%= product.min_quantity %>">
-            <button type="button"
-                    class="min-w-11 min-h-11 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500"
-                    data-action="click->add-to-cart#increment"
-                    aria-label="Aumentar quantidade">+</button>
-          </div>
-          <button type="submit"
-                  class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium py-2 px-3 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-            Adicionar
-          </button>
-        </div>
-      <% end %>
-      <% end %>
+      <%= render "products/add_to_cart_form", product: product %>
     </div>
   </div>
 </div>

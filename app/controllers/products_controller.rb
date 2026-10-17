@@ -10,4 +10,12 @@ class ProductsController < ApplicationController
 
     @cart = current_cart
   end
+
+  # Inactive and archived products are not on sale, so they 404 like the
+  # menu that leaves them out.
+  def show
+    @product = Product.active.includes(:category, image_attachment: :blob).find(params[:id])
+    @related = Product.active.ordered.for_category(@product.category).where.not(id: @product.id)
+                      .includes(:category, image_attachment: :blob).limit(4)
+  end
 end
