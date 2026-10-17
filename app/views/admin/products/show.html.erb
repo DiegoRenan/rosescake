@@ -8,8 +8,11 @@
       <%= status_badge(@product) %>
     </div>
   </div>
-  <%= link_to "Editar produto", edit_admin_product_path(@product),
-        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= link_to "Simular medida", admin_product_simulation_path(@product, people_count: @people_count), class: "border border-rose-200 bg-surface hover:bg-rose-50 text-rose-700 font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+    <%= link_to "Editar produto", edit_admin_product_path(@product),
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  </div>
 </div>
 
 <% if @product.archived? %>
@@ -51,7 +54,10 @@
                         <%= component.component_name %>
                       </button>
                       <span class="ml-1 text-xs text-stone-500">receita</span>
-                      <%= render "recipe_drawer", component: component, recipe: component.component %>
+                      <%= render "admin/shared/recipe_drawer", line: component, recipe: component.component,
+                            usage: "Neste produto: #{quantity_with_unit(component.quantity, component.unit)} " \
+                                   "#{component.per_person? ? "por pessoa" : "por unidade vendida"}",
+                            open_path: admin_recipe_path(component.component, **RecipeTrail.new.push(@product).to_params) %>
                     <% else %>
                       <%= component.component_name %>
                     <% end %>

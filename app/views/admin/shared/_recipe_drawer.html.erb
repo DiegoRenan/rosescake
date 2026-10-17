@@ -1,7 +1,9 @@
-<%# A recipe of the composition opened in a side panel, like the shop's cart:
-    its items without leaving the product, and the way into the recipe itself.
-    Lives in the row's cell; being `fixed`, it is not clipped by the table. %>
-<% title_id = dom_id(component, :recipe_drawer_title) %>
+<%# A recipe of a composition opened in a side panel, like the shop's cart: its
+    items without leaving the product or recipe, and the way into the recipe
+    itself. Lives in the row's cell; being `fixed`, it is not clipped by the
+    table. `line` is the ProductComponent or RecipeItem, `usage` says how much
+    of the recipe that line takes, `open_path` where "Abrir receita" goes. %>
+<% title_id = dom_id(line, :recipe_drawer_title) %>
 <div data-drawer-target="backdrop" data-action="click->drawer#close"
      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity"></div>
 
@@ -13,8 +15,7 @@
       <h2 id="<%= title_id %>" class="text-lg font-semibold text-stone-800"><%= recipe.name %></h2>
       <p class="text-sm text-stone-500">
         Receita que rende <%= quantity_with_unit(recipe.yield_quantity, recipe.yield_unit) %>.
-        Neste produto: <%= quantity_with_unit(component.quantity, component.unit) %>
-        <%= component.per_person? ? "por pessoa" : "por unidade vendida" %>.
+        <%= usage %>.
       </p>
     </div>
     <button type="button" data-action="drawer#close" data-drawer-target="close"
@@ -28,11 +29,11 @@
 
   <div class="flex-1 overflow-y-auto px-6 py-4 text-sm">
     <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-500 mb-2">Itens de 1 receita</h3>
-    <%= render "recipe_items", recipe: recipe %>
+    <%= render "admin/shared/recipe_items", recipe: recipe %>
   </div>
 
   <div class="border-t border-stone-200 px-6 py-5 bg-stone-50">
-    <%= link_to "Abrir receita", admin_recipe_path(recipe, **RecipeTrail.new.push(@product).to_params),
+    <%= link_to "Abrir receita", open_path,
           class: "block w-full text-center bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
   </div>
 </div>

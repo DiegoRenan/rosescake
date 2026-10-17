@@ -40,6 +40,39 @@ RSpec.describe "Admin::Recipes" do
     end
   end
 
+  describe "GET /admin/recipes/:id composition" do
+    let(:cream) do
+      create(:recipe, name: "Creme de Ninho", yield_quantity: 1, yield_unit: "unidade").tap do |recipe|
+        create(:recipe_item, recipe: recipe, component: create(:ingredient, name: "Leite Ninho"), quantity: 200, unit: "g")
+      end
+    end
+    let(:cake) { create(:recipe, name: "Bolo de Ninho") }
+
+    it "opens a sub-recipe's items in a side panel, with the way into it" do
+      item = create(:recipe_item, recipe: cake, component: cream, quantity: 2, unit: "unidade")
+
+      get admin_recipe_path(cake)
+
+      title_id = ActionView::RecordIdentifier.dom_id(item, :recipe_drawer_title)
+      drawer = Nokogiri::HTML(response.body).at_css("[role=dialog][aria-labelledby=#{title_id}]")
+      expect(drawer["class"]).to include("hidden")
+      expect(drawer.text.squish).to include("rende 1 unidade", "Nesta receita: 2 unidades", "Leite Ninho", "200 g")
+      expect(drawer.at_css("a")["href"]).to eq(admin_recipe_path(cream, trail: "recipe-#{cake.id}"))
+    end
+
+    it "shows what each item weighs, a dash when nothing in it is weighed" do
+      create(:recipe_item, recipe: cake, component: cream, quantity: 2, unit: "unidade")
+      create(:recipe_item, recipe: cake, component: create(:ingredient, :discrete, name: "Ovo"), quantity: 3, unit: "unidade")
+
+      get admin_recipe_path(cake)
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("thead th").map { |th| th.text.squish }).to include("Peso aprox.")
+      weights = page.css("tbody tr").map { |tr| tr.css("td")[2].text.squish }
+      expect(weights).to eq([ "≈ 400 g", "—" ])
+    end
+  end
+
   describe "GET /admin/recipes/:id" do
     # The "você está em" bar: [text, href] of each step, the current one last.
     def breadcrumbs

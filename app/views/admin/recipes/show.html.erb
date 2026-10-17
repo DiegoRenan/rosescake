@@ -20,8 +20,11 @@
       <% end %>
     </div>
   </div>
-  <%= link_to "Editar receita", edit_admin_recipe_path(@recipe, **recipe_trail.to_params),
-        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= link_to "Simular medida", admin_recipe_simulation_path(@recipe), class: "border border-rose-200 bg-surface hover:bg-rose-50 text-rose-700 font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+    <%= link_to "Editar receita", edit_admin_recipe_path(@recipe, **recipe_trail.to_params),
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -35,6 +38,7 @@
               <tr>
                 <th class="px-5 py-2 font-medium">Item</th>
                 <th class="px-5 py-2 font-medium">Quantidade</th>
+                <th class="px-5 py-2 font-medium">Peso aprox.</th>
                 <th class="px-5 py-2 font-medium">Custo</th>
                 <th class="px-5 py-2 font-medium"></th>
               </tr>

@@ -1,0 +1,33 @@
+<% content_for :title, "Simular: #{@product.name} — Admin" %>
+<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Produtos", admin_products_path ],
+                                                 [ @product.name, admin_product_path(@product), "produto" ],
+                                                 [ "Simular medida", nil ] ] %>
+<div class="mt-3 mb-6">
+  <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">Simular medida</p>
+  <h1 class="text-2xl font-bold text-stone-800"><%= @product.name %></h1>
+</div>
+
+<%# The weight the composition adds up to: what the simulation scales from.
+    With per-person items it only exists once the headcount is given. %>
+<% base_label = if @scaling
+     approximate_amount(@scaling.base_quantity, @scaling.base_unit)
+   elsif @product.requires_people_count? && @people_count.to_i <= 0
+     "um peso que depende da quantidade de pessoas"
+   else
+     estimate = @product.yield_estimate(people_count: @people_count, price_book: @price_book)
+     estimate.empty? ? "um peso desconhecido (a composição não tem itens pesados)" : approximate_amount(estimate.total, estimate.unit)
+   end %>
+
+<%= render layout: "admin/shared/scaling",
+      locals: { url: admin_product_simulation_path(@product), record_label: "produto", base_label: base_label,
+                units: MeasurementUnit.options_for_select(dimension: @dimension),
+                quantity: @quantity, unit: @unit, scaling: @scaling, error: @error } do %>
+  <% if @product.requires_people_count? %>
+    <div>
+      <%= label_tag :people_count, "Quantidade de pessoas", class: "block text-sm font-medium text-stone-700 mb-1" %>
+      <%= number_field_tag :people_count, @people_count, min: 1, required: true, placeholder: "50",
+            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+      <p class="text-xs text-stone-500 mt-1">Este produto tem itens calculados por pessoa.</p>
+    </div>
+  <% end %>
+<% end %>
