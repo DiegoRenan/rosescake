@@ -86,4 +86,40 @@ RSpec.describe "Admin::RecipeSimulations" do
 
     expect(Nokogiri::HTML(response.body).at_css("[role=alert]").text).to include("Massa rende em kg: informe em kg ou g.")
   end
+
+  describe "print sheet" do
+    it "is offered on the simulation, at the measure simulated" do
+      get admin_recipe_simulation_path(recipe, quantity: "500", unit: "g")
+
+      link = Nokogiri::HTML(response.body).at_css("a[href='#{print_admin_recipe_simulation_path(recipe, quantity: "500", unit: "g")}']")
+      expect(link.text.squish).to eq("Imprimir")
+    end
+
+    it "lists every amount in a field to edit, sub-recipes opened, without the panel around it" do
+      filling = create(:recipe, name: "Recheio", yield_quantity: 1, yield_unit: "kg")
+      create(:recipe_item, recipe: filling, component: create(:ingredient, name: "Leite Condensado"), quantity: 500, unit: "g")
+      create(:recipe_item, recipe: recipe, component: filling, quantity: 1, unit: "kg")
+
+      expect {
+        get print_admin_recipe_simulation_path(recipe, quantity: "4", unit: "kg")
+      }.not_to change { [ recipe.reload.updated_at, item.reload.quantity ] }
+
+      expect(response).to have_http_status(:success)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("aside")).to be_nil
+      sheet = page.at_css("[data-controller=print-sheet]")
+      expect(sheet.at_css("h1").text).to eq("Massa")
+      fields = sheet.css("input[data-print-sheet-target=field]").to_h { |field| [ field["aria-label"], field["value"] ] }
+      expect(fields).to include("Medida" => "4 kg", "Quantidade de Farinha" => "2 kg", "Quantidade de Recheio" => "2 kg",
+                                "Quantidade de Leite Condensado" => "1 kg", "Total de Farinha" => "2 kg")
+      expect(sheet.css("[data-print-sheet-target=output]").size).to eq(sheet.css("[data-print-sheet-target=field]").size)
+      expect(sheet.at_css("button[data-action='print-sheet#confirm']").text.squish).to eq("Confirmar e imprimir")
+    end
+
+    it "goes back to the simulation when there is nothing to print" do
+      get print_admin_recipe_simulation_path(recipe, quantity: "1", unit: "l")
+
+      expect(response).to redirect_to(admin_recipe_simulation_path(recipe, quantity: "1", unit: "l"))
+    end
+  end
 end

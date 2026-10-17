@@ -20,6 +20,7 @@
 
 <%= render layout: "admin/shared/scaling",
       locals: { url: admin_product_simulation_path(@product), record_label: "produto", base_label: base_label,
+                print_url: print_admin_product_simulation_path(@product, quantity: @quantity, unit: @unit, people_count: @people_count),
                 units: MeasurementUnit.options_for_select(dimension: @dimension),
                 quantity: @quantity, unit: @unit, scaling: @scaling, error: @error } do %>
   <% if @product.requires_people_count? %>

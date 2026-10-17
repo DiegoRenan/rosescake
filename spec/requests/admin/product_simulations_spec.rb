@@ -71,4 +71,34 @@ RSpec.describe "Admin::ProductSimulations" do
     expect(page.at_css("input#people_count[required]")).to be_present
     expect(page.at_css("[role=alert]").text).to include("informe a quantidade de pessoas")
   end
+
+  describe "print sheet" do
+    it "is offered on the simulation, with the headcount" do
+      component.update!(basis: "per_person", quantity: "0.1")
+
+      get admin_product_simulation_path(product, quantity: "1", unit: "kg", people_count: "20")
+
+      path = print_admin_product_simulation_path(product, quantity: "1", unit: "kg", people_count: 20)
+      expect(Nokogiri::HTML(response.body).at_css("a[href='#{path}']").text.squish).to eq("Imprimir")
+    end
+
+    it "lists every amount in a field to edit, the headcount next to the measure" do
+      component.update!(basis: "per_person", quantity: "0.1")
+
+      get print_admin_product_simulation_path(product, quantity: "1", unit: "kg", people_count: "20")
+
+      sheet = Nokogiri::HTML(response.body).at_css("[data-controller=print-sheet]")
+      fields = sheet.css("input[data-print-sheet-target=field]").to_h { |field| [ field["aria-label"], field["value"] ] }
+      expect(fields).to include("Medida" => "1 kg · 20 pessoas", "Quantidade de Farinha" => "1 kg")
+      expect(sheet.text).to include("por pessoa")
+    end
+
+    it "goes back to the simulation while the headcount is missing" do
+      component.update!(basis: "per_person", quantity: "0.1")
+
+      get print_admin_product_simulation_path(product, quantity: "1", unit: "kg")
+
+      expect(response).to redirect_to(admin_product_simulation_path(product, quantity: "1", unit: "kg"))
+    end
+  end
 end

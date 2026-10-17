@@ -4,6 +4,22 @@ module Admin
   # shows the recipe as registered (see start_measure), to be changed from there.
   class RecipeSimulationsController < BaseController
     def show
+      simulate
+    end
+
+    # The same simulation on a sheet of its own, without the panel around it.
+    # Without a measure to print (a headcount still missing, an error) it goes
+    # back to the simulation, which says what is wrong.
+    def printable
+      simulate
+      return redirect_to(admin_recipe_simulation_path(@recipe, request.query_parameters)) unless @scaling
+
+      render layout: "admin_print"
+    end
+
+    private
+
+    def simulate
       @recipe = Recipe.find(params[:recipe_id])
       authorize @recipe, :show?
 
@@ -18,8 +34,6 @@ module Admin
     rescue *Costing::RESCUABLE => e
       @error = e.message
     end
-
-    private
 
     # Where the simulation opens: as registered, read in g or kg. A yield in
     # units or portions opens at what its ingredients weigh, as the product

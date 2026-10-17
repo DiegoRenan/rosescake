@@ -1,0 +1,33 @@
+<%# The lines of a simulation on the print sheet, each amount editable, with
+    sub-recipes opened below their line at the amount they are needed in;
+    `seen` stops a recipe that (through bad data) contains itself. %>
+<ul class="divide-y divide-stone-100 print:divide-stone-300">
+  <% scaling.rows.each do |row| %>
+    <% amount = rounded_quantity_with_unit(row.quantity, row.unit) %>
+    <% amount += " (#{approximate_amount(row.weight.total, row.weight.unit)})" if row.weight %>
+    <li class="py-2 break-inside-avoid">
+      <div class="flex items-center justify-between gap-4">
+        <span class="text-stone-800">
+          <%= row.component.name %>
+          <% if row.component.is_a?(Recipe) %><span class="ml-1 text-xs text-stone-500">receita</span><% end %>
+          <% if row.line.respond_to?(:per_person?) && row.line.per_person? %><span class="ml-1 text-xs text-stone-500">por pessoa</span><% end %>
+        </span>
+        <span class="font-semibold whitespace-nowrap">
+          <%= render "admin/shared/print_field", value: amount, label: "Quantidade de #{row.component.name}" %>
+        </span>
+      </div>
+      <% if row.component.is_a?(Recipe) && !seen.include?(row.component.id) %>
+        <% nested = begin
+             Costing::Scaling.for_recipe(row.component, quantity: row.quantity, unit: row.unit)
+           rescue *Costing::RESCUABLE
+             nil
+           end %>
+        <% if nested&.rows&.any? %>
+          <div class="mt-1 ml-3 pl-3 border-l-2 border-stone-200 text-sm">
+            <%= render "admin/shared/scaling_print_items", scaling: nested, seen: seen | [ row.component.id ] %>
+          </div>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
