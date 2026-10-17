@@ -5,6 +5,7 @@ RSpec.describe OrdersHelper do
     it "says what happens next for each status" do
       expect(helper.order_headline(build(:order, status: "pending")).first).to eq("Encomenda recebida")
       expect(helper.order_headline(build(:order, status: "contacted")).first).to eq("Combinando os detalhes")
+      expect(helper.order_headline(build(:order, status: "completed")).first).to eq("Encomenda entregue")
       expect(helper.order_headline(build(:order, status: "cancelled"))).to eq([ "Encomenda cancelada", nil ])
     end
 

@@ -5,6 +5,7 @@ module OrdersHelper
     "pending"   => "bg-amber-100 text-amber-800",
     "contacted" => "bg-blue-100 text-blue-800",
     "confirmed" => "bg-green-100 text-green-800",
+    "completed" => "bg-teal-100 text-teal-800",
     "cancelled" => "bg-stone-200 text-stone-600"
   }.freeze
 
@@ -23,6 +24,8 @@ module OrdersHelper
     when "confirmed"
       [ order.event_date ? "Confirmada para #{l(order.event_date, format: :long)}" : "Encomenda confirmada",
         "Está tudo certo, é só aguardar." ]
+    when "completed"
+      [ "Encomenda entregue", "Obrigado pela preferência! Esperamos que tenha gostado." ]
     when "cancelled"
       [ "Encomenda cancelada", nil ]
     end

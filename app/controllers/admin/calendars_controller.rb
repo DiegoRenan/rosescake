@@ -17,7 +17,8 @@ module Admin
                                           .group_by(&:event_date)
       month_orders = @orders_by_day.select { |day, _| day.month == @month.month }.values.flatten
       @month_count = month_orders.size
-      # How much of the month is settled: confirmed is firm, pending may fall through.
+      # How much of the month is settled: completed is delivered, confirmed is
+      # firm, pending may fall through.
       @month_status_counts = month_orders.map(&:status).tally
       @selected_orders = @orders_by_day.fetch(@selected, []) if @selected
 

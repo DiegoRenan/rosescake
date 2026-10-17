@@ -53,6 +53,7 @@ pt-BR:
       pending: Pendente
       contacted: Contatado
       confirmed: Confirmado
+      completed: Concluído
       cancelled: Cancelado
 
   activerecord:

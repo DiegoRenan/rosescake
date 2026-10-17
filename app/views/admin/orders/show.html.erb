@@ -60,18 +60,29 @@
   </div>
 
   <div class="space-y-6">
-    <div class="bg-surface rounded-2xl border border-stone-200 p-6">
-      <p class="text-sm text-stone-500 mb-1">Status atual</p>
-      <div class="mb-4"><%= render "admin/orders/status_badge", status: @order.status %></div>
-
-      <%= form_with model: [:admin, @order], method: :patch, class: "space-y-3" do |f| %>
-        <%= f.label :status, "Atualizar status", class: "block text-sm font-medium text-stone-700" %>
-        <%= f.select :status,
-              Order::STATUSES.map { |s| [t("orders.status.#{s}", default: s.humanize), s] },
-              {}, class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-        <%= f.submit "Salvar", class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition-colors cursor-pointer" %>
-      <% end %>
-    </div>
+    <%# One button per status: a click saves it. The current one is shown
+        pressed and cannot be clicked again; cancelling asks first, as it is
+        the one a slip of the finger would regret. %>
+    <section class="bg-surface rounded-2xl border border-stone-200 p-6" aria-labelledby="order-status">
+      <h2 id="order-status" class="text-sm text-stone-500 mb-3">Status</h2>
+      <div class="grid gap-2">
+        <% Order::STATUSES.each do |status| %>
+          <% current = @order.status == status %>
+          <% label = t("orders.status.#{status}") %>
+          <%= button_to admin_order_path(@order), method: :patch, params: { order: { status: status } },
+                disabled: current,
+                form: { data: (status == "cancelled" ? { turbo_confirm: "Cancelar esta encomenda?" } : {}) },
+                aria: { pressed: current, label: current ? "#{label} (status atual)" : "Mudar status para #{label}" },
+                class: "w-full flex items-center justify-between gap-3 min-h-11 px-4 rounded-xl border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{current ? "#{order_status_colors(status)} border-transparent ring-2 ring-inset ring-current cursor-default" : "border-stone-300 text-stone-700 hover:bg-stone-50 cursor-pointer"}" do %>
+            <span class="flex items-center gap-2">
+              <span class="size-2.5 rounded-full <%= order_status_colors(status) %> ring-1 ring-current" aria-hidden="true"></span>
+              <%= label %>
+            </span>
+            <% if current %><span class="text-xs font-medium" aria-hidden="true">✓ atual</span><% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
 
     <%= render "admin/orders/cost_panel", order: @order %>
   </div>

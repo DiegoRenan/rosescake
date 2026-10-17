@@ -1,5 +1,8 @@
 class Order < ApplicationRecord
-  STATUSES = %w[pending contacted confirmed cancelled].freeze
+  # "completed" is delivered: the order is done.
+  STATUSES = %w[pending contacted confirmed completed cancelled].freeze
+  # Statuses that close an order: nothing more happens to it.
+  CLOSED_STATUSES = %w[completed cancelled].freeze
   # "margin" is profit as a share of the selling price, "markup" a multiplier on
   # the cost. See Costing::OrderCost for why they are not interchangeable.
   PRICING_MODES = %w[margin markup].freeze
@@ -34,12 +37,14 @@ class Order < ApplicationRecord
   attribute :save_address, :boolean, default: false
 
   scope :recent, -> { order(created_at: :desc) }
-  # "Minhas encomendas" tabs. Still on: not cancelled and the event not past
-  # (or not set yet). Past: cancelled, or the event already happened.
-  scope :in_progress, -> { where.not(status: "cancelled").where("event_date IS NULL OR event_date >= ?", Date.current) }
-  scope :past, -> { where(status: "cancelled").or(where(event_date: ...Date.current)) }
+  # "Minhas encomendas" tabs. Still on: not delivered nor cancelled, and the
+  # event not past (or not set yet). Past: delivered, cancelled, or the event
+  # already happened.
+  scope :in_progress, -> { where.not(status: CLOSED_STATUSES).where("event_date IS NULL OR event_date >= ?", Date.current) }
+  scope :past, -> { where(status: CLOSED_STATUSES).or(where(event_date: ...Date.current)) }
   # Not settled yet and with no event date: on no day of the admin calendar.
-  # Confirmed ones are left out, since nothing marks an order as delivered.
+  # Confirmed ones are left out too: an old one may have been delivered without
+  # being marked "completed".
   scope :undated_open, -> { where(event_date: nil, status: %w[pending contacted]) }
 
   def self.from_cart(cart, user, params)
