@@ -27,6 +27,8 @@ Rails.application.routes.draw do
       get :archived, on: :collection
       resource :archive, only: %i[create destroy], controller: "product_archives"
       resources :components, only: %i[create destroy], controller: "product_components"
+      # Try the product at another weight; nothing is saved.
+      resource :simulation, only: :show, controller: "product_simulations"
     end
     resources :categories
     resources :orders, only: [ :index, :show, :update ] do
@@ -46,6 +48,8 @@ Rails.application.routes.draw do
       # Marking a recipe incomplete when products already use it is confirmed on
       # its own screen, which lists those products first.
       resource :status_change, only: %i[new create], controller: "recipe_status_changes"
+      # Try the recipe at another yield; nothing is saved.
+      resource :simulation, only: :show, controller: "recipe_simulations"
     end
     resources :recipe_categories, except: [ :show ]
     resources :indirect_costs, except: [ :show ]
