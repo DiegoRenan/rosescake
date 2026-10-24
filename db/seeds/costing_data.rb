@@ -921,6 +921,7 @@ end
 # Pão de Ló Branco e o Recheio de Ameixa com Coco cadastrados acima.
 load Rails.root.join("db/seeds/nova_apostila_recipes.rb")
 load Rails.root.join("db/seeds/missing_ingredients.rb")
+load Rails.root.join("db/seeds/link_missing_ingredients.rb")
 
 # A calda do Bolo de Prestígio, que só existe depois da nova apostila.
 compose_product(Product.find_by!(name: "Bolo de Prestígio com Recheio de Coco"),
