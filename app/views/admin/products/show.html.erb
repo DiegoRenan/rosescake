@@ -28,13 +28,31 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
   <div class="lg:col-span-2">
     <div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
-      <h2 class="px-5 pt-5 pb-3 text-sm font-semibold text-stone-800">Composição</h2>
       <%# Explodido uma vez: o peso de cada linha e o total do quadro ao lado. %>
       <% component_lines = @product.component_lines(@price_book) %>
+      <% header_weight = @product.yield_estimate(people_count: @people_count, lines: component_lines) %>
+      <% header_per_person = @product.per_person_yield_estimate(lines: component_lines) %>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-3">
+        <h2 class="text-sm font-semibold text-stone-800">Composição</h2>
+        <% unless header_weight.empty? && header_per_person.empty? %>
+          <p class="text-sm text-stone-600">
+            Peso aproximado:
+            <strong class="text-base font-bold text-stone-800">
+              <% if header_weight.empty? %>
+                <%= approximate_amount(header_per_person.total, header_per_person.unit) %> por pessoa
+              <% else %>
+                <%= approximate_amount(header_weight.total, header_weight.unit) %>
+              <% end %>
+            </strong>
+          </p>
+        <% end %>
+      </div>
       <% if @components.any? %>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="text-left text-stone-500 bg-stone-50">
+          <%# One markup for both layouts (the recipe drawer has ids, so it can't be
+              rendered twice): on a phone each row is a card, from md up a table row. %>
+          <table class="block md:table w-full text-sm">
+            <thead class="hidden md:table-header-group text-left text-stone-500 bg-stone-50">
               <tr>
                 <th class="px-5 py-2 font-medium">Item</th>
                 <th class="px-5 py-2 font-medium">Quantidade</th>
@@ -43,10 +61,10 @@
                 <th class="px-5 py-2 font-medium"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody class="block md:table-row-group divide-y divide-stone-100">
               <% @components.each do |component| %>
-                <tr>
-                  <td class="px-5 py-3 font-medium text-stone-800"
+                <tr class="block md:table-row p-4 md:p-0">
+                  <td class="block md:table-cell md:px-5 md:py-3 text-base md:text-sm font-semibold md:font-medium text-stone-800"
                       <%= tag.attributes(data: { controller: "drawer", action: "keydown.esc@window->drawer#close" }) if component.component.is_a?(Recipe) %>>
                     <% if component.component.is_a?(Recipe) %>
                       <button type="button" class="text-left hover:text-rose-600 cursor-pointer" aria-haspopup="dialog" aria-expanded="false"
@@ -69,8 +87,12 @@
                       <span class="ml-1 text-xs text-red-600">receita incompleta</span>
                     <% end %>
                   </td>
-                  <td class="px-5 py-3 text-stone-500"><%= quantity_with_unit(component.quantity, component.unit) %></td>
-                  <td class="px-5 py-3 text-stone-500 whitespace-nowrap">
+                  <td class="block md:table-cell md:px-5 md:py-3 mt-2 md:mt-0 text-stone-500">
+                    <span class="md:hidden text-stone-400">Quantidade:</span>
+                    <%= quantity_with_unit(component.quantity, component.unit) %>
+                  </td>
+                  <td class="block md:table-cell md:px-5 md:py-3 text-stone-500 md:whitespace-nowrap">
+                    <span class="md:hidden text-stone-400">Peso aprox.:</span>
                     <% estimate = Costing::YieldEstimate.new(component_lines[component]) %>
                     <% if estimate.empty? %>
                       —
@@ -79,10 +101,11 @@
                       <% if component.per_person? %><span class="text-xs">por pessoa</span><% end %>
                     <% end %>
                   </td>
-                  <td class="px-5 py-3 text-stone-500">
+                  <td class="block md:table-cell md:px-5 md:py-3 text-stone-500">
+                    <span class="md:hidden text-stone-400">Base de cálculo:</span>
                     <%= component.per_person? ? "por pessoa" : "por unidade vendida" %>
                   </td>
-                  <td class="px-5 py-3 text-right whitespace-nowrap">
+                  <td class="block md:table-cell mt-3 pt-3 md:mt-0 md:pt-0 border-t border-stone-100 md:border-t-0 md:px-5 md:py-3 md:text-right md:whitespace-nowrap">
                     <%= button_to "Remover", admin_product_component_path(@product, component), method: :delete,
                           form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer",
                           data: { turbo_confirm: "Remover #{component.component_name} da composição?" } %>
@@ -101,10 +124,19 @@
 
     <%# Its own card, below the list: what is already in the product first, then
         the choice to add more — so the form never reads as another table row. %>
-    <section class="bg-surface rounded-2xl border border-stone-200 p-5 mt-6" aria-labelledby="add-component-title">
-      <h2 id="add-component-title" class="text-base font-semibold text-stone-800">
-        <%= @components.any? ? "Deseja adicionar mais um item ao produto?" : "Adicione o primeiro item ao produto" %>
-      </h2>
+    <%# Collapsed once the product has items; open when empty or after a failed submit. %>
+    <% form_open = @components.empty? || @new_component.errors.any? %>
+    <section class="bg-surface rounded-2xl border border-stone-200 p-5 mt-6" aria-labelledby="add-component-title"
+             data-controller="reveal" data-reveal-open-label-value="Ocultar formulário"
+             data-reveal-closed-label-value="Adicionar item">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="add-component-title" class="text-base font-semibold text-stone-800">
+          <%= @components.any? ? "Deseja adicionar mais um item ao produto?" : "Adicione o primeiro item ao produto" %>
+        </h2>
+        <button type="button" data-reveal-target="button" data-action="reveal#toggle" aria-expanded="<%= form_open %>"
+                class="min-h-11 bg-stone-800 hover:bg-stone-900 text-stone-50 font-semibold px-5 py-2 rounded-full text-sm transition-colors cursor-pointer"><%= form_open ? "Ocultar formulário" : "Adicionar item" %></button>
+      </div>
+      <div data-reveal-target="panel" class="<%= "hidden" unless form_open %>">
       <p class="text-sm text-stone-500 mt-1 mb-4">
         Escolha uma receita ou ingrediente, a quantidade e como ela é calculada.
       </p>
@@ -154,6 +186,7 @@
           quantidade do produto na encomenda — use para &ldquo;1 saco de carvão&rdquo;.
         </p>
       <% end %>
+      </div>
     </section>
 
     <% if @product.image.attached? %>
