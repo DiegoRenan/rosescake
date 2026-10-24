@@ -26,7 +26,7 @@ RSpec.describe "Phone mask" do
 
   it "formats the shop's WhatsApp in the settings" do
     sign_in create(:admin_user)
-    get edit_admin_site_settings_path
+    get admin_site_settings_section_path("contato")
     expect(masked?("site_setting[whatsapp]")).to be(true)
   end
 end

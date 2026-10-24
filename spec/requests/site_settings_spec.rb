@@ -13,28 +13,38 @@ RSpec.describe "Admin::SiteSettings" do
 
     describe "GET /admin/site_settings/edit" do
       it "renders the upload form" do
-        get edit_admin_site_settings_path
+        get admin_site_settings_section_path("banner")
 
         expect(response).to have_http_status(:success)
         expect(response.body).to include('name="site_setting[hero_banner]"')
       end
 
-      it "titles the page Configurações and links each section" do
+      it "titles the page Configurações and shows a card linking each section" do
         get edit_admin_site_settings_path
 
         expect(response.body).to include("<title>Configurações — Admin</title>")
         expect(response.body).to match(%r{<h1[^>]*>Configurações</h1>})
-        %w[banner contato custos medidas-caseiras].each do |anchor|
-          expect(response.body).to include(%(href="##{anchor}"), %(id="#{anchor}"))
+        %w[banner contato custos medidas-caseiras].each do |slug|
+          expect(response.body).to include(%(href="#{admin_site_settings_section_path(slug)}"))
+        end
+        expect(response.body).not_to include('name="site_setting[hero_banner]"')
+      end
+
+      it "opens each section on its own page with a way back" do
+        %w[banner contato custos medidas-caseiras].each do |slug|
+          get admin_site_settings_section_path(slug)
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).to include(%(href="#{edit_admin_site_settings_path}"))
         end
       end
     end
 
     describe "PATCH /admin/site_settings" do
       it "attaches the banner and redirects" do
-        patch admin_site_settings_path, params: { site_setting: { hero_banner: banner_file } }
+        patch admin_site_settings_path, params: { section: "banner", site_setting: { hero_banner: banner_file } }
 
-        expect(response).to redirect_to(edit_admin_site_settings_path)
+        expect(response).to redirect_to(admin_site_settings_section_path("banner"))
         expect(SiteSetting.instance.hero_banner).to be_attached
       end
 
@@ -48,16 +58,17 @@ RSpec.describe "Admin::SiteSettings" do
 
       it "saves the shop's contact channels" do
         patch admin_site_settings_path, params: {
+          section: "contato",
           site_setting: { whatsapp: "(11) 98765-4321", instagram: "@rosescake", facebook_url: "https://facebook.com/rosescake" }
         }
 
-        expect(response).to redirect_to(edit_admin_site_settings_path)
+        expect(response).to redirect_to(admin_site_settings_section_path("contato"))
         expect(SiteSetting.instance).to have_attributes(whatsapp: "(11) 98765-4321", instagram: "@rosescake",
                                                         facebook_url: "https://facebook.com/rosescake")
       end
 
       it "re-renders with the error for a WhatsApp without area code" do
-        patch admin_site_settings_path, params: { site_setting: { whatsapp: "98765-4321" } }
+        patch admin_site_settings_path, params: { section: "contato", site_setting: { whatsapp: "98765-4321" } }
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("WhatsApp deve ter DDD e número")

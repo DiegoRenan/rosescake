@@ -44,12 +44,13 @@ module Admin
     # was typed into a removal, so destroy still redirects with the reason.
     def render_settings(**rows)
       @site_setting = SiteSetting.instance
+      @section = "medidas-caseiras"
       set_measure_conversions(**rows)
       render "admin/site_settings/edit", status: :unprocessable_entity
     end
 
     def settings_path
-      edit_admin_site_settings_path(anchor: "medidas-caseiras")
+      admin_site_settings_section_path("medidas-caseiras")
     end
 
     def create_params

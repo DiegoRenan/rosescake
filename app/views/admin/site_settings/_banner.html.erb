@@ -1,0 +1,31 @@
+<section class="bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6">
+  <div>
+    <h2 class="text-xl font-bold text-stone-800">Banner do site</h2>
+    <p class="text-sm text-stone-500 mt-1">A imagem que aparece no topo da página inicial da loja.</p>
+  </div>
+
+  <%# Current banner preview %>
+  <% if @site_setting.hero_banner.attached? && @site_setting.hero_banner.persisted? %>
+    <div>
+      <p class="text-sm font-medium text-stone-700 mb-2">Banner atual</p>
+      <div class="aspect-[3/1] overflow-hidden rounded-2xl border border-rose-100 bg-rose-50">
+        <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1200, 400]),
+              class: "w-full h-full object-cover",
+              alt: "Banner atual do site" %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch, class: "space-y-6" do |f| %>
+  <%= hidden_field_tag :section, "banner" %>
+    <div>
+      <%= f.label :hero_banner, "Imagem do banner", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
+      <%= f.file_field :hero_banner, accept: "image/png,image/jpeg,image/webp",
+            class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2.5 file:px-5 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer cursor-pointer" %>
+      <p class="mt-2 text-xs text-stone-500">PNG, JPG ou WEBP, até 10 MB. Recomendado 1600×600.</p>
+    </div>
+
+    <%= f.submit "Salvar banner",
+          class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+  <% end %>
+</section>

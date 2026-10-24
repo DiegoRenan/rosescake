@@ -1,131 +1,60 @@
-<% content_for :title, "Configurações — Admin" %>
-<div class="max-w-2xl">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold text-stone-800">Configurações</h1>
-    <p class="text-sm text-stone-500 mt-1">Banner e contatos da loja, regras de custo e medidas caseiras.</p>
-    <nav aria-label="Seções" class="flex flex-wrap gap-2 mt-4">
-      <% [ [ "Banner do site", "#banner" ], [ "Contato", "#contato" ], [ "Custos", "#custos" ], [ "Medidas caseiras", "#medidas-caseiras" ] ].each do |label, anchor| %>
-        <%= link_to label, anchor,
-              class: "inline-flex items-center min-h-11 px-4 rounded-full border border-stone-200 bg-surface text-sm font-medium text-stone-600 hover:border-rose-300 hover:text-rose-700" %>
-      <% end %>
-    </nav>
+<%# Same shape as the customer's "Minha conta": one card per area, the whole card
+    is the link, and each area opens on its own page (`@section`). Icons are
+    outline paths on a 24×24 grid. %>
+<% sections = {
+     "banner" => { title: "Banner do site", text: "A imagem que aparece no topo da página inicial da loja", partial: "banner",
+       icon: "M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zM13.5 8.25h.008v.008H13.5V8.25z" },
+     "contato" => { title: "Contato", text: "WhatsApp, Instagram e Facebook do rodapé da loja", partial: "contact",
+       icon: "M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" },
+     "custos" => { title: "Custos", text: "Como o sistema precifica ingredientes e sugere preços", partial: "costs",
+       icon: "M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+     "medidas-caseiras" => { title: "Medidas caseiras", text: "Quanto vale cada colher ou xícara usada nas receitas", partial: "measure_conversions",
+       icon: "M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z" }
+   } %>
+<% section = sections[@section] %>
+<% content_for :title, "#{section ? "#{section[:title]} — " : ""}Configurações — Admin" %>
+
+<% if section %>
+  <%= render "admin/shared/breadcrumbs", crumbs: [ [ "Configurações", edit_admin_site_settings_path ], [ section[:title], nil ] ] %>
+  <div class="max-w-2xl mt-4">
+    <% if @site_setting.errors.any? %>
+      <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
+        <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
+        <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+          <% @site_setting.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <% if @section == "medidas-caseiras" %>
+      <%= render "admin/site_settings/measure_conversions", defaults: @default_conversions, exceptions: @exception_conversions,
+            new_conversion: @new_measure_conversion %>
+    <% else %>
+      <%= render "admin/site_settings/#{section[:partial]}" %>
+    <% end %>
   </div>
+<% else %>
+  <div class="max-w-5xl">
+    <h1 class="text-2xl font-bold text-stone-800">Configurações</h1>
+    <p class="text-sm text-stone-500 mt-1 mb-6">Banner e contatos da loja, regras de custo e medidas caseiras.</p>
 
-  <% if @site_setting.errors.any? %>
-    <div class="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
-      <p class="text-red-700 font-medium text-sm mb-2">Por favor corrija os erros abaixo:</p>
-      <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
-        <% @site_setting.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% sections.each do |slug, card| %>
+        <%= link_to admin_site_settings_section_path(slug),
+              class: "flex items-start gap-4 bg-surface rounded-2xl border border-rose-100 p-5 hover:border-rose-300 hover:shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" do %>
+          <span class="shrink-0 size-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center" aria-hidden="true">
+            <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="<%= card[:icon] %>" />
+            </svg>
+          </span>
+          <span>
+            <span class="block font-semibold text-stone-800"><%= card[:title] %></span>
+            <span class="block mt-1 text-sm text-stone-500"><%= card[:text] %></span>
+          </span>
         <% end %>
-      </ul>
+      <% end %>
     </div>
-  <% end %>
-
-  <section id="banner" class="bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 scroll-mt-6">
-    <div>
-      <h2 class="text-xl font-bold text-stone-800">Banner do site</h2>
-      <p class="text-sm text-stone-500 mt-1">A imagem que aparece no topo da página inicial da loja.</p>
-    </div>
-
-    <%# Current banner preview %>
-    <% if @site_setting.hero_banner.attached? && @site_setting.hero_banner.persisted? %>
-      <div>
-        <p class="text-sm font-medium text-stone-700 mb-2">Banner atual</p>
-        <div class="aspect-[3/1] overflow-hidden rounded-2xl border border-rose-100 bg-rose-50">
-          <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1200, 400]),
-                class: "w-full h-full object-cover",
-                alt: "Banner atual do site" %>
-        </div>
-      </div>
-    <% end %>
-
-    <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch, class: "space-y-6" do |f| %>
-      <div>
-        <%= f.label :hero_banner, "Imagem do banner", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.file_field :hero_banner, accept: "image/png,image/jpeg,image/webp",
-              class: "block w-full text-sm text-stone-600 file:mr-4 file:py-2.5 file:px-5 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer cursor-pointer" %>
-        <p class="mt-2 text-xs text-stone-500">PNG, JPG ou WEBP, até 10 MB. Recomendado 1600×600.</p>
-      </div>
-
-      <%= f.submit "Salvar banner",
-            class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
-    <% end %>
-  </section>
-
-  <%# Canais do rodapé da loja; o que ficar em branco some de lá. %>
-  <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch,
-        id: "contato", class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
-    <div>
-      <h2 class="text-xl font-bold text-stone-800">Contato</h2>
-      <p class="text-sm text-stone-500 mt-1">Aparecem no rodapé da loja. Deixe em branco o que não usar.</p>
-    </div>
-
-    <div>
-      <%= f.label :whatsapp, "WhatsApp", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.telephone_field :whatsapp, placeholder: "(11) 98765-4321",
-            data: { controller: "phone-mask", action: "input->phone-mask#format" },
-            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-    </div>
-
-    <div>
-      <%= f.label :instagram, "Instagram", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.text_field :instagram, placeholder: "@rosescake", class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-    </div>
-
-    <div>
-      <%= f.label :facebook_url, "Facebook", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.url_field :facebook_url, placeholder: "https://facebook.com/rosescake", class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-    </div>
-
-    <%= f.submit "Salvar contato",
-          class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
-  <% end %>
-
-  <%# Defaults used by the cost engine and inherited by new orders. %>
-  <%= form_with model: @site_setting, url: admin_site_settings_path, method: :patch,
-        id: "custos", class: "bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6 mt-8 scroll-mt-6" do |f| %>
-    <div>
-      <h2 class="text-xl font-bold text-stone-800">Custos</h2>
-      <p class="text-sm text-stone-500 mt-1">Como o sistema precifica ingredientes e sugere preços.</p>
-    </div>
-
-    <div>
-      <%= f.label :costing_method, "Preço do ingrediente", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.select :costing_method,
-            SiteSetting::COSTING_METHODS.map { |method| [ t("costs.costing_method.#{method}"), method ] }, {},
-            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-    </div>
-
-    <div>
-      <%= f.label :costing_average_count, "Quantas compras na média", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-      <%= f.number_field :costing_average_count, min: 1,
-            class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-      <p class="mt-2 text-xs text-stone-500">Usado apenas quando o método é a média das últimas compras.</p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div>
-        <%= f.label :default_pricing_mode, "Precificação padrão", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.select :default_pricing_mode,
-              Order::PRICING_MODES.map { |mode| [ t("costs.pricing_mode.#{mode}"), mode ] }, {},
-              class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-      </div>
-      <div>
-        <%= f.label :default_pricing_value, "Valor padrão", class: "block text-sm font-medium text-stone-700 mb-1.5" %>
-        <%= f.number_field :default_pricing_value, step: "0.0001", min: 0.0001,
-              class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
-      </div>
-    </div>
-    <p class="text-xs text-stone-500">
-      Margem em percentual (40 = 40% sobre o preço de venda) ou markup como multiplicador do custo (2,8).
-      Novas encomendas nascem com esses valores.
-    </p>
-
-    <%= f.submit "Salvar custos",
-          class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
-  <% end %>
-
-  <%= render "admin/site_settings/measure_conversions", defaults: @default_conversions, exceptions: @exception_conversions,
-        new_conversion: @new_measure_conversion %>
-</div>
+  </div>
+<% end %>

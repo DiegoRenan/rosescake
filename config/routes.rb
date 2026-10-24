@@ -49,6 +49,9 @@ Rails.application.routes.draw do
     # Orders laid out by event date, a month at a time (`?month=2026-10`).
     resource :calendar, only: :show
     resource :site_settings, only: [ :edit, :update ]
+    # Each settings card opens its own page (the cards are `edit`).
+    get "site_settings/:section", to: "site_settings#edit", as: :site_settings_section,
+        constraints: { section: /banner|contato|custos|medidas-caseiras/ }
     resources :measure_conversions, only: %i[create update destroy]
 
     resources :ingredients

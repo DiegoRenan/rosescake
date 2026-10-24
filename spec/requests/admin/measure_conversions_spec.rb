@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Admin::MeasureConversions" do
-  let(:settings_path) { edit_admin_site_settings_path(anchor: "medidas-caseiras") }
+  let(:settings_path) { admin_site_settings_section_path("medidas-caseiras") }
 
   it "requires an admin session" do
     post admin_measure_conversions_path, params: { measure_conversion: { measure: "xicara" } }
@@ -12,7 +12,7 @@ RSpec.describe "Admin::MeasureConversions" do
     before { sign_in create(:admin_user) }
 
     it "lists the defaults on the settings page" do
-      get edit_admin_site_settings_path
+      get admin_site_settings_section_path("medidas-caseiras")
 
       expect(response.body).to include("Medidas caseiras")
       expect(response.body).to include("1 colher de sopa")
