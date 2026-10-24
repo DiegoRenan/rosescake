@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Calendars" do
+  include ActiveSupport::Testing::TimeHelpers
+
   before { sign_in create(:admin_user) }
 
   def month_grid
@@ -199,9 +201,12 @@ RSpec.describe "Admin::Calendars" do
     end
 
     it "lists the days with orders on the phone" do
-      create(:order, customer_name: "Ana Souza", event_date: Date.new(2026, 10, 24))
+      # Not today, whatever day the suite runs: today's heading adds "· hoje".
+      travel_to(Time.zone.local(2026, 10, 1)) do
+        create(:order, customer_name: "Ana Souza", event_date: Date.new(2026, 10, 24))
 
-      get admin_calendar_path(month: "2026-10")
+        get admin_calendar_path(month: "2026-10")
+      end
 
       phone = Nokogiri::HTML(response.body).at_css("#calendar-agenda")
       expect(phone.at_css("h2").text.squish).to eq("Sáb, 24/10 1 encomenda")
