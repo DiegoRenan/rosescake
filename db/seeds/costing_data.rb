@@ -679,34 +679,30 @@ RECIPES = [
     notes: <<~TEXT.strip,
       ⚠️ RECEITA INCOMPLETA — o custo calculado está subestimado.
 
-      ⚠️ ATENÇÃO: a foto da apostila CORTA a lista de ingredientes logo após
-      "1 xícara de leite". A lista abaixo está PARCIAL — reconfira contra a
-      página impressa antes de usar este custo para formar preço. Pelo modo de
-      preparo, a receita ainda leva pelo menos farinha de trigo, fermento e
-      essência de baunilha, em quantidades que a foto não mostra.
-
       Ingrediente com ALTERNATIVA na fonte, não cadastrado por isso:
         • "1 xícara de óleo OU margarina" (~240 ml / ~225 g). Os dois existem
           no cadastro ("Óleo de Soja" e "Margarina com Sal"); como a fonte deixa
           a escolha em aberto, nenhum foi lançado, para não escolher por conta
           própria. Defina qual é usada na prática e acrescente o item.
 
-      Outros ingredientes citados no preparo e ausentes desta lista, todos já
-      cadastrados, mas com quantidade cortada na foto:
-        • Farinha de trigo
-        • Fermento
-        • Essência de baunilha
-
       Conversões aplicadas (xícara = 240 ml):
         • 1 xícara de açúcar ≈ 180 g
         • 1 xícara de leite = 240 ml
+        • 2 xícaras de farinha de trigo ≈ 240 g (mesma conversão do Bolo de Prestígio)
+        • 1 colher (sopa) de fermento em pó ≈ 12 g
 
-      Fonte: apostila impressa fotografada ("MASSA BASE CASEIRA:") — página cortada.
+      Fora dos itens por ficar a gosto:
+        • Essência de baunilha — "a gosto"
+
+      Fonte: apostila impressa fotografada ("MASSA BASE CASEIRA:") — a lista
+      continua na página seguinte (IMG_2218, 24/10/2026).
     TEXT
     items: [
       [ "Ovo Branco Grande", 4, "unidade" ],
       [ "Açúcar Cristal", 180, "g" ],
-      [ "Leite Integral", 240, "ml" ]
+      [ "Leite Integral", 240, "ml" ],
+      [ "Farinha de Trigo", 240, "g" ],
+      [ "Fermento em Pó Químico", 12, "g" ]
     ]
   },
   # Cadastrada à mão no admin, para o Bolo de Abacaxi Belga.
