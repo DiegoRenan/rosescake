@@ -36,7 +36,7 @@ RSpec.describe "Admin::Calendars" do
 
       cells = month_grid.css("div.grid-cols-7")[1].element_children
       expect(cells.size).to eq(35)
-      expect(cells.first.at_css("a[href*=date]").text.strip).to eq("27")
+      expect(cells.first.at_css("summary").text.strip).to eq("27")
       expect(response.body).to include("Nenhuma encomenda neste mês")
     end
 
@@ -92,7 +92,7 @@ RSpec.describe "Admin::Calendars" do
 
       summary = Nokogiri::HTML(response.body).at_css("#calendar-month-summary").text.squish
       expect(summary).to eq("5 encomendas no mês 1 concluída 2 confirmadas 2 pendentes Esconder orçamentos")
-      day = month_grid.at_css("a[href='#{admin_calendar_path(date: "2027-12-18")}']").parent
+      day = month_grid.at_css("a[href='#{admin_calendar_path(date: "2027-12-18")}']").ancestors("p").first
       expect(day.at_css("span[title]").text).to eq("3")
     end
 
@@ -124,7 +124,8 @@ RSpec.describe "Admin::Calendars" do
       it "links each day of the grid to its deliveries" do
         get admin_calendar_path(month: "2026-10")
 
-        expect(month_grid.at_css("a[href='#{admin_calendar_path(date: "2026-10-24")}']").text.strip).to eq("24")
+        link = month_grid.at_css("a[href='#{admin_calendar_path(date: "2026-10-24")}']")
+        expect(link.ancestors("details").first.at_css("summary").text.strip).to eq("24")
       end
 
       it "ignores a date it cannot read" do
@@ -212,5 +213,26 @@ RSpec.describe "Admin::Calendars" do
     get admin_root_path
 
     expect(Nokogiri::HTML(response.body).at_css("aside nav a[href='#{admin_calendar_path}']").text.strip).to eq("Calendário")
+  end
+
+  it "links each day to a new order on that date" do
+    get admin_calendar_path(month: "2026-11")
+
+    expect(response.body).to include(new_admin_order_path(event_date: "2026-11-15"))
+  end
+
+  it "gives each day a choice between seeing its events and adding an order" do
+    get admin_calendar_path(month: "2026-11")
+
+    day = Nokogiri::HTML(response.body).at_css("#calendar-month details:has(a[href='#{new_admin_order_path(event_date: "2026-11-15")}'])")
+    expect(day.at_css("summary").text.strip).to eq("15")
+    expect(day.at_css("a[href='#{admin_calendar_path(date: "2026-11-15")}']").text.strip).to eq("Ver eventos do dia")
+    expect(day.text).to include("Adicionar encomenda")
+  end
+
+  it "offers to add an order on the picked day" do
+    get admin_calendar_path(date: "2026-11-15")
+
+    expect(response.body).to include("+ Adicionar encomenda")
   end
 end

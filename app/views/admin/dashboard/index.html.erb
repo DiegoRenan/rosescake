@@ -51,7 +51,7 @@
         <tbody class="divide-y divide-stone-100">
           <% @recent_orders.each do |order| %>
             <tr>
-              <td class="px-5 py-3"><%= order.user.email %></td>
+              <td class="px-5 py-3"><%= order.contact_label %></td>
               <td class="px-5 py-3 text-stone-500"><%= l(order.created_at.to_date) %></td>
               <td class="px-5 py-3"><%= render "admin/orders/status_badge", status: order.status %></td>
               <td class="px-5 py-3 text-right">

@@ -11,7 +11,9 @@
           <p class="font-medium text-stone-800"><%= @order.customer_name %></p>
         <% end %>
         <div class="flex flex-col items-start">
-          <%= mail_to @order.user.email, class: "inline-flex items-center min-h-11 font-medium text-stone-800 hover:text-rose-700" %>
+          <% if @order.user %>
+            <%= mail_to @order.user.email, class: "inline-flex items-center min-h-11 font-medium text-stone-800 hover:text-rose-700" %>
+          <% end %>
           <% if @order.customer_phone.present? %>
             <%= link_to @order.customer_phone, tel_url(@order.customer_phone), class: "inline-flex items-center min-h-11 font-medium text-stone-800 hover:text-rose-700" %>
             <% if (whatsapp = whatsapp_url(@order.customer_phone)) %>

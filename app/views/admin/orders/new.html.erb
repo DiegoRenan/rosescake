@@ -1,0 +1,96 @@
+<% content_for :title, "Nova encomenda — Admin" %>
+<%= link_to "← Voltar", (@order.event_date ? admin_calendar_path(date: @order.event_date.iso8601) : admin_orders_path),
+      class: "text-sm text-stone-500 hover:text-stone-700" %>
+<h1 class="text-2xl font-bold text-stone-800 mt-2">Nova encomenda</h1>
+<p class="text-sm text-stone-500 mt-1 mb-6">Para um pedido recebido por telefone ou WhatsApp. Escolha os produtos abaixo; dá para ajustar os itens depois, na página da encomenda.</p>
+
+<% field_class = "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+<% label_class = "block text-sm font-medium text-stone-700 mb-1.5" %>
+<%= form_with model: @order, url: admin_orders_path,
+      class: "max-w-2xl bg-surface rounded-2xl shadow-sm border border-rose-100 p-4 sm:p-8 space-y-6" do |f| %>
+  <%= render "admin/shared/form_errors", record: @order %>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :customer_name, "Nome do cliente", class: label_class %>
+      <%= f.text_field :customer_name, required: true, autofocus: true, class: field_class %>
+    </div>
+    <div>
+      <%= f.label :customer_phone, "Telefone / WhatsApp", class: label_class %>
+      <%= f.telephone_field :customer_phone, placeholder: "(11) 98765-4321",
+            data: { controller: "phone-mask", action: "input->phone-mask#format" }, class: field_class %>
+    </div>
+    <div>
+      <%= f.label :event_date, "Data do evento", class: label_class %>
+      <%= f.date_field :event_date, class: field_class %>
+    </div>
+    <div>
+      <%= f.label :status, "Situação", class: label_class %>
+      <%= f.select :status, Order::STATUSES.map { |status| [ t("orders.status.#{status}"), status ] }, {}, class: field_class %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :message, "Observações do pedido", class: label_class %>
+    <%= f.text_area :message, rows: 3, class: field_class %>
+  </div>
+
+  <%# Products from the catalogue, searched by name; price and unit are copied
+      from the product when the order is created. Lines left empty are ignored. %>
+  <% product_options = Product.unarchived.ordered.map { |product| [ "#{product.name} — #{brl(product.price)}#{" /kg" if product.by_weight?}", product.id ] } %>
+  <% lines = @order.items.to_a.presence || [ OrderItem.new ] %>
+  <fieldset class="space-y-3" data-controller="line-items">
+    <legend class="text-sm font-semibold text-stone-800">Itens da encomenda</legend>
+    <div class="space-y-3" data-line-items-target="list">
+      <% lines.each_with_index do |item, index| %>
+        <%= render "admin/orders/new_item_fields", index: index, item: item, options: product_options %>
+      <% end %>
+    </div>
+    <template data-line-items-target="template">
+      <%= render "admin/orders/new_item_fields", index: "NEW_INDEX", item: OrderItem.new, options: product_options %>
+    </template>
+    <button type="button" data-action="line-items#add"
+            class="inline-flex items-center min-h-11 text-sm font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">+ Adicionar outro item</button>
+  </fieldset>
+
+  <fieldset class="space-y-4">
+    <legend class="text-sm font-semibold text-stone-800">Endereço de entrega <span class="font-normal text-stone-500">(deixe em branco para retirada)</span></legend>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <%= f.label :delivery_zip, "CEP", class: label_class %>
+        <%= f.text_field :delivery_zip, inputmode: "numeric", class: field_class %>
+      </div>
+      <div class="sm:col-span-2">
+        <%= f.label :delivery_street, "Rua", class: label_class %>
+        <%= f.text_field :delivery_street, class: field_class %>
+      </div>
+      <div>
+        <%= f.label :delivery_number, "Número", class: label_class %>
+        <%= f.text_field :delivery_number, class: field_class %>
+      </div>
+      <div class="sm:col-span-2">
+        <%= f.label :delivery_complement, "Complemento", class: label_class %>
+        <%= f.text_field :delivery_complement, class: field_class %>
+      </div>
+      <div>
+        <%= f.label :delivery_neighborhood, "Bairro", class: label_class %>
+        <%= f.text_field :delivery_neighborhood, class: field_class %>
+      </div>
+      <div>
+        <%= f.label :delivery_city, "Cidade", class: label_class %>
+        <%= f.text_field :delivery_city, class: field_class %>
+      </div>
+      <div>
+        <%= f.label :delivery_state, "UF", class: label_class %>
+        <%= f.text_field :delivery_state, maxlength: 2, placeholder: "SP", class: field_class %>
+      </div>
+    </div>
+    <div>
+      <%= f.label :delivery_instructions, "Instruções de entrega", class: label_class %>
+      <%= f.text_area :delivery_instructions, rows: 2, class: field_class %>
+    </div>
+  </fieldset>
+
+  <%= f.submit "Criar encomenda",
+        class: "w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+<% end %>

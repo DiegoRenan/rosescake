@@ -4,7 +4,7 @@ RSpec.describe Order do
   describe "validations" do
     subject { build(:order) }
 
-    it { is_expected.to belong_to(:user) }
+    it { is_expected.to belong_to(:user).optional }
     it { is_expected.to have_many(:items).dependent(:destroy) }
     it { is_expected.to validate_inclusion_of(:status).in_array(Order::STATUSES) }
     it { is_expected.to validate_inclusion_of(:pricing_mode).in_array(Order::PRICING_MODES) }
@@ -24,6 +24,14 @@ RSpec.describe Order do
         expect(build(:order, field => "")).not_to be_valid, "expected #{field} to be required"
       end
       expect(build(:order, delivery_complement: nil, delivery_instructions: nil)).to be_valid
+    end
+
+    it "does not ask a manual order, entered for a customer with no account, for an address" do
+      order = build(:order, user: nil, delivery_zip: nil, delivery_street: nil, delivery_number: nil,
+                            delivery_neighborhood: nil, delivery_city: nil, delivery_state: nil)
+
+      expect(order).to be_manual
+      expect(order).to be_valid
     end
 
     it "keeps the CEP as digits and the state as an upper-case abbreviation" do

@@ -19,6 +19,7 @@ module Admin
       authorize @item
 
       if @item.save
+        @order.recalculate_total! if @order.manual?
         redirect_to admin_order_path(@order), notice: "Item adicionado à encomenda."
       else
         render_order_screen
@@ -29,6 +30,7 @@ module Admin
       @item = @order.items.find(params[:id])
       authorize @item
       @item.destroy
+      @order.recalculate_total! if @order.manual?
 
       redirect_to admin_order_path(@order), notice: "Item removido da encomenda."
     end

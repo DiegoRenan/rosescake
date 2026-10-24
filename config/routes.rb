@@ -40,7 +40,7 @@ Rails.application.routes.draw do
       end
     end
     resources :categories
-    resources :orders, only: [ :index, :show, :update ] do
+    resources :orders, only: [ :index, :show, :new, :create, :update ] do
       resources :items, only: %i[create destroy], controller: "order_items"
       resource :cost_calculation, only: [ :create ]
       resource :shopping_list, only: [ :show ]

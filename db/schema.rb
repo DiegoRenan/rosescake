@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_17_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_24_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -184,7 +184,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_130000) do
     t.decimal "total", precision: 10, scale: 2
     t.decimal "total_cost", precision: 10, scale: 2
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.datetime "items_changed_at"
     t.string "customer_name"
     t.string "customer_phone"

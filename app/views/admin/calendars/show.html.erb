@@ -2,9 +2,9 @@
 <% today = Date.current %>
 <% title = "#{t("date.month_names")[@month.month].capitalize} de #{@month.year}" %>
 <% nav_class = "inline-flex items-center justify-center min-h-11 rounded-full border border-stone-300 bg-surface text-stone-700 hover:bg-stone-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
-<% chip = ->(order) { "#{order.customer_name.presence || order.user.email} · #{brl(order.total)}" } %>
+<% chip = ->(order) { "#{order.contact_label} · #{brl(order.total)}" } %>
 <%# Pedidos de orçamento are not orders yet: dashed, in their own colour. %>
-<% inquiry_chip_class = "block truncate rounded-md px-1.5 py-0.5 text-xs font-medium border border-dashed border-violet-400 bg-violet-50 text-violet-800 hover:brightness-95" %>
+<% inquiry_chip_class = "relative z-10 block truncate rounded-md px-1.5 py-0.5 text-xs font-medium border border-dashed border-violet-400 bg-violet-50 text-violet-800 hover:brightness-95" %>
 
 <div class="flex flex-wrap items-center gap-3 mb-6">
   <%= link_to "Hoje", admin_calendar_path, class: "#{nav_class} px-5 text-sm font-medium" %>
@@ -87,9 +87,13 @@
 
 <% if @selected %>
   <section id="calendar-selected-day" class="mb-6 bg-surface rounded-2xl border border-rose-200 overflow-hidden" aria-live="polite">
-    <h2 class="px-5 py-3 bg-rose-50 border-b border-rose-100 font-semibold text-stone-800">
-      Entregas em <%= l(@selected, format: :long) %><%= " (hoje)" if @selected == today %>
-    </h2>
+    <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-rose-50 border-b border-rose-100">
+      <h2 class="font-semibold text-stone-800">
+        Entregas em <%= l(@selected, format: :long) %><%= " (hoje)" if @selected == today %>
+      </h2>
+      <%= link_to "+ Adicionar encomenda", new_admin_order_path(event_date: @selected.iso8601),
+            class: "inline-flex items-center min-h-11 px-4 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" %>
+    </div>
     <% if @selected_orders.empty? %>
       <p class="px-5 py-4 text-sm text-stone-500">
         Nenhuma entrega agendada para este dia.<%= " Há pedido de orçamento para ele, abaixo." if @selected_inquiries.any? %>
@@ -100,7 +104,7 @@
           <li>
             <%= link_to admin_order_path(order), class: "flex flex-wrap items-center justify-between gap-3 px-5 min-h-11 py-3 hover:bg-rose-50" do %>
               <span class="min-w-0">
-                <span class="block text-sm font-medium text-stone-800 truncate"><%= order.customer_name.presence || order.user.email %></span>
+                <span class="block text-sm font-medium text-stone-800 truncate"><%= order.contact_label %></span>
                 <% if order.delivery_street.present? %>
                   <span class="block text-xs text-stone-500 truncate"><%= "#{order.delivery_street}, #{order.delivery_number} — #{order.delivery_neighborhood}" %></span>
                 <% end %>
@@ -132,34 +136,50 @@
 
 <%# Month grid from md up: whole weeks, days outside the month dimmed, each
     order a chip in its status colour that opens it. %>
-<div id="calendar-month" class="hidden md:block bg-surface rounded-2xl border border-stone-200 overflow-hidden">
-  <div class="grid grid-cols-7 bg-stone-50 border-b border-stone-200 text-xs font-medium uppercase tracking-wide text-stone-500">
+<div id="calendar-month" class="hidden md:block bg-surface rounded-2xl border border-stone-200">
+  <div class="grid grid-cols-7 bg-stone-50 rounded-t-2xl border-b border-stone-200 text-xs font-medium uppercase tracking-wide text-stone-500">
     <% t("date.abbr_day_names").each do |name| %>
       <div class="px-2 py-2 text-center"><%= name %>.</div>
     <% end %>
   </div>
-  <div class="grid grid-cols-7 auto-rows-[minmax(7.5rem,auto)]">
+  <div class="grid grid-cols-7 auto-rows-[minmax(7.5rem,auto)] [&>div:nth-last-child(7)]:rounded-bl-2xl [&>div:last-child]:rounded-br-2xl">
     <% @days.each do |day| %>
       <% orders = @orders_by_day.fetch(day, []) %>
       <% in_month = day.month == @month.month %>
-      <div class="p-1.5 min-w-0 border-b border-r border-stone-100 [&:nth-child(7n)]:border-r-0 <%= "bg-stone-50/60" unless in_month %> <%= "ring-2 ring-inset ring-rose-400" if day == @selected %>" <%= "aria-current=date" if day == today %>>
+      <div class="relative cursor-pointer hover:bg-rose-50 transition-colors p-1.5 min-w-0 border-b border-r border-stone-100 [&:nth-child(7n)]:border-r-0 <%= "bg-stone-50/60" unless in_month %> <%= "ring-2 ring-inset ring-rose-400" if day == @selected %>" <%= "aria-current=date" if day == today %>>
         <%# The day number picks that day, like "Ir para a data". %>
-        <p class="relative mb-1 text-center text-xs">
+        <p class="mb-1 text-center text-xs">
           <% if orders.any? %>
             <%# How busy the day is without counting the chips. %>
-            <span class="absolute right-0 top-0.5 min-w-5 px-1 rounded-full bg-stone-800 text-white text-[0.65rem] font-semibold leading-5"
+            <span class="absolute right-1.5 top-2 min-w-5 px-1 rounded-full bg-stone-800 text-white text-[0.65rem] font-semibold leading-5"
                   title="<%= pluralize(orders.size, "encomenda", plural: "encomendas") %>"><%= orders.size %></span>
           <% end %>
-          <%= link_to day.day, admin_calendar_path(date: day.iso8601),
-                aria: { label: "Ver entregas de #{l(day, format: :long)}" },
-                class: "inline-flex items-center justify-center size-6 rounded-full hover:ring-2 hover:ring-rose-300 #{day == today ? "bg-rose-600 text-white font-semibold" : (in_month ? "text-stone-700" : "text-stone-400")}" %>
+          <%# The whole day cell is the target (summary stretched with after:inset-0; chips sit above it at z-10).
+              The day opens a two-way choice: see its deliveries or add an order on it.
+              <details> works without JavaScript; day-menu closes it on an outside click or Esc. %>
+          <details class="inline-block" data-controller="day-menu"
+                   data-action="click@window->day-menu#closeOutside keydown.esc->day-menu#close">
+            <summary aria-label="Escolher o que fazer em <%= l(day, format: :long) %>"
+                     class="list-none [&::-webkit-details-marker]:hidden cursor-pointer after:absolute after:inset-0 after:content-[''] after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500 inline-flex items-center justify-center size-9 rounded-full text-sm focus-visible:outline-none <%= day == today ? "bg-rose-600 text-white font-semibold" : (in_month ? "text-stone-700" : "text-stone-400") %>"><%= day.day %></summary>
+            <%# Anchored away from the grid's edges so the menu stays on screen. %>
+            <div class="absolute z-20 mt-1 w-52 p-1 text-left text-sm <%= day.wday >= 5 ? "right-0" : (day.wday <= 1 ? "left-0" : "left-1/2 -translate-x-1/2") %> bg-surface border border-stone-200 rounded-xl shadow-lg">
+              <%= link_to admin_calendar_path(date: day.iso8601),
+                    class: "flex items-center min-h-11 px-3 rounded-lg text-stone-800 hover:bg-rose-50" do %>
+                Ver eventos do dia
+              <% end %>
+              <%= link_to new_admin_order_path(event_date: day.iso8601),
+                    class: "flex items-center min-h-11 px-3 rounded-lg font-semibold text-rose-700 hover:bg-rose-50" do %>
+                + Adicionar encomenda
+              <% end %>
+            </div>
+          </details>
         </p>
         <ul class="space-y-1">
           <% orders.each do |order| %>
             <li>
               <%= link_to chip.(order), admin_order_path(order),
                     title: "#{chip.(order)} — #{t("orders.status.#{order.status}")}",
-                    class: "block truncate rounded-md px-1.5 py-0.5 text-xs font-medium hover:brightness-95 #{order_status_colors(order.status)} #{"opacity-60" unless in_month}" %>
+                    class: "relative z-10 block truncate rounded-md px-1.5 py-0.5 text-xs font-medium hover:brightness-95 #{order_status_colors(order.status)} #{"opacity-60" unless in_month}" %>
             </li>
           <% end %>
           <% @inquiries_by_day.fetch(day, []).each do |inquiry| %>
@@ -193,7 +213,7 @@
         <% orders.each do |order| %>
           <li>
             <%= link_to admin_order_path(order), class: "flex items-center justify-between gap-3 px-4 min-h-11 py-2 active:bg-rose-50" do %>
-              <span class="text-sm text-stone-800 truncate"><%= order.customer_name.presence || order.user.email %></span>
+              <span class="text-sm text-stone-800 truncate"><%= order.contact_label %></span>
               <span class="flex items-center gap-2 shrink-0">
                 <span class="text-sm text-stone-600"><%= brl(order.total) %></span>
                 <%= render "admin/orders/status_badge", status: order.status %>

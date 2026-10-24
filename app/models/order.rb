@@ -10,7 +10,8 @@ class Order < ApplicationRecord
   # form or a saved Address, so later edits to that Address leave it alone.
   DELIVERY_ATTRIBUTES = Address::FIELDS.map { |field| :"delivery_#{field}" }.freeze
 
-  belongs_to :user
+  # Nil for an order an admin entered by hand for a customer with no account.
+  belongs_to :user, optional: true
   has_many :items, -> { ordered }, class_name: "OrderItem", dependent: :destroy, inverse_of: :order
 
   validates :status, inclusion: { in: STATUSES }
@@ -22,8 +23,9 @@ class Order < ApplicationRecord
   validates :customer_name, presence: true, on: :create
   # Same reason: orders from before checkout asked where to deliver have none.
   # Complement and instructions are optional.
+  # An order entered by hand (`manual?`) may be a pickup: no address needed.
   validates :delivery_zip, :delivery_street, :delivery_number, :delivery_neighborhood,
-            :delivery_city, :delivery_state, presence: true, on: :create
+            :delivery_city, :delivery_state, presence: true, on: :create, unless: :manual?
   validates :delivery_zip, format: { with: Address::ZIP_FORMAT, message: "deve ter 8 números" }, allow_blank: true
   validates :delivery_state, format: { with: Address::STATE_FORMAT, message: "deve ser a sigla, como SP" }, allow_blank: true
 
@@ -82,6 +84,22 @@ class Order < ApplicationRecord
     end
 
     order
+  end
+
+  # Entered by an admin for a customer without an account.
+  def manual?
+    user.nil?
+  end
+
+  # Who the order is for: the name given, else the account's e-mail.
+  def contact_label
+    customer_name.presence || user&.email
+  end
+
+  # Keeps `total` equal to the sum of the lines for a manual order, whose lines
+  # are added after the order exists (orders from a cart get it at checkout).
+  def recalculate_total!
+    update!(total: items.reload.sum(&:subtotal))
   end
 
   def cost_calculated?

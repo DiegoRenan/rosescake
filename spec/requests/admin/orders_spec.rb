@@ -107,4 +107,90 @@ RSpec.describe "Admin::Orders" do
       expect(cancel["data-turbo-confirm"]).to eq("Cancelar esta encomenda?")
     end
   end
+
+  describe "manual orders" do
+    let(:valid_params) do
+      { order: { customer_name: "Ana Souza", customer_phone: "(11) 98765-4321", event_date: "2026-11-15",
+                 status: "confirmed", message: "Bolo de cenoura" } }
+    end
+
+    it "opens the form with the event date from the calendar" do
+      get new_admin_order_path(event_date: "2026-11-15")
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include('value="2026-11-15"')
+    end
+
+    it "creates an order with no account and no address, then goes to add its items" do
+      expect { post admin_orders_path, params: valid_params }.to change(Order, :count).by(1)
+
+      order = Order.last
+      expect(response).to redirect_to(admin_order_path(order))
+      expect(order).to have_attributes(user: nil, customer_name: "Ana Souza", status: "confirmed",
+                                       event_date: Date.new(2026, 11, 15))
+      expect(order).to be_manual
+    end
+
+    it "adds the chosen products as items, copying their price, and totals them" do
+      cake = create(:product, name: "Bolo de Cenoura", price: 80)
+      brigadeiro = create(:product, name: "Brigadeiro", price: 3)
+
+      post admin_orders_path, params: valid_params.merge(items: {
+        "0" => { product_id: cake.id, quantity: 1 },
+        "1" => { product_id: brigadeiro.id, quantity: 50 },
+        "2" => { product_id: "", quantity: 1 }
+      })
+
+      order = Order.last
+      expect(order.items.map { |item| [ item.product_name, item.quantity, item.unit_price ] })
+        .to eq([ [ "Bolo de Cenoura", 1, 80 ], [ "Brigadeiro", 50, 3 ] ])
+      expect(order.total).to eq(230)
+    end
+
+    it "keeps the typed lines and says why when a product sold by the kg has no weight" do
+      by_kg = create(:product, name: "Bolo Festa", price: 100, unit: "kg")
+      allow_any_instance_of(Product).to receive(:by_weight?).and_return(true)
+
+      expect {
+        post admin_orders_path, params: valid_params.merge(items: { "0" => { product_id: by_kg.id, quantity: 1 } })
+      }.not_to change(Order, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Bolo Festa")
+    end
+
+    it "offers the catalogue in a searchable picker" do
+      create(:product, name: "Bolo de Cenoura")
+
+      get new_admin_order_path
+
+      expect(response.body).to include('data-controller="combobox"', "Bolo de Cenoura", 'name="items[0][product_id]"')
+    end
+
+    it "needs the customer's name" do
+      expect { post admin_orders_path, params: { order: valid_params[:order].merge(customer_name: "") } }
+        .not_to change(Order, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "shows a manual order on the order page and the calendar without an e-mail" do
+      post admin_orders_path, params: valid_params
+      follow_redirect!
+      expect(response.body).to include("Ana Souza")
+
+      get admin_calendar_path(month: "2026-11")
+      expect(response.body).to include("Ana Souza")
+    end
+
+    it "keeps a manual order's total equal to its items" do
+      post admin_orders_path, params: valid_params
+      order = Order.last
+      product = create(:product, price: 30)
+
+      post admin_order_items_path(order), params: { order_item: { product_id: product.id, quantity: 2 } }
+
+      expect(order.reload.total).to eq(60)
+    end
+  end
 end
