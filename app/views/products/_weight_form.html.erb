@@ -9,11 +9,13 @@
 
   <div>
     <%= label_tag "weight_#{product.id}", "Peso (kg)", class: "block text-xs font-medium text-stone-600 mb-1" %>
+    <%# Starts on the product's minimum weight (the first option); the customer goes up from there. %>
     <%= select_tag :weight,
-          options_for_select(product.weight_options.map { |kg| [ "#{Cart.format_kg(kg)} kg", kg.to_s("F") ] }),
-          include_blank: "Selecione um peso", required: true, id: "weight_#{product.id}",
+          options_for_select(product.weight_options.map { |kg| [ "#{Cart.format_kg(kg)} kg", kg.to_s("F") ] },
+                             product.weight_options.first&.to_s("F")),
+          required: true, id: "weight_#{product.id}",
           data: { weight_price_target: "weight", action: "change->weight-price#update" },
-          class: "w-full rounded-lg border-rose-200 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
+          class: "w-full rounded-lg border border-rose-200 bg-surface text-stone-800 px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>
     <p class="mt-1 text-xs font-medium text-rose-600">Nossos bolos podem apresentar variação de peso.</p>
   </div>
 

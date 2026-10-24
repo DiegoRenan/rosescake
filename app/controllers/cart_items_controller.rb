@@ -21,7 +21,7 @@ class CartItemsController < ApplicationController
   end
 
   def update
-    current_cart.set_quantity(params[:id], params[:quantity].to_i)
+    current_cart.set_quantity(params[:id], quantity_within_minimum(params[:id], params[:quantity].to_i))
     save_cart
 
     respond_to do |format|
@@ -54,6 +54,16 @@ class CartItemsController < ApplicationController
   end
 
   private
+
+  # The product's minimum order quantity holds in the cart too: "−" stops there
+  # (the trash button removes the line). Weighed lines count cakes, not units.
+  def quantity_within_minimum(key, quantity)
+    return quantity if quantity <= 0
+
+    item = current_cart.items.find { |line| line.key == key.to_s }
+    product = item && !item.by_weight? && Product.find_by(id: item.product_id)
+    product ? [ quantity, product.min_quantity ].max : quantity
+  end
 
   # The shop form asks for both, but the request is what reaches the cart: a
   # weight the product does not offer, or no acknowledgement that the cake may

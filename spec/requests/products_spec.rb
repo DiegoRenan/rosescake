@@ -25,7 +25,7 @@ RSpec.describe "Products" do
 
       html = Nokogiri::HTML(response.body)
       options = html.css("select#weight_#{cake.id} option").map(&:text)
-      expect(options).to eq([ "Selecione um peso", "1 kg", "1,5 kg", "2 kg", "2,5 kg", "3 kg", "3,5 kg", "4 kg" ])
+      expect(options).to eq([ "1 kg", "1,5 kg", "2 kg", "2,5 kg", "3 kg", "3,5 kg", "4 kg" ])
       expect(html.at_css("input#weight_acknowledged_#{cake.id}[required]")).to be_present
       expect(response.body).to include("Nossos bolos podem apresentar variação de peso", "por kg")
     end

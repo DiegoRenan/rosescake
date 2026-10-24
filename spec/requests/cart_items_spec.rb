@@ -117,6 +117,16 @@ RSpec.describe "CartItems" do
       expect(response.body).to include("cart_badge")
     end
 
+    it "does not let the quantity go below the product's minimum order" do
+      product = create(:product, min_quantity: 12, price: 3)
+      post cart_items_path, params: { product_id: product.id, quantity: 20 }
+
+      patch cart_item_path(product.id), params: { quantity: 5 }, headers: turbo_headers
+
+      expect(response.body).to include("12")
+      expect(response.body).not_to match(/>\s*5\s*</)
+    end
+
     it "removes the item when the quantity drops to zero" do
       product = create(:product, min_quantity: 1)
       post cart_items_path, params: { product_id: product.id, quantity: 1 }
