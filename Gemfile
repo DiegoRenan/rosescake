@@ -50,6 +50,9 @@ gem "dotenv-rails"
 # Authentication [https://github.com/heartcombo/devise]
 gem "devise"
 gem "devise-i18n"
+# Sign in with Google [https://github.com/zquestz/omniauth-google-oauth2]
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 2.0"
 # Authorization [https://github.com/varvet/pundit]
 gem "pundit"
 # Search and filtering from query params [https://github.com/activerecord-hackery/ransack]

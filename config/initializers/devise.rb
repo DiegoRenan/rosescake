@@ -276,6 +276,14 @@ Devise.setup do |config|
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
 
+  # Google sign-in: create an OAuth client in Google Cloud Console with
+  # http://localhost:3000/users/auth/google_oauth2/callback (and the production
+  # host) as an authorized redirect URI, then set the two variables below.
+  config.omniauth :google_oauth2,
+                  ENV["GOOGLE_CLIENT_ID"].presence || "missing-client-id",
+                  ENV["GOOGLE_CLIENT_SECRET"].presence || "missing-client-secret",
+                  scope: "email,profile", prompt: "select_account"
+
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.

@@ -1,8 +1,31 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
-  # :lockable, :timeoutable, :trackable and :omniauthable
+  # :lockable, :timeoutable and :trackable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :confirmable
+         :recoverable, :rememberable, :validatable, :confirmable,
+         :omniauthable, omniauth_providers: [ :google_oauth2 ]
+
+  # Whether the "Continuar com o Google" button can work at all.
+  def self.google_sign_in?
+    ENV["GOOGLE_CLIENT_ID"].present? && ENV["GOOGLE_CLIENT_SECRET"].present?
+  end
+
+  # Signs in the account Google vouches for, linking it by e-mail when it was
+  # created with a password, or creating it. Google only hands out verified
+  # e-mails, so the account needs no confirmation.
+  def self.from_omniauth(auth)
+    email = auth.info.email.to_s.strip.downcase
+    return if email.blank? || auth.info.email_verified == false
+
+    user = find_by(provider: auth.provider, uid: auth.uid) || find_or_initialize_by(email: email)
+    user.provider = auth.provider
+    user.uid = auth.uid
+    user.name = auth.info.name.presence || email.split("@").first if user.name.blank?
+    user.password = Devise.friendly_token[0, 20] if user.new_record?
+    user.skip_confirmation!
+    user.save
+    user
+  end
 
   include ThemePreference
   include FontSizePreference
