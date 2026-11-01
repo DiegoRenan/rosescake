@@ -12,10 +12,12 @@ class User < ApplicationRecord
 
   # Signs in the account Google vouches for, linking it by e-mail when it was
   # created with a password, or creating it. Google only hands out verified
-  # e-mails, so the account needs no confirmation.
+  # e-mails, so the account needs no confirmation. Staff e-mails are refused:
+  # admins sign in with their password only.
   def self.from_omniauth(auth)
     email = auth.info.email.to_s.strip.downcase
     return if email.blank? || auth.info.email_verified == false
+    return if AdminUser.exists?(email: email)
 
     user = find_by(provider: auth.provider, uid: auth.uid) || find_or_initialize_by(email: email)
     user.provider = auth.provider

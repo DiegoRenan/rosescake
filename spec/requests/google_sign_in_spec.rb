@@ -33,6 +33,16 @@ RSpec.describe "Google sign-in" do
     expect(user.reload).to have_attributes(provider: "google_oauth2", uid: "123", name: "Ana")
   end
 
+  it "refuses an e-mail that belongs to an admin, without creating or signing anyone in" do
+    create(:admin_user, email: "chef@gmail.com")
+    mock_google(email: "Chef@gmail.com")
+
+    expect { get user_google_oauth2_omniauth_callback_path }.not_to change(User, :count)
+
+    expect(response).to redirect_to(new_user_registration_path)
+    expect(controller.current_user).to be_nil
+  end
+
   it "goes back to the sign-in page when Google refuses" do
     OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
 
@@ -48,6 +58,14 @@ RSpec.describe "Google sign-in" do
 
     allow(User).to receive(:google_sign_in?).and_return(false)
     get new_user_registration_path
+    expect(response.body).not_to include("Continuar com o Google")
+  end
+
+  it "does not offer the button on the admin sign-in page" do
+    allow(User).to receive(:google_sign_in?).and_return(true)
+
+    get new_admin_user_session_path
+
     expect(response.body).not_to include("Continuar com o Google")
   end
 end
