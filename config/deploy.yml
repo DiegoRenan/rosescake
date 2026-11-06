@@ -1,6 +1,11 @@
 # Name of your application. Used to uniquely configure containers.
 service: rosescake
 
+# The e2-micro is slow: on boot the entrypoint runs db:prepare (creates the
+# queue/cache/cable databases and loads their schemas) before Puma listens.
+# Kamal's default of 30s is not enough for that.
+deploy_timeout: 180
+
 # Name of the container image (use your-user/app-name on external registries).
 image: rosescake
 

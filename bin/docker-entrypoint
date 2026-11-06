@@ -8,17 +8,23 @@ echo "🐳 Docker entrypoint: Starting Rosescake..."
 # Wait for PostgreSQL to be ready (extra safety check)
 # Postgres is reached through DATABASE_URL (dev) or PGHOST (Kamal accessory).
 if [ -n "$DATABASE_URL" ] || [ -n "$PGHOST" ]; then
-  echo "⏳ Waiting for database to be ready..."
-  until bundle exec rails db:version > /dev/null 2>&1; do
-    echo "  Database is unavailable - retrying in 1s..."
-    sleep 1
+  # db:prepare creates any missing database (queue, cache, cable) and loads
+  # its schema, so it doubles as the "wait for Postgres" check. Do not gate it
+  # behind db:version: that task touches every configured database and fails
+  # forever while the secondary ones don't exist yet.
+  export PGCONNECT_TIMEOUT="${PGCONNECT_TIMEOUT:-5}"
+  echo "🔄 Preparing databases (waits for Postgres, runs migrations)..."
+  attempts=0
+  until bundle exec rails db:prepare; do
+    attempts=$((attempts + 1))
+    if [ "$attempts" -ge 20 ]; then
+      echo "✗ db:prepare still failing after $attempts attempts, giving up."
+      exit 1
+    fi
+    echo "  db:prepare failed (attempt $attempts/20) - retrying in 3s..."
+    sleep 3
   done
-  echo "✓ Database is ready!"
-
-  # Run migrations and prepare database
-  echo "🔄 Running database migrations..."
-  bundle exec rails db:prepare
-  echo "✓ Migrations complete!"
+  echo "✓ Databases ready!"
 fi
 
 echo ""
