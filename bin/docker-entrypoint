@@ -6,7 +6,8 @@
 echo "🐳 Docker entrypoint: Starting Rosescake..."
 
 # Wait for PostgreSQL to be ready (extra safety check)
-if [ -n "$DATABASE_URL" ]; then
+# Postgres is reached through DATABASE_URL (dev) or PGHOST (Kamal accessory).
+if [ -n "$DATABASE_URL" ] || [ -n "$PGHOST" ]; then
   echo "⏳ Waiting for database to be ready..."
   until bundle exec rails db:version > /dev/null 2>&1; do
     echo "  Database is unavailable - retrying in 1s..."
