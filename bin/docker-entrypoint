@@ -15,7 +15,7 @@ if [ -n "$DATABASE_URL" ] || [ -n "$PGHOST" ]; then
   export PGCONNECT_TIMEOUT="${PGCONNECT_TIMEOUT:-5}"
   echo "🔄 Preparing databases (waits for Postgres, runs migrations)..."
   attempts=0
-  until bundle exec rails db:prepare; do
+  until SKIP_SEEDS=1 bundle exec rails db:prepare; do
     attempts=$((attempts + 1))
     if [ "$attempts" -ge 20 ]; then
       echo "✗ db:prepare still failing after $attempts attempts, giving up."

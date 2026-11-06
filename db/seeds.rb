@@ -1,3 +1,8 @@
+# db:prepare loads this file whenever it creates a database. The container
+# entrypoint sets SKIP_SEEDS so a boot never spends minutes seeding (and
+# downloading images); run `bin/kamal app exec "bin/rails db:seed"` instead.
+return if ENV["SKIP_SEEDS"].present?
+
 puts "Seeding categories..."
 
 doces = Category.find_or_create_by!(slug: "doces") do |c|
