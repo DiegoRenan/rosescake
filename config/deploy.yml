@@ -27,7 +27,9 @@ servers:
 #
 proxy:
   ssl: true
-  host: 35-184-123-76.nip.io
+  hosts:
+    - adornosabores.com
+    - www.adornosabores.com
 
 # Where you keep your container images.
 registry:
