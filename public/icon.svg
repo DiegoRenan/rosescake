@@ -1,3 +1,5 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="256" cy="256" r="256" fill="#561512"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#C49352" stroke-width="8"/>
+  <text x="256" y="336" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif" font-size="280" font-style="italic" font-weight="600" fill="#FCF4E7">A</text>
 </svg>
