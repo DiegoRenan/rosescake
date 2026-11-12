@@ -426,6 +426,24 @@ RSpec.describe "Admin::Products" do
   end
 
   describe "product photos" do
+    it "removes the main photo when ticked to remove" do
+      product = create(:product)
+      product.image.attach(banner_file)
+
+      patch admin_product_path(product), params: { product: { remove_image: "1" } }
+
+      expect(product.reload.image).not_to be_attached
+    end
+
+    it "keeps the main photo when not ticked" do
+      product = create(:product)
+      product.image.attach(banner_file)
+
+      patch admin_product_path(product), params: { product: { active: false } }
+
+      expect(product.reload.image).to be_attached
+    end
+
     it "adds several photos at once" do
       product = create(:product)
 

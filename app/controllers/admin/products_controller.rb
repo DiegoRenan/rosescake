@@ -51,6 +51,8 @@ module Admin
 
     def update
       if @product.update(product_params)
+        # Ticked "Remover" on the main photo, and no new one picked to replace it.
+        @product.image.purge_later if remove_image? && !params[:product][:image]
         # Editing starts from the composition screen, so it returns there; only
         # the active toggle on the index asks to go back to the list.
         destination = params[:return_to] == "index" ? admin_products_path : admin_product_path(@product)
@@ -61,6 +63,10 @@ module Admin
     end
 
     private
+
+    def remove_image?
+      params.dig(:product, :remove_image) == "1"
+    end
 
     def set_product
       @product = Product.find(params[:id])

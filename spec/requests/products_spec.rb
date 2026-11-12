@@ -69,7 +69,7 @@ RSpec.describe "Products" do
 
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("h1").text).to eq("Doces")
-      expect(page.at_css("title").text).to eq("Doces — Rosescake")
+      expect(page.at_css("title").text).to eq("Doces — Adorno Sabores")
       pills = page.css("nav[aria-label=Categorias] a")
       expect(pills.map(&:text)).to eq([ "Todos", "Doces", "Salgados" ])
       expect(pills.select { |pill| pill["aria-current"] == "page" }.map(&:text)).to eq([ "Doces" ])
@@ -104,7 +104,7 @@ RSpec.describe "Products" do
       expect(response).to have_http_status(:success)
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("h1").text).to eq("Bolo Matilda")
-      expect(page.at_css("title").text).to eq("Bolo Matilda — Rosescake")
+      expect(page.at_css("title").text).to eq("Bolo Matilda — Adorno Sabores")
       expect(response.body).to include("Massa de chocolate e recheio de brigadeiro.", Product.new(price: 120).formatted_price)
     end
 
