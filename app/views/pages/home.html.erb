@@ -1,6 +1,6 @@
 <%# Hero Section %>
 <% has_banner = @site_setting&.hero_banner&.attached? %>
-<section class="relative bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50 overflow-hidden">
+<section class="relative bg-gradient-to-br from-rose-50 via-pink-50 to-gold-100 overflow-hidden">
   <% if has_banner %>
     <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1600, 600]),
           class: "absolute inset-0 w-full h-full object-cover",
@@ -10,6 +10,8 @@
   <% end %>
   <div class="<%= "theme-fixed" if has_banner %> relative container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
     <div class="max-w-2xl">
+      <%# Filete dourado: o acento da marca. É só decoração, por isso o ouro (2.5:1 sobre o creme) não carrega texto. %>
+      <span class="gold-rule mb-4" aria-hidden="true"></span>
       <p class="<%= has_banner ? "text-rose-200" : "text-rose-600" %> font-medium tracking-wide uppercase text-sm mb-3">
         Doces & Salgados Artesanais
       </p>
@@ -23,7 +25,7 @@
       </p>
       <div class="flex flex-col sm:flex-row gap-4">
         <%= link_to "Fazer Encomenda", new_order_path,
-              class: "inline-flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+              class: "inline-flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-rose-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
         <%= link_to "Ver Cardápio", products_path,
               class: "inline-flex items-center justify-center border-2 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{has_banner ? "border-white/70 text-white hover:bg-white/10" : "border-rose-300 text-rose-700 hover:bg-rose-50"}" %>
       </div>
@@ -33,7 +35,7 @@
   </div>
   <%# Decorative circles %>
   <div class="absolute -top-20 -right-20 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="absolute -bottom-10 right-40 w-64 h-64 bg-amber-200/40 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-10 right-40 w-64 h-64 bg-gold-300/40 rounded-full blur-3xl pointer-events-none"></div>
 </section>
 
 <%# Trending Products %>
