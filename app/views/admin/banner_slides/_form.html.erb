@@ -1,0 +1,82 @@
+<% input = "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>
+<% file_input = "block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-700 file:cursor-pointer" %>
+<% label_class = "block text-sm font-medium text-stone-700 mb-1" %>
+<%= form_with model: [ :admin, banner_slide ],
+      class: "bg-surface rounded-2xl border border-stone-200 p-6 space-y-5 max-w-2xl" do |f| %>
+  <% if banner_slide.errors.any? %>
+    <div class="bg-red-50 border border-red-200 rounded-xl p-4" role="alert">
+      <ul class="list-disc list-inside space-y-1 text-red-600 text-sm">
+        <% banner_slide.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :desktop_image, "Foto para computador", class: label_class %>
+    <% if banner_slide.desktop_image.attached? && banner_slide.desktop_image.persisted? %>
+      <%= image_tag banner_slide.desktop_image.variant(resize_to_fill: [ 480, 180 ]), class: "rounded-lg mb-2", alt: "Foto atual para computador" %>
+    <% end %>
+    <%= f.file_field :desktop_image, accept: "image/png,image/jpeg,image/webp", class: file_input %>
+    <p class="mt-1 text-xs text-stone-500">Sem texto na imagem. 1920×720, até 10 MB. Deixe o lado esquerdo calmo: o texto aparece ali.</p>
+  </div>
+
+  <div>
+    <%= f.label :mobile_image, "Foto para celular (opcional)", class: label_class %>
+    <% if banner_slide.mobile_image.attached? && banner_slide.mobile_image.persisted? %>
+      <%= image_tag banner_slide.mobile_image.variant(resize_to_fill: [ 160, 200 ]), class: "rounded-lg mb-2", alt: "Foto atual para celular" %>
+      <label class="flex items-center gap-2 text-sm text-stone-600 mb-2 min-h-11">
+        <%= check_box_tag :remove_mobile_image, "1", false, class: "rounded border-stone-300 text-rose-600" %>
+        Remover a foto de celular
+      </label>
+    <% end %>
+    <%= f.file_field :mobile_image, accept: "image/png,image/jpeg,image/webp", class: file_input %>
+    <p class="mt-1 text-xs text-stone-500">Vertical, 1080×1350, com o assunto na metade de cima. Sem ela, usamos a foto de computador.</p>
+  </div>
+
+  <div>
+    <%= f.label :title, "Título", class: label_class %>
+    <%= f.text_field :title, maxlength: 70, class: input %>
+    <p class="mt-1 text-xs text-stone-500">Até 70 caracteres. O título do primeiro slide é o título principal da página.</p>
+  </div>
+
+  <div>
+    <%= f.label :subtitle, "Subtítulo (opcional)", class: label_class %>
+    <%= f.text_area :subtitle, rows: 2, maxlength: 160, class: input %>
+    <p class="mt-1 text-xs text-stone-500">Até 160 caracteres.</p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :cta_label, "Texto do botão (opcional)", class: label_class %>
+      <%= f.text_field :cta_label, maxlength: 30, placeholder: "Fazer Encomenda", class: input %>
+    </div>
+    <div>
+      <%= f.label :cta_path, "Destino do botão", class: label_class %>
+      <%= f.text_field :cta_path, list: "cta-destinations", placeholder: "/orders/new", class: input %>
+      <datalist id="cta-destinations">
+        <% BannerSlide::CTA_DESTINATIONS.each do |label, path| %>
+          <option value="<%= path %>"><%= label %></option>
+        <% end %>
+      </datalist>
+      <p class="mt-1 text-xs text-stone-500">Escolha da lista ou digite um link https://.</p>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :alt_text, "Descrição da foto (opcional)", class: label_class %>
+    <%= f.text_field :alt_text, placeholder: "Bolo de morango com chantilly", class: input %>
+    <p class="mt-1 text-xs text-stone-500">Para quem não vê a imagem. Descreva a foto, não repita o título.</p>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-stone-700 min-h-11">
+    <%= f.check_box :active, class: "rounded border-stone-300 text-rose-600" %>
+    Mostrar no site
+  </label>
+
+  <div class="flex items-center gap-3 pt-2">
+    <%= f.submit "Salvar", class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer" %>
+    <%= link_to "Cancelar", admin_banner_slides_path, class: "text-stone-500 hover:text-stone-700" %>
+  </div>
+<% end %>

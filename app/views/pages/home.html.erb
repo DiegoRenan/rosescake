@@ -1,42 +1,9 @@
-<%# Hero Section %>
-<% has_banner = @site_setting&.hero_banner&.attached? %>
-<section class="relative bg-gradient-to-br from-rose-50 via-pink-50 to-gold-100 overflow-hidden">
-  <% if has_banner %>
-    <%= image_tag @site_setting.hero_banner.variant(resize_to_fill: [1600, 600]),
-          class: "absolute inset-0 w-full h-full object-cover",
-          alt: "",
-          loading: "eager" %>
-    <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20"></div>
-  <% end %>
-  <div class="<%= "theme-fixed" if has_banner %> relative container mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-28">
-    <div class="max-w-2xl">
-      <%# Filete dourado: o acento da marca. É só decoração, por isso o ouro (2.5:1 sobre o creme) não carrega texto. %>
-      <span class="gold-rule mb-4" aria-hidden="true"></span>
-      <p class="<%= has_banner ? "text-rose-200" : "text-rose-600" %> font-medium tracking-wide uppercase text-sm mb-3">
-        Doces & Salgados Artesanais
-      </p>
-      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold <%= has_banner ? "text-white text-shadow-lg text-shadow-black/50" : "text-stone-800" %> leading-tight mb-4 sm:mb-6 font-display">
-        Adoce seus<br>
-        <span class="<%= has_banner ? "text-rose-300" : "text-rose-600" %>">momentos especiais</span>
-      </h1>
-      <p class="text-lg <%= has_banner ? "text-white/90 text-shadow-md text-shadow-black/50" : "text-stone-600" %> mb-8 max-w-lg">
-        Doces finos, salgados e buffet completo para casamentos,
-        aniversários e eventos. Encomendas personalizadas com amor.
-      </p>
-      <div class="flex flex-col sm:flex-row gap-4">
-        <%= link_to "Fazer Encomenda", new_order_path,
-              class: "inline-flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-rose-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
-        <%= link_to "Ver Cardápio", products_path,
-              class: "inline-flex items-center justify-center border-2 font-semibold px-8 py-4 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{has_banner ? "border-white/70 text-white hover:bg-white/10" : "border-rose-300 text-rose-700 hover:bg-rose-50"}" %>
-      </div>
-      <%= link_to "Quer um bolo personalizado? Peça um orçamento →", new_inquiry_path,
-            class: "inline-flex items-center min-h-11 mt-4 font-medium underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 #{has_banner ? "text-white text-shadow-md text-shadow-black/50 hover:text-rose-200" : "text-rose-700 hover:text-rose-800"}" %>
-    </div>
-  </div>
-  <%# Decorative circles %>
-  <div class="absolute -top-20 -right-20 w-96 h-96 bg-rose-200/30 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="absolute -bottom-10 right-40 w-64 h-64 bg-gold-300/40 rounded-full blur-3xl pointer-events-none"></div>
-</section>
+<%# Hero: os slides cadastrados no admin; sem nenhum ativo, o banner simples. %>
+<% if @banner_slides.any? %>
+  <%= render "pages/hero_slides", slides: @banner_slides %>
+<% else %>
+  <%= render "pages/hero_fallback", site_setting: @site_setting %>
+<% end %>
 
 <%# Trending Products %>
 <section class="bg-stone-50 py-16 lg:py-24">

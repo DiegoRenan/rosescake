@@ -4,6 +4,12 @@
     <p class="text-sm text-stone-500 mt-1">A imagem que aparece no topo da página inicial da loja.</p>
   </div>
 
+  <p class="rounded-xl bg-rose-50 border border-rose-100 p-4 text-sm text-stone-700">
+    Para vários banners em slides, com título e botão, use
+    <%= link_to "Banners do site", admin_banner_slides_path, class: "font-semibold text-rose-700 underline underline-offset-2" %>.
+    A imagem abaixo só aparece quando não há nenhum slide ativo.
+  </p>
+
   <%# Current banner preview %>
   <% if @site_setting.hero_banner.attached? && @site_setting.hero_banner.persisted? %>
     <div>

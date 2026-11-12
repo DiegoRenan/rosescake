@@ -1,0 +1,61 @@
+<% content_for :title, "Banners do site — Admin" %>
+<div class="flex items-center justify-between mb-2">
+  <h1 class="text-2xl font-bold text-stone-800">Banners do site</h1>
+  <% if @banner_slides.size < BannerSlide::MAX_SLIDES %>
+    <%= link_to "Novo slide", new_admin_banner_slide_path,
+          class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+  <% end %>
+</div>
+<p class="text-sm text-stone-500 mb-6 max-w-2xl">
+  Os slides passam na ordem abaixo no topo da página inicial (até <%= BannerSlide::MAX_SLIDES %>).
+  Sem nenhum slide ativo, a loja mostra o banner simples de sempre.
+  O texto e o botão são escritos aqui, por cima da foto. A foto não deve ter texto.
+</p>
+
+<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+  <% if @banner_slides.any? %>
+    <% action_class = "inline-flex items-center justify-center min-h-11 px-3 text-sm font-medium rounded-lg text-stone-600 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-default" %>
+    <ol class="divide-y divide-stone-100">
+      <% @banner_slides.each_with_index do |slide, i| %>
+        <li class="p-4 flex flex-col sm:flex-row gap-4 sm:items-center">
+          <div class="shrink-0 w-full sm:w-48 aspect-[21/9] overflow-hidden rounded-xl bg-rose-50 border border-rose-100">
+            <% if slide.desktop_image.attached? %>
+              <%= image_tag slide.desktop_image.variant(resize_to_fill: [ 384, 164 ]), class: "w-full h-full object-cover", alt: "" %>
+            <% end %>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-stone-400">Slide <%= i + 1 %></p>
+            <p class="font-semibold text-stone-800 truncate"><%= slide.title %></p>
+            <% if slide.subtitle.present? %>
+              <p class="text-sm text-stone-500 truncate"><%= slide.subtitle %></p>
+            <% end %>
+            <p class="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-stone-500">
+              <span class="inline-flex px-2 py-0.5 rounded-full font-medium <%= slide.active? ? "bg-green-100 text-green-800" : "bg-stone-200 text-stone-700" %>">
+                <%= slide.active? ? "Ativo" : "Inativo" %>
+              </span>
+              <% if slide.cta? %>
+                <span>Botão: <%= slide.cta_label %> → <%= slide.cta_path %></span>
+              <% end %>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <%= button_to "Subir", move_admin_banner_slide_path(slide, direction: "up"), method: :patch,
+                  class: action_class, disabled: i.zero?, aria: { label: "Subir o slide #{slide.title}" } %>
+            <%= button_to "Descer", move_admin_banner_slide_path(slide, direction: "down"), method: :patch,
+                  class: action_class, disabled: i == @banner_slides.size - 1, aria: { label: "Descer o slide #{slide.title}" } %>
+            <%= button_to slide.active? ? "Desativar" : "Ativar", toggle_admin_banner_slide_path(slide), method: :patch,
+                  class: action_class, aria: { label: "#{slide.active? ? "Desativar" : "Ativar"} o slide #{slide.title}" } %>
+            <%= link_to "Editar", edit_admin_banner_slide_path(slide), class: "#{action_class} text-rose-600 font-semibold",
+                  aria: { label: "Editar o slide #{slide.title}" } %>
+            <%= button_to "Remover", admin_banner_slide_path(slide), method: :delete,
+                  class: "#{action_class} text-stone-400 hover:text-red-600",
+                  aria: { label: "Remover o slide #{slide.title}" },
+                  data: { turbo_confirm: "Remover o slide \"#{slide.title}\"? As imagens também são apagadas." } %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="px-5 py-6 text-stone-500 text-sm">Nenhum slide cadastrado. A loja mostra o banner simples.</p>
+  <% end %>
+</div>
