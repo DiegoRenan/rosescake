@@ -2,6 +2,8 @@
     is the link, and each area opens on its own page (`@section`). Icons are
     outline paths on a 24×24 grid. %>
 <% sections = {
+     "logo" => { title: "Logo", text: "A logo que aparece no topo da loja", partial: "logo",
+       icon: "M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42" },
      "banner" => { title: "Banner do site", text: "A imagem que aparece no topo da página inicial da loja", partial: "banner",
        icon: "M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zM13.5 8.25h.008v.008H13.5V8.25z" },
      "contato" => { title: "Contato", text: "WhatsApp, Instagram e Facebook do rodapé da loja", partial: "contact",
@@ -38,7 +40,7 @@
 <% else %>
   <div class="max-w-5xl">
     <h1 class="text-2xl font-bold text-stone-800">Configurações</h1>
-    <p class="text-sm text-stone-500 mt-1 mb-6">Banner e contatos da loja, regras de custo e medidas caseiras.</p>
+    <p class="text-sm text-stone-500 mt-1 mb-6">Logo, banner e contatos da loja, regras de custo e medidas caseiras.</p>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <% sections.each do |slug, card| %>

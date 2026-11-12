@@ -41,6 +41,21 @@ RSpec.describe "Admin::SiteSettings" do
     end
 
     describe "PATCH /admin/site_settings" do
+      it "attaches the logo, shows it in the shop's top bar and removes it again" do
+        patch admin_site_settings_path, params: { section: "logo", site_setting: { logo: banner_file } }
+
+        expect(response).to redirect_to(admin_site_settings_section_path("logo"))
+        expect(SiteSetting.instance.logo).to be_attached
+        get root_path
+        expect(Nokogiri::HTML(response.body).at_css("nav img[alt='Adorno Sabores']")).to be_present
+        expect(response.body).to include("bg-[#FCF4E7]")
+        get admin_root_path
+        expect(Nokogiri::HTML(response.body).at_css("aside img[alt='Adorno Sabores']")).to be_present
+
+        patch admin_site_settings_path, params: { section: "logo", remove_logo: "1" }
+        expect(SiteSetting.instance.logo).not_to be_attached
+      end
+
       it "attaches the banner and redirects" do
         patch admin_site_settings_path, params: { section: "banner", site_setting: { hero_banner: banner_file } }
 

@@ -51,7 +51,7 @@ Rails.application.routes.draw do
     resource :site_settings, only: [ :edit, :update ]
     # Each settings card opens its own page (the cards are `edit`).
     get "site_settings/:section", to: "site_settings#edit", as: :site_settings_section,
-        constraints: { section: /banner|contato|custos|medidas-caseiras/ }
+        constraints: { section: /logo|banner|contato|custos|medidas-caseiras/ }
     resources :measure_conversions, only: %i[create update destroy]
 
     resources :ingredients

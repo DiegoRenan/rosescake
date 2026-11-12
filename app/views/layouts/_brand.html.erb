@@ -1,0 +1,12 @@
+<%# The shop's brand: the uploaded logo, or the name in text while there is none.
+    `height` is the Tailwind height class of the logo; `text_class` styles the fallback. %>
+<% logo = SiteSetting.instance.logo %>
+<% if logo.attached? && logo.persisted? %>
+  <%# `on_dark`: the logo has its own cream background, so on a dark bar it sits on a cream rounded plate. %>
+  <%= image_tag logo.variant(resize_to_limit: [ 900, 360 ]),
+        class: "#{local_assigns.fetch(:height, 'h-14')} w-auto #{'rounded-lg bg-[#FCF4E7]' if local_assigns[:on_dark]}",
+        alt: "Adorno Sabores" %>
+<% else %>
+  <span class="<%= local_assigns.fetch(:text_class, 'text-2xl font-bold tracking-tight') %>">Adorno</span>
+  <% unless local_assigns[:text_only] %><span class="text-rose-300 text-xl">✦</span><% end %>
+<% end %>
