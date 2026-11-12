@@ -40,6 +40,13 @@ Rails.application.routes.draw do
       end
     end
     resources :categories
+    # Slides of the home banner: text and button are HTML over the photo.
+    resources :banner_slides, except: :show do
+      member do
+        patch :move
+        patch :toggle
+      end
+    end
     resources :orders, only: [ :index, :show, :new, :create, :update ] do
       resources :items, only: %i[create destroy], controller: "order_items"
       resource :cost_calculation, only: [ :create ]

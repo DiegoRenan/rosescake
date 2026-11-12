@@ -26,6 +26,77 @@ RSpec.describe "Pages" do
       expect(page.css("h2").map { |h| h.text.strip }).not_to include("Doces")
     end
 
+    describe "banner slides" do
+      it "shows the simple banner while no slide is active" do
+        create(:banner_slide, active: false)
+
+        get root_path
+
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("[aria-label='Destaques da loja']")).to be_nil
+        expect(page.css("h1").map { |h| h.text.squish }).to eq([ "Adoce seus momentos especiais" ])
+      end
+
+      it "renders the slides in order, the first as the page's only h1, with a real button" do
+        create(:banner_slide, title: "Bolos confeitados", cta_label: "Fazer Encomenda", cta_path: "/orders/new")
+        create(:banner_slide, title: "Buffet de almoço", cta_label: "Pedir Orçamento", cta_path: "/inquiries/new")
+        create(:banner_slide, title: "Escondido", active: false)
+
+        get root_path
+
+        page = Nokogiri::HTML(response.body)
+        region = page.at_css("[aria-label='Destaques da loja']")
+        expect(region["aria-roledescription"]).to eq("carrossel")
+        slides = region.css("[data-carousel-target=slide]")
+        expect(slides.map { |s| s["aria-label"] }).to eq([ "1 de 2: Bolos confeitados", "2 de 2: Buffet de almoço" ])
+        expect(page.css("h1").map { |h| h.text.squish }).to eq([ "Bolos confeitados" ])
+        expect(slides.last.at_css("h2").text.squish).to eq("Buffet de almoço")
+        expect(slides.first.at_css("a[href='/orders/new']").text.squish).to eq("Fazer Encomenda")
+        expect(slides.last.at_css("a[href='/inquiries/new']").text.squish).to eq("Pedir Orçamento")
+      end
+
+      it "loads only the first slide's image eagerly and hides the others from assistive tech" do
+        create(:banner_slide)
+        create(:banner_slide)
+
+        get root_path
+
+        slides = Nokogiri::HTML(response.body).css("[aria-label='Destaques da loja'] [data-carousel-target=slide]")
+        expect(slides.first.at_css("img")["loading"]).to eq("eager")
+        expect(slides.first.at_css("img")["fetchpriority"]).to eq("high")
+        expect(slides.first["inert"]).to be_nil
+        expect(slides.last.at_css("img")["loading"]).to eq("lazy")
+        expect(slides.last["aria-hidden"]).to eq("true")
+        expect(slides.last["inert"]).not_to be_nil
+      end
+
+      it "offers a phone crop through <picture> when the slide has one" do
+        slide = create(:banner_slide)
+        slide.mobile_image.attach(banner_file)
+
+        get root_path
+
+        source = Nokogiri::HTML(response.body).at_css("[aria-label='Destaques da loja'] picture source")
+        expect(source["media"]).to eq("(max-width: 767px)")
+      end
+
+      it "shows pause, dots and arrows only when there is more than one slide" do
+        create(:banner_slide)
+
+        get root_path
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("[aria-label='Destaques da loja'] button")).to be_nil
+
+        create(:banner_slide)
+
+        get root_path
+        region = Nokogiri::HTML(response.body).at_css("[aria-label='Destaques da loja']")
+        expect(region.css("button[data-carousel-target=dot]").size).to eq(2)
+        expect(region.at_css("button[data-carousel-target=toggle]")["aria-label"]).to eq("Pausar apresentação")
+        expect(region.at_css("button[aria-label='Próximo slide']")).not_to be_nil
+      end
+    end
+
     it "loads the cart's products in one query, not one per item" do
       3.times { |n| post cart_items_path, params: { product_id: create(:product, name: "Doce #{n}").id, quantity: 1 } }
 
