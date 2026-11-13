@@ -9,6 +9,25 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%# Como o link aparece quando alguém o compartilha (WhatsApp, Facebook, Telegram...). %>
+    <% share_title = content_for(:title) || "Adorno Sabores — Doces e Salgados para Eventos" %>
+    <meta name="description" content="<%= share_description %>">
+    <meta property="og:site_name" content="Adorno Sabores">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= share_title %>">
+    <meta property="og:description" content="<%= share_description %>">
+    <meta property="og:url" content="<%= canonical_url %>">
+    <% if (image_url = share_image_url) %>
+      <meta property="og:image" content="<%= image_url %>">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:image" content="<%= image_url %>">
+    <% else %>
+      <meta name="twitter:card" content="summary">
+    <% end %>
+    <meta name="twitter:title" content="<%= share_title %>">
+    <meta name="twitter:description" content="<%= share_description %>">
+
     <%= yield :head %>
 
     <link rel="icon" href="/icon.png" type="image/png">

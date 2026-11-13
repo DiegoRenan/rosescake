@@ -1,4 +1,8 @@
 <% content_for :title, "#{@product.name} — Adorno Sabores" %>
+<% content_for :description, truncate(strip_tags(@product.description.to_s).squish.presence || "#{@product.name} da Adorno Sabores. #{@product.formatted_price} #{@product.display_unit}.", length: 200) %>
+<% if (photo = @product.gallery.first) %>
+  <% content_for :og_image, absolute_attachment_url(photo, resize_to_limit: [ 1200, 1200 ]) %>
+<% end %>
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <nav class="mb-6 text-sm text-stone-500" aria-label="Você está em">
     <ol class="flex flex-wrap items-center gap-2">
@@ -39,8 +43,12 @@
         Imagens ilustrativas. Por serem feitos à mão, nossos produtos podem variar na cor, no acabamento e nos detalhes.
       </p>
 
-      <%= link_to "← Voltar ao cardápio", products_path,
-            class: "mt-6 inline-flex items-center min-h-11 text-sm font-medium text-rose-600 hover:text-rose-700 self-start" %>
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <%= link_to "← Voltar ao cardápio", products_path,
+              class: "inline-flex items-center min-h-11 text-sm font-medium text-rose-600 hover:text-rose-700" %>
+        <%= render "shared/share_menu", url: product_url(@product), title: "#{@product.name} — Adorno Sabores",
+              text: "Olha o #{@product.name} da Adorno Sabores!", placement: "down", tone: "light" %>
+      </div>
     </div>
   </div>
 

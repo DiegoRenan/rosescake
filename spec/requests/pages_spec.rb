@@ -125,17 +125,18 @@ RSpec.describe "Pages" do
       get root_path
 
       footer = Nokogiri::HTML(response.body).at_css("footer")
-      links = footer.css("a[target=_blank]").map { |link| link["href"] }
-      expect(links).to eq([ "https://wa.me/5511987654321", "https://instagram.com/rosescake",
-                            "https://facebook.com/rosescake" ])
-      expect(footer.css("a[target=_blank]").map { |link| link["rel"] }.uniq).to eq([ "noopener" ])
+      # The share menu has its own links (share_spec); these are the contact channels.
+      contact = footer.css("a[target=_blank]").reject { |link| link.ancestors("[data-controller=share]").any? }
+      expect(contact.map { |link| link["href"] }).to eq([ "https://wa.me/5511987654321", "https://instagram.com/rosescake",
+                                                           "https://facebook.com/rosescake" ])
+      expect(contact.map { |link| link["rel"] }.uniq).to eq([ "noopener" ])
     end
 
     it "leaves out the channels that were not configured" do
       get root_path
 
       footer = Nokogiri::HTML(response.body).at_css("footer")
-      expect(footer.text).not_to include("WhatsApp")
+      expect(footer.css("a[href^='https://wa.me/55']")).to be_empty
       expect(footer.css("a[aria-label=Instagram], a[aria-label=Facebook]")).to be_empty
       expect(footer.text).to include("contato@rosescake.com.br")
     end
