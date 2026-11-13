@@ -1,0 +1,37 @@
+<%# Botão "Compartilhar". Locals: url, title, text; placement: "up" (abre para
+    cima, no rodapé) ou "down"; tone: "dark" (sobre fundo escuro) ou "light".
+    O painel usa theme-fixed: fica claro e legível também no tema escuro. %>
+<% placement = local_assigns.fetch(:placement, "down") %>
+<% tone = local_assigns.fetch(:tone, "light") %>
+<details class="relative inline-block" data-controller="share"
+         data-share-url-value="<%= url %>" data-share-title-value="<%= title %>" data-share-text-value="<%= text %>"
+         data-action="keydown.esc->share#close click@window->share#closeOnOutsideClick">
+  <summary data-action="click->share#open"
+           class="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-2 min-h-11 px-5 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 <%= tone == "dark" ? "border border-stone-600 text-white hover:bg-stone-800" : "border-2 border-rose-300 text-rose-700 hover:bg-rose-50" %>">
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+    </svg>
+    Compartilhar
+  </summary>
+
+  <div class="theme-fixed absolute z-30 w-64 rounded-2xl bg-white text-stone-800 shadow-xl border border-stone-200 p-2 <%= placement == "up" ? "bottom-full mb-2" : "top-full mt-2" %> left-0">
+    <ul class="text-sm">
+      <% share_links(url: url, text: text).each do |label, href| %>
+        <li>
+          <%= link_to label, href, target: "_blank", rel: "noopener noreferrer",
+                class: "flex items-center min-h-11 px-3 rounded-lg hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+        </li>
+      <% end %>
+      <li>
+        <button type="button" data-action="share#copy"
+                class="w-full flex items-center min-h-11 px-3 rounded-lg text-left hover:bg-rose-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+          Copiar link
+        </button>
+      </li>
+    </ul>
+    <p class="px-3 pt-1 pb-2 text-xs text-stone-500">
+      No Instagram: copie o link e cole na bio, nos stories ou numa mensagem.
+    </p>
+    <p class="px-3 pb-1 text-xs font-medium text-green-700" role="status" data-share-target="status"></p>
+  </div>
+</details>

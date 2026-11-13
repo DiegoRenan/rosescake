@@ -97,6 +97,12 @@
       </div>
     </div>
 
+    <div class="mt-10 pt-8 border-t border-stone-800 flex flex-col sm:flex-row sm:items-center gap-4">
+      <p class="text-sm text-white font-medium">Gostou? Conte para quem você gosta.</p>
+      <%= render "shared/share_menu", url: root_url, title: "Adorno Sabores",
+            text: "Conheça a Adorno Sabores: bolos confeitados e buffet para o seu evento!", placement: "up", tone: "dark" %>
+    </div>
+
     <%# Bottom bar %>
     <div class="border-t border-stone-800 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-stone-500">
       <p>&copy; <%= Date.current.year %> Adorno Sabores. Todos os direitos reservados.</p>
