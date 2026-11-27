@@ -1,4 +1,7 @@
 <% title = "Nova #{category_class.model_name.human.downcase}" %>
 <% content_for :title, "#{title} — Admin" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6"><%= title %></h1>
+<%= render "admin/shared/breadcrumbs",
+      crumbs: [ [ category_class.model_name.human(count: 2), polymorphic_path([ :admin, category_class ]) ],
+                [ title, nil ] ] %>
+<h1 class="text-2xl font-bold text-stone-800 mt-4 mb-6"><%= title %></h1>
 <%= render "admin/shared/categories/form", category: @category %>

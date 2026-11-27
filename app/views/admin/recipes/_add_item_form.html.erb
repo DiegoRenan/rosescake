@@ -3,8 +3,8 @@
         data: { controller: "unit-select" } do |f| %>
     <%# The conversion prompt above already explains a line that only lacks one. %>
     <%= render "admin/shared/form_errors", record: item unless local_assigns[:conversion_prompt] %>
-    <div class="grid md:grid-cols-4 gap-3">
-      <div class="md:col-span-2">
+    <div class="grid sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+      <div class="sm:col-span-2">
         <%= render "admin/shared/component_combobox", f: f, label: "Ingrediente ou receita",
               options: component_options(selected: item.component_key, except_recipe: recipe),
               select_data: { unit_select_target: "item", action: "change->unit-select#pick" } %>

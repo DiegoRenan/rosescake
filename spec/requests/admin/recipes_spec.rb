@@ -69,7 +69,30 @@ RSpec.describe "Admin::Recipes" do
       page = Nokogiri::HTML(response.body)
       expect(page.css("thead th").map { |th| th.text.squish }).to include("Peso aprox.")
       weights = page.css("tbody tr").map { |tr| tr.css("td")[2].text.squish }
-      expect(weights).to eq([ "≈ 400 g", "—" ])
+      expect(weights).to eq([ "Peso aprox. ≈ 400 g", "Peso aprox. —" ])
+    end
+
+    it "gives the quantity being edited its own ids, apart from the add-item form's" do
+      item = create(:recipe_item, recipe: cake, component: cream, quantity: 2, unit: "unidade")
+
+      get edit_admin_recipe_item_path(cake, item)
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("[id]").map { |node| node["id"] }.tally.select { |_, count| count > 1 }.keys).to be_empty
+      # Each label points at the field beside it.
+      row_label = page.at_css("tbody label[for$=quantity]")
+      expect(page.at_css("tbody input##{row_label["for"]}")).to be_present
+      add_form_label = page.css("label[for$=quantity]").reject { |label| label.ancestors("tbody").any? }.sole
+      expect(add_form_label["for"]).not_to eq(row_label["for"])
+    end
+
+    it "names each figure inside the row, for the phone, where there are no column headings" do
+      create(:recipe_item, recipe: cake, component: cream, quantity: 2, unit: "unidade")
+
+      get admin_recipe_path(cake)
+
+      labels = Nokogiri::HTML(response.body).css("tbody tr td span[class~='xl:hidden']").map { |span| span.text.squish }
+      expect(labels).to eq([ "Quantidade", "Peso aprox.", "Custo" ])
     end
   end
 

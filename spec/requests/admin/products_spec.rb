@@ -292,6 +292,19 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "GET /admin/products/:id composition on a small screen" do
+    it "names each figure inside the row, where there are no column headings" do
+      product = create(:product)
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "kg"),
+                                 quantity: 1, unit: "kg")
+
+      get admin_product_path(product)
+
+      labels = Nokogiri::HTML(response.body).css("tbody tr td span[class~='xl:hidden']").map { |span| span.text.squish }
+      expect(labels).to eq([ "Quantidade", "Peso aprox.", "Base de cálculo" ])
+    end
+  end
+
   describe "GET /admin/products/:id approximate weight" do
     let(:product) { create(:product) }
     let(:filling) do
