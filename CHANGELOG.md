@@ -5,6 +5,14 @@ mensagens de commit ([Conventional Commits](https://www.conventionalcommits.org/
 Não edite à mão: o PR de release atualiza este arquivo junto com
 `lib/rosescake/version.rb`.
 
+## [1.1.0](https://github.com/DiegoRenan/rosescake/compare/v1.0.1...v1.1.0) (2026-11-27)
+
+
+### Funcionalidades
+
+* **admin:** show the version in the admin footer ([bb7b82c](https://github.com/DiegoRenan/rosescake/commit/bb7b82c0c017a244337066ee622bd04b849b2c28))
+* **admin:** show the version in the admin footer ([178f766](https://github.com/DiegoRenan/rosescake/commit/178f766550880e5b5c357c224b571472a327cafb))
+
 ## [1.0.1](https://github.com/DiegoRenan/rosescake/compare/v1.0.0...v1.0.1) (2026-11-27)
 
 
