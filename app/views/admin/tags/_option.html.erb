@@ -1,0 +1,8 @@
+<%# One tickable tag of the product form. Also what the "Nova tag" dialog
+    appends, already ticked.
+    locals: tag, checked %>
+<label class="inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-stone-300 bg-surface text-sm text-stone-700 cursor-pointer transition-colors hover:border-rose-400 has-checked:border-rose-600 has-checked:bg-rose-50">
+  <%= check_box_tag "product[tag_ids][]", tag.id, checked, id: "product_tag_#{tag.id}",
+        class: "w-4 h-4 rounded border-stone-300 text-rose-600 focus:ring-rose-500" %>
+  <%= tag.name %>
+</label>

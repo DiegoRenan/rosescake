@@ -1,0 +1,17 @@
+<%# Tags of the product form. The blank hidden field is what lets every tag be
+    unticked. "+ Nova tag" opens the dialog of the tag-create controller, which
+    wraps this form.
+    locals: product %>
+<% selected = product.tag_ids %>
+<fieldset>
+  <legend class="block text-sm font-medium text-stone-700 mb-1">Indicado para (tags)</legend>
+  <%= hidden_field_tag "product[tag_ids][]", "", id: nil %>
+  <div id="product_tag_options" class="flex flex-wrap gap-2"><% Tag.ordered.each do |tag| %><%= render "admin/tags/option", tag: tag, checked: selected.include?(tag.id) %><% end %><p class="hidden only:block text-sm text-stone-500">Nenhuma tag cadastrada ainda.</p></div>
+  <button type="button" data-action="tag-create#open" aria-haspopup="dialog"
+          class="mt-2 min-h-11 px-3 py-2 rounded-lg border border-stone-300 text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
+    + Nova tag
+  </button>
+  <p class="text-xs text-stone-500 mt-1">
+    Marque quantas quiser. A loja mostra &ldquo;Indicado para&rdquo; no produto e filtra o cardápio por elas.
+  </p>
+</fieldset>

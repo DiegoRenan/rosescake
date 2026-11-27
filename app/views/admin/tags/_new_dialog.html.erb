@@ -1,0 +1,14 @@
+<%# "Nova tag" without leaving the product form. The <dialog> sits outside that
+    form because HTML has no forms inside forms; the tag-create controller, which
+    wraps both, opens it and closes it once the tag is saved. %>
+<dialog data-tag-create-target="dialog" aria-labelledby="new-tag-title"
+        class="m-auto rounded-2xl p-0 shadow-xl backdrop:bg-black/40">
+  <div class="p-6 w-[min(24rem,90vw)]">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="new-tag-title" class="text-lg font-semibold text-stone-800">Nova tag</h2>
+      <button type="button" data-action="tag-create#close" aria-label="Fechar"
+              class="text-stone-400 hover:text-stone-600 cursor-pointer text-xl leading-none">&times;</button>
+    </div>
+    <%= render "admin/tags/dialog_form", tag: Tag.new %>
+  </div>
+</dialog>

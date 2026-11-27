@@ -1,0 +1,7 @@
+<%# Appended, not re-rendered: the ticks not yet saved on the product form stay. %>
+<% if @tag.persisted? %>
+  <%= turbo_stream.append "product_tag_options", partial: "admin/tags/option", locals: { tag: @tag, checked: true } %>
+  <%= turbo_stream.replace "new_tag_form", partial: "admin/tags/dialog_form", locals: { tag: Tag.new, saved: true } %>
+<% else %>
+  <%= turbo_stream.replace "new_tag_form", partial: "admin/tags/dialog_form", locals: { tag: @tag } %>
+<% end %>

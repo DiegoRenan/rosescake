@@ -65,6 +65,7 @@ pt-BR:
       inquiry: Pedido de orçamento
       product: Produto
       category: Categoria
+      tag: Tag
       ingredient: Ingrediente
       ingredient_category:
         one: Categoria de ingrediente
@@ -206,6 +207,9 @@ pt-BR:
         weight_min: Peso mínimo
         weight_max: Peso máximo
         weight_step: Passo do peso
+        tags: Tags
+      tag:
+        name: Nome
       category:
         name: Nome
         slug: Slug

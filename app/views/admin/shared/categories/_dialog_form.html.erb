@@ -5,7 +5,7 @@
 <%= form_with model: [ :admin, category ], id: "new_#{category.model_name.param_key}_form",
       class: "space-y-4",
       data: { inline_create_target: "form", saved: local_assigns.fetch(:saved, false) } do |f| %>
-  <%= hidden_field_tag :inline, 1 %>
+  <%= hidden_field_tag :inline, 1, id: nil %>
   <%= render "admin/shared/categories/errors", category: category %>
 
   <div>
