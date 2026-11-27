@@ -10,10 +10,18 @@ export default class extends Controller {
   connect() {
     this.beforeCache = () => this.close()
     document.addEventListener("turbo:before-cache", this.beforeCache)
+
+    // Uma atualização ao vivo da página (morph) fecharia o menu aberto no meio
+    // do uso: enquanto estiver aberto, ele fica como está.
+    this.keepOpen = (event) => {
+      if (event.target === this.element && !this.panelTarget.classList.contains("hidden")) event.preventDefault()
+    }
+    document.addEventListener("turbo:before-morph-element", this.keepOpen)
   }
 
   disconnect() {
     document.removeEventListener("turbo:before-cache", this.beforeCache)
+    document.removeEventListener("turbo:before-morph-element", this.keepOpen)
     document.body.style.overflow = ""
   }
 

@@ -1,4 +1,6 @@
 class Category < ApplicationRecord
+  include RefreshesAdminDashboard
+
   has_many :products, dependent: :destroy
   has_one_attached :image
 

@@ -1,4 +1,8 @@
 <% content_for :title, "Dashboard — Adorno Sabores" %>
+<%# Live boards: the models broadcast a refresh (RefreshesAdminDashboard) and the
+    page morphs in place, keeping the scroll position. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from RefreshesAdminDashboard::STREAM %>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
   <h1 class="text-2xl font-bold text-stone-800">Dashboard</h1>
   <div class="flex flex-wrap gap-2">
@@ -11,12 +15,12 @@
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
   <% [
-       ["Produtos", @products_count, admin_products_path],
-       ["Categorias", @categories_count, admin_categories_path],
-       ["Encomendas", @orders_count, admin_orders_path],
-       ["Pedidos de orçamento pendentes", @pending_inquiries, admin_inquiries_path(status: "pending")]
-     ].each do |label, count, path| %>
-    <%= link_to path, class: "bg-surface rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
+       ["products", "Produtos", @products_count, admin_products_path],
+       ["categories", "Categorias", @categories_count, admin_categories_path],
+       ["orders", "Encomendas em andamento", @orders_count, admin_orders_path],
+       ["inquiries", "Pedidos de orçamento pendentes", @pending_inquiries, admin_inquiries_path(status: "pending")]
+     ].each do |key, label, count, path| %>
+    <%= link_to path, id: "dashboard_#{key}_card", class: "bg-surface rounded-2xl border border-stone-200 p-5 hover:border-rose-300 transition-colors block" do %>
       <p class="text-sm text-stone-500"><%= label %></p>
       <p class="text-3xl font-bold text-stone-800 mt-1"><%= count %></p>
     <% end %>
