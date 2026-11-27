@@ -40,6 +40,8 @@ Rails.application.routes.draw do
       end
     end
     resources :categories
+    # What products are good for ("Casamento"); ticked on the product form.
+    resources :tags, except: :show
     # Slides of the home banner: text and button are HTML over the photo.
     resources :banner_slides, except: :show do
       member do

@@ -81,7 +81,7 @@ module Admin
       permitted = params.require(:product).permit(
         :name, :description, :price, :min_quantity, :unit,
         :position, :active, :status, :category_id, :image,
-        :sold_by, :weight_min, :weight_max, :weight_step, photos: []
+        :sold_by, :weight_min, :weight_max, :weight_step, photos: [], tag_ids: []
       )
       removed = Array(params[:product][:remove_photos])
       permitted[:photos] -= removed if permitted[:photos] && removed.any?

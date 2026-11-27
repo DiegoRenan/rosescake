@@ -13,6 +13,9 @@ class Product < ApplicationRecord
   # simply has no known cost yet.
   has_many :components, -> { ordered }, class_name: "ProductComponent",
                                         dependent: :destroy, inverse_of: :product
+  # What the product is good for, shown in the shop as "Indicado para".
+  has_many :product_tags, dependent: :destroy
+  has_many :tags, -> { ordered }, through: :product_tags
 
   validates :name, presence: true
   validates :price, presence: true,
@@ -48,6 +51,8 @@ class Product < ApplicationRecord
   scope :active, -> { unarchived.where(active: true) }
   scope :ordered, -> { order(:position, :name) }
   scope :for_category, ->(category) { where(category: category) }
+  # A subquery rather than a join: no repeated rows, and it composes with the rest.
+  scope :tagged_with, ->(tag) { where(id: ProductTag.where(tag: tag).select(:product_id)) }
 
   def archived?
     archived_at.present?

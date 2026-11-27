@@ -17,6 +17,8 @@
 
   <%= render "admin/shared/categories/field", owner: product %>
 
+  <%= render "admin/tags/field", product: product %>
+
   <div>
     <%= f.label :description, "Descrição", class: "block text-sm font-medium text-stone-700 mb-1" %>
     <%= f.text_area :description, rows: 3, class: "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500" %>

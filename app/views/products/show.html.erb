@@ -29,6 +29,8 @@
         <span class="text-sm text-stone-500"><%= @product.display_unit %></span>
       </p>
 
+      <%= render "products/tags", product: @product, spacing: "mb-6" %>
+
       <% if @product.description.present? %>
         <div class="text-stone-600 leading-relaxed space-y-3 mb-8">
           <%= simple_format @product.description %>
