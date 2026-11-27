@@ -58,6 +58,36 @@ RSpec.describe "Admin breadcrumbs" do
     end
   end
 
+  describe "ingredient categories" do
+    it "shows the way on the new and edit screens" do
+      category = create(:ingredient_category, name: "Laticínios")
+      list = [ "Seção Categorias de ingredientes", admin_ingredient_categories_path ]
+
+      expect_crumbs new_admin_ingredient_category_path,
+                    list, [ "Você está aqui Nova categoria de ingrediente", nil ]
+      expect_crumbs edit_admin_ingredient_category_path(category),
+                    list, [ "Você está aqui · Categoria Laticínios", nil ]
+    end
+
+    it "keeps the saved name after an invalid update" do
+      category = create(:ingredient_category, name: "Laticínios")
+
+      patch admin_ingredient_category_path(category), params: { ingredient_category: { name: "" } }
+
+      expect(breadcrumbs.last).to eq([ "Você está aqui · Categoria Laticínios", nil ])
+    end
+  end
+
+  describe "recipe categories" do
+    it "shows the way on the new and edit screens" do
+      category = create(:recipe_category, name: "Massas")
+      list = [ "Seção Categorias de receitas", admin_recipe_categories_path ]
+
+      expect_crumbs new_admin_recipe_category_path, list, [ "Você está aqui Nova categoria de receita", nil ]
+      expect_crumbs edit_admin_recipe_category_path(category), list, [ "Você está aqui · Categoria Massas", nil ]
+    end
+  end
+
   describe "banner slides" do
     it "shows the way on the new and edit screens" do
       slide = create(:banner_slide, title: "Natal")
