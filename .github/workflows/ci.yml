@@ -6,6 +6,34 @@ on:
     branches: [ main ]
 
 jobs:
+  # release-please computes the version from the commit messages. Check every commit of
+  # the pull request (merge and rebase take them to main as written) and the PR title
+  # (which becomes the message on squash). See docs/VERSIONAMENTO.md.
+  commits:
+    # Dependabot already uses the prefix from dependabot.yml, but its older PRs don't.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # Needs the history back to the PR base to list its commits.
+          fetch-depth: 0
+
+      - name: Check the commit messages (Conventional Commits)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # The runner's Ruby, no bundle: the script uses no gems.
+        run: ruby bin/commit-msg --range "${BASE_SHA}..${HEAD_SHA}"
+
+      - name: Check the pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/pr_title"
+          ruby bin/commit-msg "$RUNNER_TEMP/pr_title"
+
   scan_ruby:
     runs-on: ubuntu-latest
 

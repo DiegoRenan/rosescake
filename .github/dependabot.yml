@@ -5,8 +5,13 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+  # Conventional Commits (see docs/VERSIONAMENTO.md): "chore(deps): bump x from a to b".
+  commit-message:
+    prefix: "chore(deps)"
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+  commit-message:
+    prefix: "ci"
