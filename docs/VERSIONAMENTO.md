@@ -68,9 +68,11 @@ commits anteriores à `v1.0.0` não seguem o padrão e ficam fora (`bootstrap-sh
 ### Validação
 
 - **CI:** o job `commits` do `ci.yml` roda `bin/commit-msg` em todos os commits do PR e no
-  **título do PR**. Com merge ou rebase, cada commit chega na `main` como foi escrito; no
-  squash de um PR com vários commits, a mensagem vem do título do PR. PRs do Dependabot
-  ficam de fora; os novos já saem com `chore(deps):` e `ci:` (`.github/dependabot.yml`).
+  **título do PR**. Com merge ou rebase, cada commit chega ao branch de destino como foi
+  escrito; no squash de um PR com vários commits, a mensagem vem do título do PR. PRs do
+  Dependabot ficam de fora; os novos já saem com `chore(deps):` e `ci:`
+  (`.github/dependabot.yml`). Um PR antigo dele, com título `Bump …`, precisa ter a
+  mensagem corrigida para `chore(deps): …` no squash.
 - **Local (opcional):** instale o hook para o git recusar a mensagem já no `git commit`:
 
   ```bash
@@ -79,23 +81,30 @@ commits anteriores à `v1.0.0` não seguem o padrão e ficam fora (`bootstrap-sh
 
   O script é Ruby puro, sem gems, e roda com qualquer Ruby do host.
 
-Para corrigir commits já feitos num branch, use `git rebase -i origin/main` e troque `pick`
+Para corrigir commits já feitos num branch, use `git rebase -i origin/develop` e troque `pick`
 por `reword` nos commits fora do padrão. Depois, `git push --force-with-lease`.
 
 ## Fluxo de uma release
 
-1. Os PRs entram na `main` com commits no formato acima, de preferência por **Squash and
-   merge**, que o release-please recomenda. Com merge commit, o GitHub repete o título do PR
-   no corpo do merge e a mesma mudança pode aparecer duas vezes no CHANGELOG.
-2. O push na `main` dispara o workflow **Release** (`.github/workflows/release.yml`):
+O trabalho entra na `develop` (branch padrão) e vai para a `main` quando for para publicar:
+
+1. **PR para a `develop`**, com commits no formato acima. Use **Squash and merge**.
+2. **PR `develop → main`**, com o título `chore: promote develop to main`. Use **merge
+   commit**, nunca squash: cada commit precisa chegar à `main` para o release-please
+   calcular a versão e montar o CHANGELOG. O título `chore` não aparece no CHANGELOG.
+3. O push na `main` dispara o workflow **Release** (`.github/workflows/release.yml`):
    - se houver `feat`, `fix`, `perf`, `revert` ou quebra de compatibilidade desde a última
      release, o release-please abre (ou atualiza) o PR **`chore(main): release X.Y.Z`**.
      Esse PR muda o `CHANGELOG.md`, o `.release-please-manifest.json` e o
      `lib/rosescake/version.rb`;
    - sem esses commits, não acontece nada.
-3. **Revise e mergeie o PR de release.**
-4. O merge dispara o **Release** de novo, que cria a tag `vX.Y.Z` e a GitHub Release com as
-   notas do CHANGELOG.
+4. **Revise e mergeie o PR de release** na `main`.
+5. O merge dispara o **Release** de novo, que:
+   - cria a tag `vX.Y.Z` e a GitHub Release com as notas do CHANGELOG;
+   - no job **back-merge**, faz o merge da `main` na `develop`
+     (`chore: merge release vX.Y.Z back into develop`). Sem isso, a `develop` continuaria
+     mostrando a versão anterior.
+6. Se o job **back-merge** falhar (conflito), faça o merge da `main` na `develop` à mão.
 
 O PR de release pode ficar aberto. Cada novo push na `main` atualiza o mesmo PR, que vai
 acumulando as mudanças até alguém mergear.
@@ -114,9 +123,11 @@ O workflow **Release** usa um GitHub App do próprio repositório, porque um PR 
 1. Em *Settings → Developer settings → GitHub Apps*, crie o App (sem webhook) com as
    permissões de repositório **Contents**, **Pull requests** e **Issues** em *Read and
    write*.
-2. Gere uma chave privada e instale o App no repositório.
+2. Gere uma chave privada e instale o App no repositório. Se a `develop` ganhar proteção
+   de branch, libere o App nela, para o back-merge continuar funcionando.
 3. Em *Settings → Secrets and variables → Actions* do repositório, grave a variável
-   `RELEASE_APP_ID` (App ID) e o secret `RELEASE_APP_PRIVATE_KEY` (conteúdo do `.pem`).
+   `RELEASE_APP_CLIENT_ID` (**Client ID** do App, não o App ID) e o secret
+   `RELEASE_APP_PRIVATE_KEY` (conteúdo do `.pem`).
 
 ## Casos especiais
 
@@ -129,8 +140,8 @@ chore: force version 2.0.0
 Release-As: 2.0.0
 ```
 
-**Hotfix.** A correção é um commit `fix:` que entra na `main` por PR, como qualquer outro, e
-gera a versão patch no passo 2.
+**Hotfix.** Não há atalho direto para a `main`: a correção é um commit `fix:` que passa por
+`develop → main` como qualquer outro e gera a versão patch no passo 3.
 
 **Não edite à mão** o `CHANGELOG.md`, o `.release-please-manifest.json` ou o
 `lib/rosescake/version.rb`. Quem mantém esses arquivos é o PR de release. Se o CHANGELOG
