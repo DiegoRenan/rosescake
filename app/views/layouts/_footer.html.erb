@@ -49,13 +49,15 @@
         <% end %>
       </div>
 
-      <%# Contato: canais vêm de Configurações > Contato; o que estiver em branco não aparece. %>
+      <%# Contato: canais vêm de Configurações > Contato; o que estiver em branco não
+          aparece, e sem nenhum canal a coluna toda some. %>
       <% settings = SiteSetting.instance %>
       <% whatsapp = whatsapp_url(settings.whatsapp) %>
+      <% if whatsapp || settings.instagram_url || settings.facebook_url.present? %>
       <div>
         <h3 class="text-white font-semibold tracking-wide uppercase text-sm mb-4">Contato</h3>
+        <% if whatsapp %>
         <ul class="space-y-3 text-sm">
-          <% if whatsapp %>
             <li>
               <%= link_to whatsapp, target: "_blank", rel: "noopener",
                     class: "inline-flex items-center gap-2 hover:text-rose-300 transition-colors" do %>
@@ -65,17 +67,12 @@
                 WhatsApp
               <% end %>
             </li>
-          <% end %>
-          <li>
-            <%= link_to "mailto:contato@rosescake.com.br", class: "hover:text-rose-300 transition-colors" do %>
-              contato@rosescake.com.br
-            <% end %>
-          </li>
         </ul>
+        <% end %>
 
         <%# Social %>
         <% if settings.instagram_url || settings.facebook_url.present? %>
-          <div class="flex items-center gap-3 mt-5">
+          <div class="flex items-center gap-3 <%= whatsapp ? "mt-5" : "" %>">
             <% if settings.instagram_url %>
               <%= link_to settings.instagram_url, target: "_blank", rel: "noopener",
                     class: "w-11 h-11 flex items-center justify-center rounded-full bg-stone-800 hover:bg-rose-600 text-white transition-colors", aria: { label: "Instagram" } do %>
@@ -95,6 +92,7 @@
           </div>
         <% end %>
       </div>
+      <% end %>
     </div>
 
     <div class="mt-10 pt-8 border-t border-stone-800 flex flex-col sm:flex-row sm:items-center gap-4">
