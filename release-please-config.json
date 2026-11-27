@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "6a58e5b9b68774c400964fd6ad12245600e8fe1c",
+  "packages": {
+    ".": {
+      "release-type": "ruby",
+      "package-name": "rosescake",
+      "version-file": "lib/rosescake/version.rb",
+      "include-component-in-tag": false,
+      "changelog-sections": [
+        { "type": "feat", "section": "Funcionalidades" },
+        { "type": "fix", "section": "Correções" },
+        { "type": "perf", "section": "Desempenho" },
+        { "type": "revert", "section": "Reversões" },
+        { "type": "refactor", "section": "Refatorações", "hidden": true },
+        { "type": "docs", "section": "Documentação", "hidden": true },
+        { "type": "test", "section": "Testes", "hidden": true },
+        { "type": "build", "section": "Build", "hidden": true },
+        { "type": "ci", "section": "CI", "hidden": true },
+        { "type": "chore", "section": "Manutenção", "hidden": true }
+      ]
+    }
+  }
+}
