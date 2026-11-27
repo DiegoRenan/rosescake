@@ -86,5 +86,5 @@ Rails.application.routes.draw do
     resources :indirect_costs, except: [ :show ]
   end
 
-  get "up" => "rails/health#show", as: :rails_health_check
+  get "up" => "health#show", as: :rails_health_check
 end

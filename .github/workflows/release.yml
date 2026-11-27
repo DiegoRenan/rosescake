@@ -1,0 +1,43 @@
+name: Release
+
+# On every push to main, release-please:
+#   - opens or updates the pull request "chore(main): release X.Y.Z", which changes
+#     CHANGELOG.md, .release-please-manifest.json and lib/rosescake/version.rb;
+#   - once that pull request is merged, creates the vX.Y.Z tag and the GitHub Release.
+#
+# The version comes from the commit messages (Conventional Commits): fix -> patch,
+# feat -> minor, feat!/BREAKING CHANGE -> major. Commits outside the format are ignored.
+# See docs/VERSIONAMENTO.md.
+
+on:
+  push:
+    branches: [ main ]
+
+# Every write uses the GitHub App token rather than GITHUB_TOKEN: a pull request opened
+# with GITHUB_TOKEN does not trigger CI.
+permissions:
+  contents: read
+
+concurrency:
+  # Two pushes to main in a row must not create the same pull request or tag in parallel.
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate the GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: release-please
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

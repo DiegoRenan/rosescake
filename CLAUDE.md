@@ -61,6 +61,14 @@ bin/rails db:seed:replant  # Reset and re-run seeds (test env: env RAILS_ENV=tes
 
 Uses **Omakase Ruby styling** (rubocop-rails-omakase). Run `bin/rubocop` to check, use `-A` flag to auto-fix.
 
+## Commit Messages & Versioning
+
+- Commits follow Conventional Commits, in English, imperative: `fix(cart): keep the minimum quantity when updating an item`
+- release-please derives the SemVer version from them (`fix` → patch, `feat` → minor, `!` → major; what counts as breaking is defined in `docs/VERSIONAMENTO.md`); the CI job `commits` checks every PR commit and the PR title with `bin/commit-msg`
+- Never hand-edit `CHANGELOG.md`, `.release-please-manifest.json` or `lib/rosescake/version.rb`
+- `GET /up` returns `version` (`Rosescake::VERSION`) and `revision` (`KAMAL_VERSION`)
+- Full flow: `docs/VERSIONAMENTO.md`
+
 ## Key Configuration
 
 - **Ruby:** 3.4.7 (see `.ruby-version`)
