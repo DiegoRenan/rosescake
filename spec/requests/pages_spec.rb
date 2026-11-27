@@ -138,7 +138,10 @@ RSpec.describe "Pages" do
       footer = Nokogiri::HTML(response.body).at_css("footer")
       expect(footer.css("a[href^='https://wa.me/55']")).to be_empty
       expect(footer.css("a[aria-label=Instagram], a[aria-label=Facebook]")).to be_empty
-      expect(footer.text).to include("contato@rosescake.com.br")
+      expect(footer.text).not_to include("@rosescake.com.br")
+      # The share menu's "E-mail" opens a blank message; none may point at a company address.
+      expect(footer.css("a[href^=mailto]").map { |a| a["href"] }).to all(start_with("mailto:?"))
+      expect(footer.text).not_to include("Contato")
     end
   end
 end

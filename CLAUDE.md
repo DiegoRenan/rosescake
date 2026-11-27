@@ -67,11 +67,12 @@ Uses **Omakase Ruby styling** (rubocop-rails-omakase). Run `bin/rubocop` to chec
 - release-please derives the SemVer version from them (`fix` → patch, `feat` → minor, `!` → major; what counts as breaking is defined in `docs/VERSIONAMENTO.md`); the CI job `commits` checks every PR commit and the PR title with `bin/commit-msg`
 - Never hand-edit `CHANGELOG.md`, `.release-please-manifest.json` or `lib/rosescake/version.rb`
 - `GET /up` returns `version` (`Rosescake::VERSION`) and `revision` (`KAMAL_VERSION`)
+- Branch flow: PRs target `develop` (squash merge); `develop → main` uses a merge commit titled `chore: promote develop to main`; after a release the workflow merges `main` back into `develop`
 - Full flow: `docs/VERSIONAMENTO.md`
 
 ## Key Configuration
 
-- **Ruby:** 3.4.7 (see `.ruby-version`)
+- **Ruby:** 3.4.13 (see `.ruby-version`)
 - **Rails 8.1 defaults:** Modern Rails with 8.1 default configuration
 - **Lib autoload:** `config/application.rb` auto-loads `lib/` (except `lib/assets` and `lib/tasks`)
 - **Credentials:** Uses `config/master.key` for encrypted credentials (config/credentials.yml.enc)
