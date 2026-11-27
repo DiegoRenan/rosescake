@@ -2,5 +2,5 @@
 # the release pull request updates this file together with CHANGELOG.md. See
 # docs/VERSIONAMENTO.md.
 module Rosescake
-  VERSION = "1.1.0"
+  VERSION = "1.2.0"
 end
