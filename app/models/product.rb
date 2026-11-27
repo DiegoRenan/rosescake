@@ -13,7 +13,7 @@ class Product < ApplicationRecord
   # simply has no known cost yet.
   has_many :components, -> { ordered }, class_name: "ProductComponent",
                                         dependent: :destroy, inverse_of: :product
-  # What the product is good for, shown in the shop as "Indicado para".
+  # What the product is good for, shown in the shop as "Ideal para".
   has_many :product_tags, dependent: :destroy
   has_many :tags, -> { ordered }, through: :product_tags
 

@@ -5,7 +5,7 @@
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 
-<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+<div class="<%= admin_list_box_class(@categories.any?) %>">
   <% if @categories.any? %>
     <%# Same pattern as the products list: the name link is stretched over the
         whole card or row (after:inset-0), so a tap or click anywhere opens the
@@ -13,9 +13,9 @@
     <% open_link_class = "after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500" %>
     <% remove_class = "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer" %>
 
-    <ul class="md:hidden divide-y divide-stone-100">
+    <ul class="md:hidden space-y-4">
       <% @categories.each do |category| %>
-        <li class="relative p-4 active:bg-rose-50 transition-colors">
+        <li class="<%= AdminListHelper::CARD %>">
           <div class="flex items-start justify-between gap-3">
             <%= link_to category.name, edit_admin_category_path(category),
                   class: "font-semibold text-base text-stone-800 #{open_link_class}",
@@ -23,7 +23,7 @@
             <span class="text-sm text-stone-500 whitespace-nowrap"><%= category.products.size %> produtos</span>
           </div>
           <p class="mt-1 text-sm text-stone-500"><%= category.slug %></p>
-          <div class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100">
+          <div class="<%= AdminListHelper::CARD_FOOT %>">
             <span class="flex items-center text-rose-600 font-semibold" aria-hidden="true">Editar <span class="ml-1 text-xl leading-none">›</span></span>
             <%= button_to "Remover", admin_category_path(category), method: :delete,
                   form_class: "relative z-10", class: remove_class,

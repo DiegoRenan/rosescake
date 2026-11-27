@@ -3,6 +3,8 @@ module Admin
   # only calculates; the recipe is never touched. Opened without a measure, it
   # shows the recipe as registered (see start_measure), to be changed from there.
   class RecipeSimulationsController < BaseController
+    include RecipeTrailing
+
     def show
       simulate
     end

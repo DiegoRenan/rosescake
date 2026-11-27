@@ -95,9 +95,9 @@ RSpec.describe "Admin::Recipes" do
       get admin_recipe_path(recipe, trail: "product-#{product.id}")
 
       expect(breadcrumbs).to eq([
-        [ "Produtos", admin_products_path ],
-        [ "Bolo de Pote produto", admin_product_path(product) ],
-        [ "Recheio receita", nil ]
+        [ "Seção Produtos", admin_products_path ],
+        [ "Produto Bolo de Pote", admin_product_path(product) ],
+        [ "Você está aqui · Receita Recheio", nil ]
       ])
     end
 
@@ -113,7 +113,7 @@ RSpec.describe "Admin::Recipes" do
       )
 
       get admin_recipe_path(filling, trail: "product-#{product.id},recipe-#{cake.id}")
-      expect(breadcrumbs[2]).to eq([ "Massa receita", admin_recipe_path(cake, trail: "product-#{product.id}") ])
+      expect(breadcrumbs[2]).to eq([ "Receita Massa", admin_recipe_path(cake, trail: "product-#{product.id}") ])
     end
 
     it "keeps the way back on everything that returns to the screen" do
@@ -136,10 +136,10 @@ RSpec.describe "Admin::Recipes" do
       recipe = create(:recipe, name: "Recheio")
 
       get admin_recipe_path(recipe)
-      expect(breadcrumbs).to eq([ [ "Receitas", admin_recipes_path ], [ "Recheio receita", nil ] ])
+      expect(breadcrumbs).to eq([ [ "Seção Receitas", admin_recipes_path ], [ "Você está aqui · Receita Recheio", nil ] ])
 
       get admin_recipe_path(recipe, trail: "product-0")
-      expect(breadcrumbs).to eq([ [ "Receitas", admin_recipes_path ], [ "Recheio receita", nil ] ])
+      expect(breadcrumbs).to eq([ [ "Seção Receitas", admin_recipes_path ], [ "Você está aqui · Receita Recheio", nil ] ])
     end
 
     it "shows the composition and the cost per yield" do

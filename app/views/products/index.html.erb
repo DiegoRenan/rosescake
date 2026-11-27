@@ -19,13 +19,13 @@
   </nav>
 
   <% if @tags.any? %>
-    <nav class="flex flex-wrap items-center gap-2 mb-8" aria-label="Indicado para">
-      <span class="text-sm text-stone-500 mr-1" aria-hidden="true">Indicado para:</span>
+    <nav class="flex flex-wrap items-center gap-2 mb-8" aria-label="Ideal para">
+      <span class="text-sm text-stone-500 mr-1" aria-hidden="true">Ideal para:</span>
       <%= link_to "Tudo", products_path(category_id: @selected_category&.id), class: @selected_tag ? off : on,
             aria: { current: ("page" unless @selected_tag) } %>
       <% @tags.each do |tag| %>
         <% selected = tag == @selected_tag %>
-        <%= link_to tag.name, products_path(category_id: @selected_category&.id, tag_id: tag.id),
+        <%= link_to tag.label, products_path(category_id: @selected_category&.id, tag_id: tag.id),
               class: selected ? on : off, aria: { current: ("page" if selected) } %>
       <% end %>
     </nav>

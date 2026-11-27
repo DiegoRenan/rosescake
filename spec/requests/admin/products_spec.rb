@@ -43,7 +43,7 @@ RSpec.describe "Admin::Products" do
       expect(product.tags).to contain_exactly(wedding, birthday)
 
       get admin_product_path(product)
-      expect(Nokogiri::HTML(response.body).css("ul[aria-label='Indicado para'] li").map { |tag| tag.text.strip })
+      expect(Nokogiri::HTML(response.body).css("ul[aria-label='Ideal para'] li").map { |tag| tag.text.strip })
         .to eq([ "Aniversário", "Casamento" ])
 
       get edit_admin_product_path(product)
@@ -207,7 +207,9 @@ RSpec.describe "Admin::Products" do
       get admin_product_path(product)
 
       expect(Nokogiri::HTML(response.body).at_css("h1").parent.previous_element.text).to eq("Produto")
-      expect(breadcrumbs).to eq([ [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", nil ] ])
+      expect(breadcrumbs).to eq([
+        [ "Seção Produtos", admin_products_path ], [ "Você está aqui · Produto Bolo de Pote", nil ]
+      ])
     end
 
     it "passes by the archived list for an archived product" do
@@ -224,9 +226,37 @@ RSpec.describe "Admin::Products" do
       patch admin_product_path(product), params: { product: { name: "" } }
 
       expect(breadcrumbs).to eq([
-        [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", admin_product_path(product) ], [ "Editar", nil ]
+        [ "Seção Produtos", admin_products_path ], [ "Produto Bolo de Pote", admin_product_path(product) ],
+        [ "Você está aqui Editar", nil ]
       ])
       expect(Nokogiri::HTML(response.body).at_css("h1").text).to eq("Editar Bolo de Pote")
+    end
+  end
+
+  describe "the way back on top of the screen" do
+    def back_link
+      Nokogiri::HTML(response.body).at_css("nav[aria-label='Você está em'] > a")
+    end
+
+    it "is a button to the step before, named after it" do
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_product_path(product)
+      expect([ back_link.text.squish, back_link["href"], back_link["aria-label"] ])
+        .to eq([ "← Voltar", admin_products_path, "Voltar para Produtos" ])
+
+      get edit_admin_product_path(product)
+      expect([ back_link["href"], back_link["aria-label"] ])
+        .to eq([ admin_product_path(product), "Voltar para Bolo de Pote" ])
+    end
+
+    it "marks the current screen for screen readers" do
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_product_path(product)
+
+      current = Nokogiri::HTML(response.body).css("nav[aria-label='Você está em'] [aria-current=page]")
+      expect(current.map { |node| node.text.squish }).to eq([ "Você está aqui · Produto Bolo de Pote" ])
     end
   end
 

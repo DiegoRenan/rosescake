@@ -12,13 +12,14 @@
   O texto e o botão são escritos aqui, por cima da foto. A foto não deve ter texto.
 </p>
 
-<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+<div class="<%= admin_list_box_class(@banner_slides.any?) %>">
   <% if @banner_slides.any? %>
-    <% action_class = "inline-flex items-center justify-center min-h-11 px-3 text-sm font-medium rounded-lg text-stone-600 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-default" %>
-    <ol class="divide-y divide-stone-100">
+    <% action_class = "inline-flex items-center justify-center min-h-11 px-3 max-sm:px-2 text-sm font-medium rounded-lg text-stone-600 hover:bg-stone-100 cursor-pointer disabled:opacity-30 disabled:cursor-default" %>
+    <%# One list for both sizes: each slide a card of its own below md. %>
+    <ol class="max-md:space-y-4 md:divide-y md:divide-stone-100">
       <% @banner_slides.each_with_index do |slide, i| %>
-        <li class="p-4 flex flex-col sm:flex-row gap-4 sm:items-center">
-          <div class="shrink-0 w-full sm:w-48 aspect-[21/9] overflow-hidden rounded-xl bg-rose-50 border border-rose-100">
+        <li class="p-4 flex flex-col xl:flex-row gap-4 xl:items-center max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:border-stone-300 max-md:bg-surface max-md:shadow-sm">
+          <div class="shrink-0 w-full sm:max-w-sm xl:w-48 aspect-[21/9] overflow-hidden rounded-xl bg-rose-50 border border-rose-100">
             <% if slide.desktop_image.attached? %>
               <%= image_tag slide.desktop_image.variant(resize_to_fill: [ 384, 164 ]), class: "w-full h-full object-cover", alt: "" %>
             <% end %>
@@ -38,7 +39,7 @@
               <% end %>
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-1">
+          <div class="flex flex-wrap items-center gap-1 max-md:-mx-4 max-md:-mb-4 max-md:px-2 max-md:py-1 max-md:border-t max-md:border-rose-200 max-md:bg-rose-50">
             <%= button_to "Subir", move_admin_banner_slide_path(slide, direction: "up"), method: :patch,
                   class: action_class, disabled: i.zero?, aria: { label: "Subir o slide #{slide.title}" } %>
             <%= button_to "Descer", move_admin_banner_slide_path(slide, direction: "down"), method: :patch,

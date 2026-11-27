@@ -1,3 +1,4 @@
 <% content_for :title, "Editar tag — Admin" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6">Editar tag</h1>
+<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Tags", admin_tags_path ], [ @tag.name_in_database, nil, "tag" ] ] %>
+<h1 class="text-2xl font-bold text-stone-800 mt-4 mb-6">Editar tag</h1>
 <%= render "form", tag: @tag %>

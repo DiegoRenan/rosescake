@@ -1,3 +1,4 @@
 <% content_for :title, "Novo slide — Admin" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6">Novo slide do banner</h1>
+<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Banners do site", admin_banner_slides_path ], [ "Novo slide", nil ] ] %>
+<h1 class="text-2xl font-bold text-stone-800 mt-4 mb-6">Novo slide do banner</h1>
 <%= render "form", banner_slide: @banner_slide %>

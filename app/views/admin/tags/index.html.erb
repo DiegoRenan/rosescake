@@ -5,11 +5,11 @@
         class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
 </div>
 <p class="text-sm text-stone-500 mb-6">
-  Dizem para que um produto é indicado (casamento, aniversário, sobremesa…). A loja mostra as tags no
+  Dizem para que um produto é ideal (casamentos, aniversários, sobremesa…). A loja mostra as tags no
   produto e deixa filtrar o cardápio por elas. Marque-as no formulário de cada produto.
 </p>
 
-<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+<div class="<%= admin_list_box_class(@tags.any?) %>">
   <% if @tags.any? %>
     <%# Same pattern as the categories list: the name link is stretched over the
         whole card or row (after:inset-0), and "Remover" sits above it. %>
@@ -21,17 +21,17 @@
          [ "Remover a tag #{tag.name}?", ("Ela sairá de #{products_label.call(count)}." if count.positive?) ].compact.join(" ")
        end %>
 
-    <ul class="md:hidden divide-y divide-stone-100">
+    <ul class="md:hidden space-y-4">
       <% @tags.each do |tag| %>
         <% count = @product_counts.fetch(tag.id, 0) %>
-        <li class="relative p-4 active:bg-rose-50 transition-colors">
+        <li class="<%= AdminListHelper::CARD %>">
           <div class="flex items-start justify-between gap-3">
             <%= link_to tag.name, edit_admin_tag_path(tag),
                   class: "font-semibold text-base text-stone-800 #{open_link_class}",
                   aria: { label: "Editar #{tag.name}" } %>
             <span class="text-sm text-stone-500 whitespace-nowrap"><%= products_label.call(count) %></span>
           </div>
-          <div class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100">
+          <div class="<%= AdminListHelper::CARD_FOOT %>">
             <span class="flex items-center text-rose-600 font-semibold" aria-hidden="true">Editar <span class="ml-1 text-xl leading-none">›</span></span>
             <%= button_to "Remover", admin_tag_path(tag), method: :delete,
                   form_class: "relative z-10", class: remove_class,
