@@ -1,21 +1,48 @@
-<%# Where this screen is and how the admin got here (BreadcrumbsHelper). On a
-    phone the whole path does not fit: only the step back shows, as "←". %>
-<nav aria-label="Você está em" class="text-sm text-stone-500">
-  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-    <% crumbs.each_with_index do |(label, path, kind), index| %>
-      <% last = index == crumbs.size - 1 %>
-      <li class="<%= index == crumbs.size - 2 ? "flex" : "hidden sm:flex" %> items-center gap-1.5">
-        <% if index.positive? %><span class="hidden sm:inline text-stone-300" aria-hidden="true">›</span><% end %>
-        <% if path && !last %>
-          <%= link_to path, class: "hover:text-stone-700" do %>
-            <span class="sm:hidden" aria-hidden="true">←</span>
-            <%= label %>
-          <% end %>
-        <% else %>
-          <span class="text-stone-700 font-medium" <%= tag.attributes(aria: { current: "page" }) if last %>><%= label %></span>
-        <% end %>
-        <% if kind %><span class="text-xs text-stone-400"><%= kind %></span><% end %>
-      </li>
+<%# Where this screen is and how the admin got here (BreadcrumbsHelper): a bar
+    with a button one step back and every step of the way, the current one filled
+    in. From lg up each step says what it is, and the bar stays in view while a
+    long screen scrolls. Below that it takes a single line: "←" and the names,
+    scrolled sideways.
+    locals: crumbs, a list of [label, path, kind] %>
+<% previous_label, previous_path = crumbs[-2] %>
+<nav aria-label="Você está em"
+     class="flex items-center gap-1.5 lg:gap-3 rounded-2xl border border-rose-200 bg-surface p-1.5 lg:p-3 shadow-sm lg:shadow-md lg:sticky lg:top-2 lg:z-20">
+  <% if previous_path %>
+    <%= link_to previous_path, aria: { label: "Voltar para #{previous_label}" },
+          class: "inline-flex shrink-0 items-center justify-center gap-2 size-11 lg:w-auto lg:px-4 rounded-full bg-stone-800 hover:bg-stone-900 text-stone-50 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2" do %>
+      <span aria-hidden="true">←</span> <span class="hidden lg:inline">Voltar</span>
     <% end %>
-  </ol>
+  <% end %>
+
+  <%# row-reverse makes the line open scrolled to its end, where the current
+      screen is, without JavaScript. The faded left edge says there is more. %>
+  <div class="flex flex-row-reverse flex-1 min-w-0 overflow-x-auto scrollbar-hide mask-l-from-[calc(100%-0.75rem)] lg:overflow-visible lg:mask-none">
+    <ol class="flex shrink-0 lg:shrink lg:min-w-0 mr-auto pl-3 lg:pl-0 items-center lg:items-stretch lg:flex-wrap lg:gap-x-1 lg:gap-y-2">
+      <% crumbs.each_with_index do |(label, path, kind), index| %>
+        <% last = index == crumbs.size - 1 %>
+        <%# The small line over the name: what the step is. The first one without
+            a kind is the section of the menu. %>
+        <% what = kind&.capitalize || ("Seção" if index.zero?) %>
+        <% what = [ "Você está aqui", kind&.capitalize ].compact.join(" · ") if last %>
+        <li class="flex items-center lg:gap-1 lg:min-w-0">
+          <% if index.positive? %>
+            <svg class="size-4 lg:size-5 shrink-0 text-rose-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M7.2 14.8a.75.75 0 0 1 0-1.1L10.9 10 7.2 6.3a.75.75 0 0 1 1.1-1.1l4.2 4.3a.75.75 0 0 1 0 1l-4.2 4.3a.75.75 0 0 1-1.1 0Z" clip-rule="evenodd" />
+            </svg>
+          <% end %>
+          <% step = capture do %>
+            <% if what %><span class="hidden lg:block text-xs <%= "text-stone-500" unless last %>"><%= what %></span><% end %>
+            <span class="block truncate font-semibold <%= last ? "max-w-40 sm:max-w-64 lg:max-w-none lg:whitespace-normal lg:break-words" : "max-w-28 sm:max-w-48 lg:max-w-56" %>"><%= label %></span>
+          <% end %>
+          <% box = "flex flex-col justify-center h-full min-h-11 lg:min-w-0 rounded-xl px-2 lg:px-3 py-1 text-sm" %>
+          <% if path && !last %>
+            <%= link_to step, path, title: label,
+                  class: "#{box} text-rose-600 lg:text-stone-700 lg:border lg:border-stone-200 hover:bg-rose-50 lg:hover:border-rose-400 lg:hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500" %>
+          <% else %>
+            <span class="<%= box %> <%= last ? "bg-rose-600 text-white" : "text-stone-700" %>" <%= tag.attributes(aria: { current: "page" }) if last %>><%= step %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </div>
 </nav>

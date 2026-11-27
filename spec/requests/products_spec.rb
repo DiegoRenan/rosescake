@@ -10,16 +10,21 @@ RSpec.describe "Products" do
     end
 
     def tag_pills
-      Nokogiri::HTML(response.body).css("nav[aria-label='Indicado para'] a")
+      Nokogiri::HTML(response.body).css("nav[aria-label='Ideal para'] a")
     end
 
-    it "says on the card what each product is good for, linking to the filtered menu" do
+    def sentences(scope = "body")
+      Nokogiri::HTML(response.body).css("#{scope} p").map { |p| p.text.squish }.grep(/\AIdeal para/)
+    end
+
+    it "says on the card what each product is ideal for, linking to the filtered menu" do
       create(:product, tags: [ wedding, birthday ])
 
       get products_path
 
-      links = Nokogiri::HTML(response.body).css("#products_grid ul[aria-label='Indicado para'] a")
-      expect(links.map { |link| link.text.strip }).to eq([ "Aniversário", "Casamento" ])
+      expect(sentences("#products_grid")).to eq([ "Ideal para Aniversário, Casamento" ])
+      links = Nokogiri::HTML(response.body).css("#products_grid a[href*=tag_id]")
+      expect(links.map(&:text)).to eq([ "Aniversário", "Casamento" ])
       expect(links.last["href"]).to eq(products_path(tag_id: wedding.id))
       expect(links.last["data-turbo-frame"]).to eq("_top")
     end
@@ -29,8 +34,16 @@ RSpec.describe "Products" do
 
       get product_path(product)
 
-      links = Nokogiri::HTML(response.body).css("ul[aria-label='Indicado para'] a")
-      expect(links.map { |link| link.text.strip }).to eq([ "Casamento" ])
+      expect(sentences).to eq([ "Ideal para Casamento" ])
+    end
+
+    it "starts each tag with a capital, however it was typed" do
+      create(:product, tags: [ create(:tag, name: "chá de bebê") ])
+
+      get products_path
+
+      expect(sentences).to eq([ "Ideal para Chá de bebê" ])
+      expect(tag_pills.map(&:text)).to eq([ "Tudo", "Chá de bebê" ])
     end
 
     it "says nothing for a product without tags, and offers no filter" do
@@ -38,7 +51,7 @@ RSpec.describe "Products" do
 
       get products_path
 
-      expect(response.body).not_to include("Indicado para")
+      expect(response.body).not_to include("Ideal para")
     end
 
     it "shows only the products with the chosen tag" do

@@ -1,16 +1,13 @@
-<%# "Indicado para": the product's tags, each opening the menu filtered by it.
-    `_top` because the card sits inside the menu's Turbo frame.
+<%# "Ideal para Casamento, Aniversário": the product's tags as a sentence, each
+    opening the menu filtered by it. Nothing without tags. `_top` because the
+    card sits inside the menu's Turbo frame.
     locals: product, spacing %>
 <% if product.tags.any? %>
-  <div class="flex flex-wrap items-center gap-2 <%= spacing %>">
-    <span class="text-xs text-stone-500" aria-hidden="true">Indicado para:</span>
-    <ul class="contents" aria-label="Indicado para">
-      <% product.tags.each do |tag| %>
-        <li>
-          <%= link_to tag.name, products_path(tag_id: tag.id), data: { turbo_frame: "_top" },
-                class: "inline-flex items-center min-h-11 sm:min-h-8 px-3 rounded-full border border-rose-200 bg-rose-50 text-xs font-medium text-stone-700 hover:border-rose-400 hover:text-rose-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
-        </li>
-      <% end %>
-    </ul>
-  </div>
+  <% link_class = "font-semibold text-rose-600 underline decoration-rose-300 underline-offset-4 hover:decoration-rose-600 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+  <p class="text-sm leading-7 text-stone-600 <%= spacing %>">
+    Ideal para
+    <%= safe_join(product.tags.map { |tag|
+          link_to tag.label, products_path(tag_id: tag.id), data: { turbo_frame: "_top" }, class: link_class
+        }, ", ") %>
+  </p>
 <% end %>

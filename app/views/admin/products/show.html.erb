@@ -8,7 +8,7 @@
       <%= status_badge(@product) %>
     </div>
     <% if @product.tags.any? %>
-      <ul class="flex flex-wrap gap-2 mt-2" aria-label="Indicado para">
+      <ul class="flex flex-wrap gap-2 mt-2" aria-label="Ideal para">
         <% @product.tags.each do |tag| %>
           <li class="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-xs text-stone-700"><%= tag.name %></li>
         <% end %>

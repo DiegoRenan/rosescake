@@ -1,7 +1,5 @@
 <% content_for :title, "Simular: #{@product.name} — Admin" %>
-<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Produtos", admin_products_path ],
-                                                 [ @product.name, admin_product_path(@product), "produto" ],
-                                                 [ "Simular medida", nil ] ] %>
+<%= render "admin/shared/breadcrumbs", crumbs: product_breadcrumbs(@product, action: "Simular medida") %>
 <div class="mt-3 mb-6">
   <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">Simular medida</p>
   <h1 class="text-2xl font-bold text-stone-800"><%= @product.name %></h1>

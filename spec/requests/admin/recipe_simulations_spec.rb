@@ -87,6 +87,38 @@ RSpec.describe "Admin::RecipeSimulations" do
     expect(Nokogiri::HTML(response.body).at_css("[role=alert]").text).to include("Massa rende em kg: informe em kg ou g.")
   end
 
+  describe "coming from a product" do
+    let(:product) { create(:product, name: "Bolo de Pote") }
+    let(:trail) { "product-#{product.id}" }
+
+    it "keeps the way walked, from the recipe into the simulation and back" do
+      get admin_recipe_path(recipe, trail: trail)
+      expect(response.body).to include(%(href="#{admin_recipe_simulation_path(recipe, trail: trail)}"))
+
+      get admin_recipe_simulation_path(recipe, trail: trail)
+
+      page = Nokogiri::HTML(response.body)
+      crumbs = page.css("nav[aria-label='Você está em'] li").map { |li| [ li.text.squish, li.at_css("a")&.[]("href") ] }
+      expect(crumbs).to eq([
+        [ "Seção Produtos", admin_products_path ],
+        [ "Produto Bolo de Pote", admin_product_path(product) ],
+        [ "Receita Massa", admin_recipe_path(recipe, trail: trail) ],
+        [ "Você está aqui Simular medida", nil ]
+      ])
+      expect(page.at_css("form input[type=hidden][name=trail]")["value"]).to eq(trail)
+    end
+
+    it "keeps it through the print sheet" do
+      get admin_recipe_simulation_path(recipe, quantity: "4", unit: "kg", trail: trail)
+      print_path = print_admin_recipe_simulation_path(recipe, quantity: "4", unit: "kg", trail: trail)
+      expect(Nokogiri::HTML(response.body).at_css("a[href='#{print_path}']")).to be_present
+
+      get print_path
+      back = admin_recipe_simulation_path(recipe, quantity: "4", unit: "kg", trail: trail)
+      expect(Nokogiri::HTML(response.body).at_css("a[href='#{back}']")).to be_present
+    end
+  end
+
   describe "print sheet" do
     it "is offered on the simulation, at the measure simulated" do
       get admin_recipe_simulation_path(recipe, quantity: "500", unit: "g")

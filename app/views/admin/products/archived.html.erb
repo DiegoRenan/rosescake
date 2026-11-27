@@ -8,15 +8,15 @@
   </p>
 </div>
 
-<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+<div class="<%= admin_list_box_class(@products.any?) %>">
   <% if @products.any? %>
     <%# Same stretched-link idea as the index: the name opens the product, and
         the Restaurar button sits above it. %>
     <% open_link_class = "after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500" %>
 
-    <ul class="md:hidden divide-y divide-stone-100">
+    <ul class="md:hidden space-y-4">
       <% @products.each do |product| %>
-        <li class="relative p-4 active:bg-rose-50 transition-colors">
+        <li class="<%= AdminListHelper::CARD %>">
           <div class="flex items-start justify-between gap-3">
             <%= link_to product.name, admin_product_path(product),
                   class: "font-semibold text-base text-stone-800 #{open_link_class}" %>
@@ -25,7 +25,7 @@
           <p class="mt-1 text-sm text-stone-500">
             <%= product.category.name %> · arquivado em <%= l(product.archived_at.to_date) %>
           </p>
-          <div class="mt-3 pt-3 border-t border-stone-100 [&_form]:block [&_button]:w-full">
+          <div class="-mx-4 -mb-4 mt-3 p-3 border-t border-rose-200 bg-rose-50 [&_form]:block [&_button]:w-full">
             <%= render "restore_button", product: product %>
           </div>
         </li>

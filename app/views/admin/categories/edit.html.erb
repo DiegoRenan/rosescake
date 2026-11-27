@@ -1,3 +1,4 @@
 <% content_for :title, "Editar categoria — Admin" %>
-<h1 class="text-2xl font-bold text-stone-800 mb-6">Editar categoria</h1>
+<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Categorias", admin_categories_path ], [ @category.name_in_database, nil, "categoria" ] ] %>
+<h1 class="text-2xl font-bold text-stone-800 mt-4 mb-6">Editar categoria</h1>
 <%= render "form", category: @category %>

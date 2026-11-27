@@ -11,7 +11,7 @@
 
 <%= render "admin/status_filter", model: Product, active: @status_filter, all_label: "Todos" %>
 
-<div class="bg-surface rounded-2xl border border-stone-200 overflow-hidden">
+<div class="<%= admin_list_box_class(@products.any?) %>">
   <% if @products.any? %>
     <%# Each row or card opens the composition: the name link is stretched over
         the whole block (after:inset-0), so a tap anywhere lands — easier than
@@ -19,9 +19,9 @@
         that screen. %>
     <% open_link_class = "after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500" %>
 
-    <ul class="md:hidden divide-y divide-stone-100">
+    <ul class="md:hidden space-y-4">
       <% @products.each do |product| %>
-        <li class="relative p-4 active:bg-rose-50 transition-colors">
+        <li class="<%= AdminListHelper::CARD %>">
           <div class="flex items-start justify-between gap-3">
             <%= link_to product.name, admin_product_path(product),
                   class: "font-semibold text-base text-stone-800 #{open_link_class}",
@@ -35,7 +35,7 @@
               Ativo <%= render "active_toggle", product: product %>
             </span>
           </div>
-          <p class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100 text-rose-600 font-semibold" aria-hidden="true">
+          <p class="<%= AdminListHelper::CARD_FOOT %> text-rose-600 font-semibold" aria-hidden="true">
             Ver composição <span class="text-xl leading-none">›</span>
           </p>
         </li>
