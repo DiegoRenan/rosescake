@@ -6,6 +6,8 @@ require "rails/all"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+require_relative "../lib/rosescake/version"
+
 module Rosescake
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -15,6 +17,10 @@ module Rosescake
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
+    # lib/rosescake/version.rb defines Rosescake::VERSION, not the Rosescake::Version
+    # Zeitwerk expects from the file name. The require_relative above already loads it,
+    # so it stays out of autoloading.
+    Rails.autoloaders.main.ignore(Rails.root.join("lib/rosescake/version.rb"))
 
     # Configuration for the application, engines, and railties goes here.
     #
