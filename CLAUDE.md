@@ -71,7 +71,7 @@ Uses **Omakase Ruby styling** (rubocop-rails-omakase). Run `bin/rubocop` to chec
 
 ## Key Configuration
 
-- **Ruby:** 3.4.7 (see `.ruby-version`)
+- **Ruby:** 3.4.13 (see `.ruby-version`)
 - **Rails 8.1 defaults:** Modern Rails with 8.1 default configuration
 - **Lib autoload:** `config/application.rb` auto-loads `lib/` (except `lib/assets` and `lib/tasks`)
 - **Credentials:** Uses `config/master.key` for encrypted credentials (config/credentials.yml.enc)
