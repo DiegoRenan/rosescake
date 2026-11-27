@@ -74,7 +74,7 @@ docker-compose exec app bin/rails db:seed
 
 ## O que o Dockerfile.dev faz?
 
-- ✅ Instala Ruby 3.4.7 com build essentials
+- ✅ Instala Ruby 3.4.13 com build essentials
 - ✅ Instala PostgreSQL client, libvips, Node.js, npm
 - ✅ Instala todas as gems (Gemfile)
 - ✅ Precompila bootsnap para inicialização rápida

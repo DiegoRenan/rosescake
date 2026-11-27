@@ -16,7 +16,7 @@ Then visit **http://localhost:3000** 🎉
 
 This Docker setup provides:
 
-- ✅ **Ruby 3.4.7** in a slim container
+- ✅ **Ruby 3.4.13** in a slim container
 - ✅ **PostgreSQL 15** database with automatic initialization
 - ✅ **Redis 7** for background jobs (Solid Queue)
 - ✅ **Node.js + npm** for asset compilation

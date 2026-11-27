@@ -23,9 +23,10 @@ feat(admin): export the shopping list as PDF
 O CI valida os commits e o título de cada PR com `bin/commit-msg`. Para validar já no
 `git commit`, instale o hook: `ln -sf ../../bin/commit-msg .git/hooks/commit-msg`.
 
-A cada push na `main`, o release-please abre ou atualiza o PR `chore(main): release X.Y.Z`; o
-merge dele cria a tag e a GitHub Release. O que mudou em cada versão está no
-[CHANGELOG](CHANGELOG.md).
+Os PRs entram na `develop` e vão para a `main` pelo PR `chore: promote develop to main`. A cada
+push na `main`, o release-please abre ou atualiza o PR `chore(main): release X.Y.Z`; o merge dele
+cria a tag e a GitHub Release, e a `main` volta para a `develop`. O que mudou em cada versão está
+no [CHANGELOG](CHANGELOG.md).
 
 Fluxo completo, configuração e casos especiais em [Versionamento](docs/VERSIONAMENTO.md).
 

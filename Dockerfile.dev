@@ -3,7 +3,7 @@
 # Usage: docker build -f Dockerfile.dev -t rosescake:dev .
 #        docker run -it -p 3000:3000 -v $(pwd):/rails -e DATABASE_URL=postgres://... rosescake:dev
 
-ARG RUBY_VERSION=3.4.7
+ARG RUBY_VERSION=3.4.13
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 WORKDIR /rails
