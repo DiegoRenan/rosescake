@@ -72,6 +72,41 @@ RSpec.describe "Admin::Dashboard" do
     end
   end
 
+  describe "the orders board" do
+    it "counts only the orders in progress, leaving out completed and cancelled ones" do
+      %w[pending contacted confirmed completed cancelled].each { |status| create(:order, status: status) }
+
+      get admin_root_path
+
+      card = Nokogiri::HTML(response.body).at_css("#dashboard_orders_card")
+      expect(card.text).to include("Encomendas em andamento")
+      expect(card.css("p").last.text).to eq("3")
+    end
+
+    # Only the status closes an order: one whose event has passed is still to be
+    # settled by the admin.
+    it "counts an open order whose event date has passed" do
+      create(:order, status: "confirmed", event_date: 1.week.ago.to_date)
+
+      get admin_root_path
+
+      card = Nokogiri::HTML(response.body).at_css("#dashboard_orders_card")
+      expect(card.css("p").last.text).to eq("1")
+    end
+  end
+
+  describe "live updates" do
+    it "subscribes to the dashboard stream and morphs the page on refresh" do
+      get admin_root_path
+
+      page = Nokogiri::HTML(response.body)
+      source = page.at_css("turbo-cable-stream-source")
+      expect(Turbo::StreamsChannel.verified_stream_name(source["signed-stream-name"])).to eq("admin_dashboard")
+      expect(page.at_css("meta[name='turbo-refresh-method']")["content"]).to eq("morph")
+      expect(page.at_css("meta[name='turbo-refresh-scroll']")["content"]).to eq("preserve")
+    end
+  end
+
   describe "what is waiting" do
     it "counts only the pending contact requests and links to them" do
       create(:inquiry, status: "pending")

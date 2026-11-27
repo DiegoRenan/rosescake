@@ -1,4 +1,6 @@
 class Order < ApplicationRecord
+  include RefreshesAdminDashboard
+
   # "completed" is delivered: the order is done.
   STATUSES = %w[pending contacted confirmed completed cancelled].freeze
   # Statuses that close an order: nothing more happens to it.
@@ -43,6 +45,8 @@ class Order < ApplicationRecord
   # event not past (or not set yet). Past: delivered, cancelled, or the event
   # already happened.
   scope :in_progress, -> { where.not(status: CLOSED_STATUSES).where("event_date IS NULL OR event_date >= ?", Date.current) }
+  # Not closed yet, whatever the event date: what the dashboard counts.
+  scope :unclosed, -> { where.not(status: CLOSED_STATUSES) }
   scope :past, -> { where(status: CLOSED_STATUSES).or(where(event_date: ...Date.current)) }
   # Not settled yet and with no event date: on no day of the admin calendar.
   # Confirmed ones are left out too: an old one may have been delivered without

@@ -7,7 +7,7 @@ module Admin
     def index
       @products_count   = Product.unarchived.count
       @categories_count = Category.count
-      @orders_count     = Order.count
+      @orders_count     = Order.unclosed.count
       @pending_orders   = Order.where(status: "pending").count
       @pending_inquiries = Inquiry.where(status: "pending").count
       @recent_orders    = Order.includes(:user).recent.limit(5)

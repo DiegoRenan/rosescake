@@ -2,6 +2,7 @@ class Product < ApplicationRecord
   # Costing maturity, orthogonal to `active`. A product lands in "review"
   # automatically when a recipe it is made of is marked incomplete.
   include CostingStatus
+  include RefreshesAdminDashboard
 
   belongs_to :category
   # `image` is the main photo: the one on the menu card, the cart and orders.
@@ -57,12 +58,14 @@ class Product < ApplicationRecord
   # its own validations.
   def archive!
     update_columns(archived_at: Time.current, active: false, updated_at: Time.current)
+    refresh_admin_dashboard
   end
 
   # Back in the admin list, but still inactive: it only returns to the shop
   # once someone turns it on again.
   def restore!
     update_columns(archived_at: nil, updated_at: Time.current)
+    refresh_admin_dashboard
   end
 
   # Every photo of the product page's gallery, the main one first.

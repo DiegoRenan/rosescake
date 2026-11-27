@@ -1,4 +1,6 @@
 class Inquiry < ApplicationRecord
+  include RefreshesAdminDashboard
+
   STATUSES = %w[pending contacted confirmed cancelled].freeze
 
   validates :name, presence: true
