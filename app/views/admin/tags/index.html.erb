@@ -1,0 +1,74 @@
+<% content_for :title, "Tags — Admin" %>
+<div class="flex items-center justify-between mb-2">
+  <h1 class="text-2xl font-bold text-stone-800">Tags</h1>
+  <%= link_to "Nova tag", new_admin_tag_path,
+        class: "bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
+</div>
+<p class="text-sm text-stone-500 mb-6">
+  Dizem para que um produto é ideal (casamentos, aniversários, sobremesa…). A loja mostra as tags no
+  produto e deixa filtrar o cardápio por elas. Marque-as no formulário de cada produto.
+</p>
+
+<div class="<%= admin_list_box_class(@tags.any?) %>">
+  <% if @tags.any? %>
+    <%# Same pattern as the categories list: the name link is stretched over the
+        whole card or row (after:inset-0), and "Remover" sits above it. %>
+    <% open_link_class = "after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500" %>
+    <% remove_class = "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer" %>
+    <% products_label = ->(count) { count == 1 ? "1 produto" : "#{count} produtos" } %>
+    <%# A tag in use can go too: the confirmation says what it is taken off. %>
+    <% confirm_removal = ->(tag, count) do
+         [ "Remover a tag #{tag.name}?", ("Ela sairá de #{products_label.call(count)}." if count.positive?) ].compact.join(" ")
+       end %>
+
+    <ul class="md:hidden space-y-4">
+      <% @tags.each do |tag| %>
+        <% count = @product_counts.fetch(tag.id, 0) %>
+        <li class="<%= AdminListHelper::CARD %>">
+          <div class="flex items-start justify-between gap-3">
+            <%= link_to tag.name, edit_admin_tag_path(tag),
+                  class: "font-semibold text-base text-stone-800 #{open_link_class}",
+                  aria: { label: "Editar #{tag.name}" } %>
+            <span class="text-sm text-stone-500 whitespace-nowrap"><%= products_label.call(count) %></span>
+          </div>
+          <div class="<%= AdminListHelper::CARD_FOOT %>">
+            <span class="flex items-center text-rose-600 font-semibold" aria-hidden="true">Editar <span class="ml-1 text-xl leading-none">›</span></span>
+            <%= button_to "Remover", admin_tag_path(tag), method: :delete,
+                  form_class: "relative z-10", class: remove_class,
+                  data: { turbo_confirm: confirm_removal.call(tag, count) } %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <table class="hidden md:table w-full text-sm">
+      <thead class="text-left text-stone-500 bg-stone-50">
+        <tr>
+          <th class="px-5 py-2 font-medium">Nome</th>
+          <th class="px-5 py-2 font-medium">Produtos</th>
+          <th class="px-5 py-2"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% @tags.each do |tag| %>
+          <% count = @product_counts.fetch(tag.id, 0) %>
+          <tr class="relative hover:bg-rose-50 transition-colors">
+            <td class="px-5 py-4 font-medium text-stone-800">
+              <%= link_to tag.name, edit_admin_tag_path(tag), class: open_link_class,
+                    aria: { label: "Editar #{tag.name}" } %>
+            </td>
+            <td class="px-5 py-4 text-stone-500"><%= count %></td>
+            <td class="px-5 py-4 text-right whitespace-nowrap">
+              <span class="text-rose-600 font-semibold" aria-hidden="true">Editar <span class="text-lg leading-none">›</span></span>
+              <%= button_to "Remover", admin_tag_path(tag), method: :delete,
+                    form_class: "inline relative z-10 ml-3", class: remove_class,
+                    data: { turbo_confirm: confirm_removal.call(tag, count) } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="px-5 py-6 text-stone-500 text-sm">Nenhuma tag cadastrada.</p>
+  <% end %>
+</div>

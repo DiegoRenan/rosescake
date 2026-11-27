@@ -13,6 +13,31 @@ RSpec.describe Product do
     it { is_expected.to validate_numericality_of(:min_quantity).only_integer.is_greater_than(0) }
   end
 
+  describe "tags" do
+    it "takes several tags, listed by name" do
+      product = create(:product, tags: [ create(:tag, name: "Casamento"), create(:tag, name: "Aniversário") ])
+
+      expect(product.reload.tags.map(&:name)).to eq([ "Aniversário", "Casamento" ])
+    end
+
+    it "drops the links when the product is destroyed, keeping the tags" do
+      tag = create(:tag)
+      product = create(:product, tags: [ tag ])
+
+      expect { product.destroy }.to change(ProductTag, :count).by(-1)
+      expect(tag.reload).to be_persisted
+    end
+
+    it ".tagged_with returns each product carrying the tag once" do
+      wedding = create(:tag)
+      cake = create(:product, tags: [ wedding, create(:tag) ])
+      create(:product, tags: [ create(:tag) ])
+      create(:product)
+
+      expect(Product.tagged_with(wedding)).to contain_exactly(cake)
+    end
+  end
+
   describe "factory" do
     it "builds a valid product" do
       expect(build(:product)).to be_valid

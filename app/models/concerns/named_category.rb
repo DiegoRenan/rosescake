@@ -1,6 +1,6 @@
-# A category table that only names things: IngredientCategory, RecipeCategory.
-# Its own table instead of free text, so "Laticinios" and "Laticínios" never
-# become two categories.
+# A table that only names things: IngredientCategory, RecipeCategory and Tag.
+# Its own table instead of free text, so "Laticinios" and "laticinios " never
+# become two records.
 module NamedCategory
   extend ActiveSupport::Concern
 

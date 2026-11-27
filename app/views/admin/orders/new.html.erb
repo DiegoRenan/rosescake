@@ -1,7 +1,12 @@
 <% content_for :title, "Nova encomenda — Admin" %>
-<%= link_to "← Voltar", (@order.event_date ? admin_calendar_path(date: @order.event_date.iso8601) : admin_orders_path),
-      class: "text-sm text-stone-500 hover:text-stone-700" %>
-<h1 class="text-2xl font-bold text-stone-800 mt-2">Nova encomenda</h1>
+<%# A new order with a date was started from that day on the calendar. %>
+<% origin = if @order.event_date
+     [ "Calendário", admin_calendar_path(date: @order.event_date.iso8601) ]
+   else
+     [ "Encomendas", admin_orders_path ]
+   end %>
+<%= render "admin/shared/breadcrumbs", crumbs: [ origin, [ "Nova encomenda", nil ] ] %>
+<h1 class="text-2xl font-bold text-stone-800 mt-4">Nova encomenda</h1>
 <p class="text-sm text-stone-500 mt-1 mb-6">Para um pedido recebido por telefone ou WhatsApp. Escolha os produtos abaixo; dá para ajustar os itens depois, na página da encomenda.</p>
 
 <% field_class = "w-full rounded-lg border border-stone-300 bg-surface px-3 py-2 focus:border-rose-500 focus:ring-rose-500 text-sm" %>

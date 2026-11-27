@@ -16,6 +16,67 @@ RSpec.describe "Admin::Products" do
     end
   end
 
+  describe "tags" do
+    let!(:wedding) { create(:tag, name: "Casamento") }
+    let!(:birthday) { create(:tag, name: "Aniversário") }
+
+    def ticked_tags
+      Nokogiri::HTML(response.body).css("input[name='product[tag_ids][]'][checked]").map { |input| input["value"].to_i }
+    end
+
+    it "offers every tag on the form, with a dialog to create another" do
+      get new_admin_product_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("#product_tag_options label").map { |label| label.text.strip }).to eq([ "Aniversário", "Casamento" ])
+      expect(page.at_css("dialog form#new_tag_form")).to be_present
+      expect(page.at_css("form form")).to be_nil
+      expect(page.css("[id]").map { |node| node["id"] }.tally.select { |_, count| count > 1 }).to be_empty
+    end
+
+    it "saves the ticked tags and shows them on the product" do
+      post admin_products_path, params: { product: {
+        name: "Bem-casado", price: "5", category_id: create(:category).id, tag_ids: [ "", wedding.id, birthday.id ]
+      } }
+
+      product = Product.find_by!(name: "Bem-casado")
+      expect(product.tags).to contain_exactly(wedding, birthday)
+
+      get admin_product_path(product)
+      expect(Nokogiri::HTML(response.body).css("ul[aria-label='Ideal para'] li").map { |tag| tag.text.strip })
+        .to eq([ "Aniversário", "Casamento" ])
+
+      get edit_admin_product_path(product)
+      expect(ticked_tags).to contain_exactly(wedding.id, birthday.id)
+    end
+
+    it "removes every tag when none is left ticked" do
+      product = create(:product, tags: [ wedding ])
+
+      patch admin_product_path(product), params: { product: { tag_ids: [ "" ] } }
+
+      expect(product.reload.tags).to be_empty
+    end
+
+    it "keeps the tags when the active toggle is used" do
+      product = create(:product, tags: [ wedding ])
+
+      patch admin_product_path(product), params: { product: { active: false }, return_to: "index" }
+
+      expect(product.reload.tags).to eq([ wedding ])
+    end
+
+    it "changes nothing when the update is invalid, and keeps the ticks on the form" do
+      product = create(:product, tags: [ wedding ])
+
+      patch admin_product_path(product), params: { product: { name: "", tag_ids: [ "", birthday.id ] } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ticked_tags).to eq([ birthday.id ])
+      expect(product.reload.tags).to eq([ wedding ])
+    end
+  end
+
   describe "POST /admin/products" do
     it "creates a product" do
       category = create(:category)
@@ -146,7 +207,9 @@ RSpec.describe "Admin::Products" do
       get admin_product_path(product)
 
       expect(Nokogiri::HTML(response.body).at_css("h1").parent.previous_element.text).to eq("Produto")
-      expect(breadcrumbs).to eq([ [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", nil ] ])
+      expect(breadcrumbs).to eq([
+        [ "Seção Produtos", admin_products_path ], [ "Você está aqui · Produto Bolo de Pote", nil ]
+      ])
     end
 
     it "passes by the archived list for an archived product" do
@@ -163,9 +226,37 @@ RSpec.describe "Admin::Products" do
       patch admin_product_path(product), params: { product: { name: "" } }
 
       expect(breadcrumbs).to eq([
-        [ "Produtos", admin_products_path ], [ "Bolo de Pote produto", admin_product_path(product) ], [ "Editar", nil ]
+        [ "Seção Produtos", admin_products_path ], [ "Produto Bolo de Pote", admin_product_path(product) ],
+        [ "Você está aqui Editar", nil ]
       ])
       expect(Nokogiri::HTML(response.body).at_css("h1").text).to eq("Editar Bolo de Pote")
+    end
+  end
+
+  describe "the way back on top of the screen" do
+    def back_link
+      Nokogiri::HTML(response.body).at_css("nav[aria-label='Você está em'] > a")
+    end
+
+    it "is a button to the step before, named after it" do
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_product_path(product)
+      expect([ back_link.text.squish, back_link["href"], back_link["aria-label"] ])
+        .to eq([ "← Voltar", admin_products_path, "Voltar para Produtos" ])
+
+      get edit_admin_product_path(product)
+      expect([ back_link["href"], back_link["aria-label"] ])
+        .to eq([ admin_product_path(product), "Voltar para Bolo de Pote" ])
+    end
+
+    it "marks the current screen for screen readers" do
+      product = create(:product, name: "Bolo de Pote")
+
+      get admin_product_path(product)
+
+      current = Nokogiri::HTML(response.body).css("nav[aria-label='Você está em'] [aria-current=page]")
+      expect(current.map { |node| node.text.squish }).to eq([ "Você está aqui · Produto Bolo de Pote" ])
     end
   end
 
@@ -198,6 +289,19 @@ RSpec.describe "Admin::Products" do
       expect(drawer["class"]).to include("hidden")
       expect(drawer.text).to include("rende 1 unidade", "Creme de Ninho", "Leite Ninho", "200 g")
       expect(drawer.at_css("a")["href"]).to eq(admin_recipe_path(cake, trail: "product-#{product.id}"))
+    end
+  end
+
+  describe "GET /admin/products/:id composition on a small screen" do
+    it "names each figure inside the row, where there are no column headings" do
+      product = create(:product)
+      create(:product_component, product: product, component: create(:ingredient, base_unit: "kg"),
+                                 quantity: 1, unit: "kg")
+
+      get admin_product_path(product)
+
+      labels = Nokogiri::HTML(response.body).css("tbody tr td span[class~='xl:hidden']").map { |span| span.text.squish }
+      expect(labels).to eq([ "Quantidade", "Peso aprox.", "Base de cálculo" ])
     end
   end
 

@@ -1,0 +1,13 @@
+<%# "Ideal para Casamento, Aniversário": the product's tags as a sentence, each
+    opening the menu filtered by it. Nothing without tags. `_top` because the
+    card sits inside the menu's Turbo frame.
+    locals: product, spacing %>
+<% if product.tags.any? %>
+  <% link_class = "font-semibold text-rose-600 underline decoration-rose-300 underline-offset-4 hover:decoration-rose-600 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" %>
+  <p class="text-sm leading-7 text-stone-600 <%= spacing %>">
+    Ideal para
+    <%= safe_join(product.tags.map { |tag|
+          link_to tag.label, products_path(tag_id: tag.id), data: { turbo_frame: "_top" }, class: link_class
+        }, ", ") %>
+  </p>
+<% end %>

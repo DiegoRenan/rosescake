@@ -3,19 +3,33 @@
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
   <h1 class="text-3xl font-bold text-stone-800 mb-6 font-display"><%= heading %></h1>
 
-  <%# Troca de categoria sem voltar à home; "Todos" desfaz o filtro. %>
+  <%# Troca de categoria sem voltar à home; "Todos" desfaz o filtro. Categoria
+      e tag se combinam: cada pill mantém a outra escolha. %>
   <% pill = "inline-flex items-center min-h-11 px-4 rounded-full text-sm font-medium border transition-colors" %>
   <% on = "#{pill} bg-rose-600 border-rose-600 text-white" %>
   <% off = "#{pill} bg-surface border-rose-200 text-stone-600 hover:border-rose-400 hover:text-rose-600" %>
-  <nav class="flex flex-wrap gap-2 mb-8" aria-label="Categorias">
-    <%= link_to "Todos", products_path, class: @selected_category ? off : on,
+  <nav class="flex flex-wrap gap-2 <%= @tags.any? ? "mb-4" : "mb-8" %>" aria-label="Categorias">
+    <%= link_to "Todos", products_path(tag_id: @selected_tag&.id), class: @selected_category ? off : on,
           aria: { current: ("page" unless @selected_category) } %>
     <% @categories.each do |category| %>
       <% selected = category == @selected_category %>
-      <%= link_to category.name, products_path(category_id: category.id), class: selected ? on : off,
-            aria: { current: ("page" if selected) } %>
+      <%= link_to category.name, products_path(category_id: category.id, tag_id: @selected_tag&.id),
+            class: selected ? on : off, aria: { current: ("page" if selected) } %>
     <% end %>
   </nav>
+
+  <% if @tags.any? %>
+    <nav class="flex flex-wrap items-center gap-2 mb-8" aria-label="Ideal para">
+      <span class="text-sm text-stone-500 mr-1" aria-hidden="true">Ideal para:</span>
+      <%= link_to "Tudo", products_path(category_id: @selected_category&.id), class: @selected_tag ? off : on,
+            aria: { current: ("page" unless @selected_tag) } %>
+      <% @tags.each do |tag| %>
+        <% selected = tag == @selected_tag %>
+        <%= link_to tag.label, products_path(category_id: @selected_category&.id, tag_id: tag.id),
+              class: selected ? on : off, aria: { current: ("page" if selected) } %>
+      <% end %>
+    </nav>
+  <% end %>
 
   <%= turbo_frame_tag "products_grid" do %>
     <% if @products.any? %>
@@ -26,7 +40,11 @@
       </div>
     <% else %>
       <div class="text-center py-20 text-stone-500">
-        <p class="text-lg">Nenhum produto encontrado nesta categoria.</p>
+        <p class="text-lg">Nenhum produto encontrado com esses filtros.</p>
+        <% if @selected_category || @selected_tag %>
+          <%= link_to "Limpar filtros", products_path, data: { turbo_frame: "_top" },
+                class: "inline-flex items-center min-h-11 mt-2 font-medium text-rose-600 hover:text-rose-700 underline underline-offset-4" %>
+        <% end %>
       </div>
     <% end %>
   <% end %>

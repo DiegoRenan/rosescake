@@ -18,6 +18,18 @@ RSpec.describe "Admin::IngredientCategories" do
     end
   end
 
+  describe "GET /admin/ingredient_categories on a phone" do
+    it "counts the ingredients of each in Portuguese" do
+      create_list(:ingredient, 2, category: create(:ingredient_category, name: "Laticínios"))
+      create(:ingredient, category: create(:ingredient_category, name: "Massas"))
+
+      get admin_ingredient_categories_path
+
+      counts = Nokogiri::HTML(response.body).css("ul li").map { |li| li.text.squish[/\d+ \p{L}+/] }.compact
+      expect(counts).to eq([ "2 ingredientes", "1 ingrediente" ])
+    end
+  end
+
   describe "POST /admin/ingredient_categories" do
     it "creates a category from the CRUD screen" do
       expect {

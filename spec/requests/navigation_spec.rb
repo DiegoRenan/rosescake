@@ -40,4 +40,13 @@ RSpec.describe "Shop navigation" do
     expect(button["aria-expanded"]).to eq("false")
     expect(button["aria-label"]).to eq("Abrir menu")
   end
+
+  it "puts the menu button in the left corner, before the logo" do
+    get products_path
+
+    first, second = Nokogiri::HTML(response.body).css("body > nav a, body > div > nav a, nav button[aria-controls='shop-mobile-nav']")
+                                                 .select { |node| node["aria-controls"] == "shop-mobile-nav" || node["href"] == root_path }
+    expect(first["aria-controls"]).to eq("shop-mobile-nav")
+    expect(second["href"]).to eq(root_path)
+  end
 end

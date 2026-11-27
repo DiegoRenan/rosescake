@@ -1,8 +1,9 @@
 <% content_for :title, "Editar produto: #{@product.name_in_database} — Admin" %>
-<%= render "admin/shared/breadcrumbs", crumbs: product_breadcrumbs(@product, editing: true) %>
+<%= render "admin/shared/breadcrumbs", crumbs: product_breadcrumbs(@product, action: "Editar") %>
 <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-rose-600">Produto</p>
 <h1 class="text-2xl font-bold text-stone-800 mb-6">Editar <%= @product.name_in_database %></h1>
-<div data-controller="inline-create">
+<div data-controller="inline-create tag-create">
   <%= render "form", product: @product %>
   <%= render "admin/shared/categories/new_dialog", owner: @product %>
+  <%= render "admin/tags/new_dialog" %>
 </div>

@@ -2,6 +2,7 @@ class Product < ApplicationRecord
   # Costing maturity, orthogonal to `active`. A product lands in "review"
   # automatically when a recipe it is made of is marked incomplete.
   include CostingStatus
+  include RefreshesAdminDashboard
 
   belongs_to :category
   # `image` is the main photo: the one on the menu card, the cart and orders.
@@ -12,6 +13,9 @@ class Product < ApplicationRecord
   # simply has no known cost yet.
   has_many :components, -> { ordered }, class_name: "ProductComponent",
                                         dependent: :destroy, inverse_of: :product
+  # What the product is good for, shown in the shop as "Ideal para".
+  has_many :product_tags, dependent: :destroy
+  has_many :tags, -> { ordered }, through: :product_tags
 
   validates :name, presence: true
   validates :price, presence: true,
@@ -47,6 +51,8 @@ class Product < ApplicationRecord
   scope :active, -> { unarchived.where(active: true) }
   scope :ordered, -> { order(:position, :name) }
   scope :for_category, ->(category) { where(category: category) }
+  # A subquery rather than a join: no repeated rows, and it composes with the rest.
+  scope :tagged_with, ->(tag) { where(id: ProductTag.where(tag: tag).select(:product_id)) }
 
   def archived?
     archived_at.present?
@@ -57,12 +63,14 @@ class Product < ApplicationRecord
   # its own validations.
   def archive!
     update_columns(archived_at: Time.current, active: false, updated_at: Time.current)
+    refresh_admin_dashboard
   end
 
   # Back in the admin list, but still inactive: it only returns to the shop
   # once someone turns it on again.
   def restore!
     update_columns(archived_at: nil, updated_at: Time.current)
+    refresh_admin_dashboard
   end
 
   # Every photo of the product page's gallery, the main one first.

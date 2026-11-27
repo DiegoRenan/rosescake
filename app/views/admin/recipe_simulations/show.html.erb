@@ -1,7 +1,5 @@
 <% content_for :title, "Simular: #{@recipe.name} — Admin" %>
-<%= render "admin/shared/breadcrumbs", crumbs: [ [ "Receitas", admin_recipes_path ],
-                                                 [ @recipe.name, admin_recipe_path(@recipe), "receita" ],
-                                                 [ "Simular medida", nil ] ] %>
+<%= render "admin/shared/breadcrumbs", crumbs: recipe_breadcrumbs(@recipe, recipe_trail, action: "Simular medida") %>
 <div class="mt-3 mb-6">
   <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">Simular medida</p>
   <h1 class="text-2xl font-bold text-stone-800"><%= @recipe.name %></h1>
@@ -17,10 +15,14 @@
 
 <%= render layout: "admin/shared/scaling",
       locals: { url: admin_recipe_simulation_path(@recipe), record_label: "receita",
-                print_url: print_admin_recipe_simulation_path(@recipe, quantity: @quantity, unit: @unit),
+                print_url: print_admin_recipe_simulation_path(@recipe, quantity: @quantity, unit: @unit, **recipe_trail.to_params),
                 base_label: base_label,
                 units: @units,
                 quantity: @quantity, unit: @unit, scaling: @scaling, error: @error } do %>
+  <%# A GET form drops the URL's query: the way walked goes back as a field. %>
+  <% if recipe_trail.any? %>
+    <%= hidden_field_tag :trail, recipe_trail.to_params[:trail], id: nil %>
+  <% end %>
   <% if Costing::Scaling.weighable?(@recipe, @estimate) %>
     <p class="text-xs text-stone-500">
       Em <%= @estimate.liquid? ? "ml ou l" : "g ou kg" %>, a simulação parte do peso dos ingredientes crus<% if @estimate.uncounted.any? %>,

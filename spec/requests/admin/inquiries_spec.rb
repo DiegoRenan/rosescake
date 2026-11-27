@@ -42,6 +42,22 @@ RSpec.describe "Admin::Inquiries" do
     end
   end
 
+  describe "GET /admin/inquiries on a phone" do
+    it "has a card per request, opening it, with the contact still at hand" do
+      inquiry = create(:inquiry, name: "Ana Souza", email: "ana@example.com", phone: "(11) 98765-4321",
+                                 event_date: Date.new(2026, 12, 5))
+
+      get admin_inquiries_path
+
+      cards = Nokogiri::HTML(response.body).css("ul[aria-label='Pedidos de orçamento'] > li")
+      expect(cards.size).to eq(1)
+      expect(cards.first.text.squish).to include("Ana Souza", "Evento em 05/12/2026", "Pendente", "Ver pedido")
+      expect(cards.first.css("a").map { |link| link["href"] }).to eq([
+        admin_inquiry_path(inquiry), "mailto:ana@example.com", "tel:11987654321", "https://wa.me/5511987654321"
+      ])
+    end
+  end
+
   describe "PATCH /admin/inquiries/:id" do
     it "updates the status" do
       inquiry = create(:inquiry, status: "pending")

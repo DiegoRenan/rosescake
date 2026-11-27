@@ -1,6 +1,122 @@
 require "rails_helper"
 
 RSpec.describe "Products" do
+  describe "tags" do
+    let(:wedding) { create(:tag, name: "Casamento") }
+    let(:birthday) { create(:tag, name: "Aniversário") }
+
+    def card_names
+      Nokogiri::HTML(response.body).css("#products_grid h3").map { |heading| heading.text.strip }
+    end
+
+    def tag_pills
+      Nokogiri::HTML(response.body).css("nav[aria-label='Ideal para'] a")
+    end
+
+    def sentences(scope = "body")
+      Nokogiri::HTML(response.body).css("#{scope} p").map { |p| p.text.squish }.grep(/\AIdeal para/)
+    end
+
+    it "says on the card what each product is ideal for, linking to the filtered menu" do
+      create(:product, tags: [ wedding, birthday ])
+
+      get products_path
+
+      expect(sentences("#products_grid")).to eq([ "Ideal para Aniversário, Casamento" ])
+      links = Nokogiri::HTML(response.body).css("#products_grid a[href*=tag_id]")
+      expect(links.map(&:text)).to eq([ "Aniversário", "Casamento" ])
+      expect(links.last["href"]).to eq(products_path(tag_id: wedding.id))
+      expect(links.last["data-turbo-frame"]).to eq("_top")
+    end
+
+    it "says it on the product page too" do
+      product = create(:product, tags: [ wedding ])
+
+      get product_path(product)
+
+      expect(sentences).to eq([ "Ideal para Casamento" ])
+    end
+
+    it "starts each tag with a capital, however it was typed" do
+      create(:product, tags: [ create(:tag, name: "chá de bebê") ])
+
+      get products_path
+
+      expect(sentences).to eq([ "Ideal para Chá de bebê" ])
+      expect(tag_pills.map(&:text)).to eq([ "Tudo", "Chá de bebê" ])
+    end
+
+    it "says nothing for a product without tags, and offers no filter" do
+      create(:product)
+
+      get products_path
+
+      expect(response.body).not_to include("Ideal para")
+    end
+
+    it "shows only the products with the chosen tag" do
+      create(:product, name: "Bem-casado", tags: [ wedding, birthday ])
+      create(:product, name: "Brigadeiro", tags: [ birthday ])
+      create(:product, name: "Coxinha")
+
+      get products_path(tag_id: wedding.id)
+
+      expect(card_names).to eq([ "Bem-casado" ])
+      expect(tag_pills.select { |pill| pill["aria-current"] == "page" }.map(&:text)).to eq([ "Casamento" ])
+    end
+
+    it "combines the tag with the category, each pill keeping the other choice" do
+      sweets = create(:category, name: "Doces")
+      savoury = create(:category, name: "Salgados")
+      create(:product, name: "Bem-casado", category: sweets, tags: [ wedding ])
+      create(:product, name: "Canapé", category: savoury, tags: [ wedding ])
+      create(:product, name: "Brigadeiro", category: sweets)
+
+      get products_path(category_id: sweets.id, tag_id: wedding.id)
+
+      expect(card_names).to eq([ "Bem-casado" ])
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("nav[aria-label=Categorias] a").map { |link| link["href"] }).to eq([
+        products_path(tag_id: wedding.id),
+        products_path(category_id: sweets.id, tag_id: wedding.id),
+        products_path(category_id: savoury.id, tag_id: wedding.id)
+      ])
+      expect(tag_pills.map { |link| link["href"] }).to eq([
+        products_path(category_id: sweets.id),
+        products_path(category_id: sweets.id, tag_id: wedding.id)
+      ])
+    end
+
+    it "offers only the tags of products on sale" do
+      create(:product, tags: [ wedding ])
+      create(:product, active: false, tags: [ birthday ])
+      create(:product, archived_at: Time.current, tags: [ create(:tag, name: "Sobremesa") ])
+
+      get products_path
+
+      expect(tag_pills.map(&:text)).to eq([ "Tudo", "Casamento" ])
+    end
+
+    it "ignores an unknown tag_id and shows all products" do
+      product = create(:product)
+
+      get products_path, params: { tag_id: 0 }
+
+      expect(card_names).to eq([ product.name ])
+    end
+
+    it "offers a way out when the filters match nothing" do
+      sweets = create(:category, name: "Doces")
+      create(:product, tags: [ wedding ])
+
+      get products_path(category_id: sweets.id, tag_id: wedding.id)
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.text).to include("Nenhum produto encontrado com esses filtros.")
+      expect(page.at_css("#products_grid a[data-turbo-frame=_top]")["href"]).to eq(products_path)
+    end
+  end
+
   describe "GET /products" do
     it "renders the index successfully" do
       create(:product)

@@ -7,6 +7,13 @@
       <h1 class="text-2xl font-bold text-stone-800"><%= @product.name %></h1>
       <%= status_badge(@product) %>
     </div>
+    <% if @product.tags.any? %>
+      <ul class="flex flex-wrap gap-2 mt-2" aria-label="Ideal para">
+        <% @product.tags.each do |tag| %>
+          <li class="rounded-full border border-rose-200 bg-rose-50 px-3 py-0.5 text-xs text-stone-700"><%= tag.name %></li>
+        <% end %>
+      </ul>
+    <% end %>
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <%= link_to "Simular medida", admin_product_simulation_path(@product, people_count: @people_count), class: "border border-rose-200 bg-surface hover:bg-rose-50 text-rose-700 font-semibold px-4 py-2 rounded-full text-sm transition-colors" %>
@@ -50,9 +57,9 @@
       <% if @components.any? %>
         <div class="overflow-x-auto">
           <%# One markup for both layouts (the recipe drawer has ids, so it can't be
-              rendered twice): on a phone each row is a card, from md up a table row. %>
-          <table class="block md:table w-full text-sm">
-            <thead class="hidden md:table-header-group text-left text-stone-500 bg-stone-50">
+              rendered twice): below xl each line is a card, from xl up a table row. %>
+          <table class="block xl:table w-full text-sm">
+            <thead class="hidden xl:table-header-group text-left text-stone-500 bg-stone-50">
               <tr>
                 <th class="px-5 py-2 font-medium">Item</th>
                 <th class="px-5 py-2 font-medium">Quantidade</th>
@@ -61,10 +68,11 @@
                 <th class="px-5 py-2 font-medium"></th>
               </tr>
             </thead>
-            <tbody class="block md:table-row-group divide-y divide-stone-100">
+            <tbody class="<%= AdminListHelper::COMPOSITION_BODY %>">
+              <% label_class = "xl:hidden block text-xs text-stone-400" %>
               <% @components.each do |component| %>
-                <tr class="block md:table-row p-4 md:p-0">
-                  <td class="block md:table-cell md:px-5 md:py-3 text-base md:text-sm font-semibold md:font-medium text-stone-800"
+                <tr class="<%= AdminListHelper::COMPOSITION_ROW %>">
+                  <td class="block xl:table-cell col-span-2 px-4 pt-3 xl:px-5 xl:py-3 text-base xl:text-sm font-semibold xl:font-medium text-stone-800"
                       <%= tag.attributes(data: { controller: "drawer", action: "keydown.esc@window->drawer#close" }) if component.component.is_a?(Recipe) %>>
                     <% if component.component.is_a?(Recipe) %>
                       <button type="button" class="text-left hover:text-rose-600 cursor-pointer" aria-haspopup="dialog" aria-expanded="false"
@@ -87,12 +95,12 @@
                       <span class="ml-1 text-xs text-red-600">receita incompleta</span>
                     <% end %>
                   </td>
-                  <td class="block md:table-cell md:px-5 md:py-3 mt-2 md:mt-0 text-stone-500">
-                    <span class="md:hidden text-stone-400">Quantidade:</span>
+                  <td class="block xl:table-cell px-4 py-2 xl:px-5 xl:py-3 text-stone-500">
+                    <span class="<%= label_class %>">Quantidade</span>
                     <%= quantity_with_unit(component.quantity, component.unit) %>
                   </td>
-                  <td class="block md:table-cell md:px-5 md:py-3 text-stone-500 md:whitespace-nowrap">
-                    <span class="md:hidden text-stone-400">Peso aprox.:</span>
+                  <td class="block xl:table-cell px-4 py-2 xl:px-5 xl:py-3 text-stone-500 xl:whitespace-nowrap">
+                    <span class="<%= label_class %>">Peso aprox.</span>
                     <% estimate = Costing::YieldEstimate.new(component_lines[component]) %>
                     <% if estimate.empty? %>
                       —
@@ -101,13 +109,13 @@
                       <% if component.per_person? %><span class="text-xs">por pessoa</span><% end %>
                     <% end %>
                   </td>
-                  <td class="block md:table-cell md:px-5 md:py-3 text-stone-500">
-                    <span class="md:hidden text-stone-400">Base de cálculo:</span>
+                  <td class="block xl:table-cell col-span-2 px-4 pb-2 xl:px-5 xl:py-3 text-stone-500">
+                    <span class="<%= label_class %>">Base de cálculo</span>
                     <%= component.per_person? ? "por pessoa" : "por unidade vendida" %>
                   </td>
-                  <td class="block md:table-cell mt-3 pt-3 md:mt-0 md:pt-0 border-t border-stone-100 md:border-t-0 md:px-5 md:py-3 md:text-right md:whitespace-nowrap">
+                  <td class="<%= AdminListHelper::COMPOSITION_FOOT %>">
                     <%= button_to "Remover", admin_product_component_path(@product, component), method: :delete,
-                          form_class: "inline", class: "inline-flex items-center min-h-11 px-2 sm:min-h-0 sm:px-0 text-stone-400 hover:text-red-600 cursor-pointer",
+                          form_class: "inline", class: "inline-flex items-center min-h-11 px-2 xl:min-h-0 xl:px-0 text-stone-500 xl:text-stone-400 hover:text-red-600 cursor-pointer",
                           data: { turbo_confirm: "Remover #{component.component_name} da composição?" } %>
                   </td>
                 </tr>
@@ -143,8 +151,8 @@
       <%= form_with model: @new_component, url: admin_product_components_path(@product), class: "space-y-3",
             data: { controller: "unit-select" } do |f| %>
         <%= render "admin/shared/form_errors", record: @new_component %>
-        <div class="grid md:grid-cols-4 gap-3">
-          <div class="md:col-span-2">
+        <div class="grid sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
             <%= render "admin/shared/component_combobox", f: f, label: "Receita ou ingrediente",
                   options: component_options(selected: @new_component.component_key, usable_only: true),
                   select_data: { unit_select_target: "item", action: "change->unit-select#pick" } %>

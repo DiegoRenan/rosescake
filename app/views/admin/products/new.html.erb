@@ -1,6 +1,7 @@
 <% content_for :title, "Novo produto — Admin" %>
 <h1 class="text-2xl font-bold text-stone-800 mb-6">Novo produto</h1>
-<div data-controller="inline-create">
+<div data-controller="inline-create tag-create">
   <%= render "form", product: @product %>
   <%= render "admin/shared/categories/new_dialog", owner: @product %>
+  <%= render "admin/tags/new_dialog" %>
 </div>
